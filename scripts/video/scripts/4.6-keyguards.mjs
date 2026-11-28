@@ -1,14 +1,24 @@
 // How-to video 4.6: keyguards.
 //
-// STAGED: the Keyguard Design tab, shown without saving a design (the video's screen
-// is not a real tablet, so the Save button stays unavailable). Rewritten November 27
-// 2026 for Your tablet and Save keyguard design.
+// STAGED: the Keyguard Design tab, shown without saving a design. Rewritten November
+// 27 2026 for Your tablet and Save keyguard design.
+//
+// The filmed screen is not a real tablet, so no tablet on the list matches it. The
+// video therefore starts with a card measurement already saved, as a user with an
+// unlisted device would have: it fits a 12-inch 1920 x 1080 screen (0.1385 mm a screen
+// pixel) at the 1.5 pixel ratio the renderer films at (render-video.mjs VIEW). With
+// it, the readings show millimeters and "Save keyguard design" is available. A small
+// screen edge margin makes the first reading something other than 0.
 
 import { settingsTab, section } from '../helpers.mjs';
 
 export default {
   id: '4.6-keyguards',
   title: 'Keyguards',
+  settings: {
+    screenScale: { kind: 'card', mmPerCssPx: 0.1385 * 1.5, dpr: 1.5 },
+    appMarginPos: 20,
+  },
   trouble: [
     "The keyguard's holes don't line up? The layout has changed since the design was saved, or Conversant was not filling the screen. Save the design again, and have the keyguard remade.",
   ],
