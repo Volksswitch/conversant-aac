@@ -924,7 +924,7 @@ async function main() {
     console.log(`step ${label}  ${dur.toFixed(1)}s  ${step.speaker || (step.card ? 'card' : 'silent')}`);
     // `srt` shows other words in the captions than the ones spelled for the voice
     // (commas put in only for the pauses).
-    return { seg, dur, lead, speak, said: said && (step.srt || said) };
+    return { seg, dur, lead, speak, said: said && (step.srt || said), spoken: said || null, shot, speaker: said ? step.speaker : null };
   };
 
   const main = [];
@@ -970,6 +970,14 @@ async function main() {
       t += s.dur;
     }
     fs.writeFileSync(path.join(outDir, `${v.name}.srt`), lines.join('\n'));
+    // Every picture with when it appears, who speaks over it and the words, for a
+    // script document made from the video (make-script-doc.py). The pictures live in
+    // the temporary work folder until the next render.
+    let at = 0;
+    fs.writeFileSync(path.join(outDir, `${v.name}.steps.json`), JSON.stringify({
+      video: `${v.name}.mp4`, seconds: v.segs.reduce((a, s) => a + s.dur, 0),
+      steps: v.segs.map((s) => { const r = { start: at, seconds: s.dur, picture: s.shot, speaker: s.speaker, spoken: s.spoken }; at += s.dur; return r; }),
+    }, null, 2));
     console.log(`\n${path.relative(ROOT, out)}  ${durationOf(out).toFixed(1)}s`);
   }
   // The how-to videos' change check reads this; one signature covers every version.
