@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.34
+
 - Testing your API key now tells you when the key is fine but Anthropic won't accept the connection from where you are. This usually happens when a VPN is on. Before, it told you to check that you'd copied the key correctly, which didn't help.
 
 ## Version 0.15.33
