@@ -27,12 +27,21 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 // callers making several in a row should pace them (see pace()).
 // `pins` maps a word to its exact sounds (IPA); each whole-word match is said
 // that way. Measured: the HD voices honor <phoneme>.
-export async function synthesize({ key, region }, voice, text, pins = null) {
+// `opts` (all optional): `gap` seconds of pause after each sentence and `clause`
+// seconds after a colon or semicolon, both as SSML breaks inside ONE recording so
+// the voice keeps one tone; `rate` a speaking rate such as "-6%".
+export async function synthesize({ key, region }, voice, text, pins = null, opts = {}) {
   let body = esc(text);
+  // A title's full stop ("Ms. Marvel") does not end a sentence.
+  body = body.replace(/\b(Ms|Mr|Mrs|Dr|St)\./g, '$1\u0001');
+  if (opts.gap) body = body.replace(/([.?!]["'’”]*)\s+(?=\S)/g, `$1<break time="${Math.round(opts.gap * 1000)}ms"/> `);
+  if (opts.clause) body = body.replace(/([:;])\s+/g, `$1<break time="${Math.round(opts.clause * 1000)}ms"/> `);
+  body = body.replace(/\u0001/g, '.');
+  if (opts.rate) body = `<prosody rate="${opts.rate}">${body}</prosody>`;
   for (const [word, ipa] of Object.entries(pins || {})) {
     body = body.replace(new RegExp(`\\b${word}\\b`, 'g'), `<phoneme alphabet="ipa" ph="${ipa}">${word}</phoneme>`);
   }
-  const ns = pins ? ' xmlns="http://www.w3.org/2001/10/synthesis"' : '';
+  const ns = pins || opts.gap || opts.clause || opts.rate ?' xmlns="http://www.w3.org/2001/10/synthesis"' : '';
   const ssml = `<speak version="1.0"${ns} xml:lang="en-US"><voice name="${voice}">${body}</voice></speak>`;
   const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: 'POST',

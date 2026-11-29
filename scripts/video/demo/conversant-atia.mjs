@@ -17,7 +17,15 @@
 // Two scenes: a coffee shop where Marc has never met the barista (any partner),
 // and his comic shop with Ramon, who knows him well (the same voice, shaped for
 // the person listening).
+//
+// Ken's script review (November 29 2026): all voices are Azure (ElevenLabs could
+// say neither "Abuela's" nor the tagline well); the Listen chime is heard; only two
+// holding phrases in the coffee shop, the second later, and none with Ramon; Marc
+// does not always take the first option; the options and the choice buttons get
+// separate rings; "Ask them to repeat" is shown, not only named; the "same
+// question" comparison rings the shared answer, then the shaped ones.
 
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -39,12 +47,16 @@ const R2a = "So, the artist who draws your Spider-Man...";
 const R2b = "is doing a signing here Saturday at noon. Want to come?";
 const R3 = "No worries. Hey, your Spider-Man came in. You want the regular cover or the variant?";
 const R4 = "Sorry, what?";
-const R5 = "Ha, fair enough. Hey, did you catch who won the Bucks game last night?";
-const R6 = "So what are you up to the rest of the weekend?";
-const R7 = "Nice. Well, I should get back to the register. See you next Saturday!";
+// What the speech recognizer made of Ramon, then what he said when asked again.
+const R4b = "Sud bhere next work.";
+const R4c = "Should be here next week.";
+const R5 = "Hey, did you catch who won the Bucks game last night?";
+const R6 = "The Bucks by 20! So what are you up to the rest of the weekend?";
+const R7 = "Nice. Well, I should get back to the register. See you next Saturday.";
 
 // ---- Timing (the same rules as the demo video) ----
-const HOLDING_GAP = 2.0;   // the holding phrase, two seconds after the partner stops
+const HOLDING_GAP = 2.0;   // the first holding phrase, two seconds after the partner stops
+const LATE_HOLDING = 5.5;  // the second one, later, after the options are up
 const SILENCE = 0.5;       // the app notices the pause half a second after the last word
 const markReq = async (p) => { p.reqMark = p.aiRequests || 0; };
 const aiSeconds = async (p) => {
@@ -57,7 +69,18 @@ const aiSeconds = async (p) => {
 };
 const untilOptionsLand = async (p, { lead, speak }) =>
   Math.max(1.0, SILENCE + await aiSeconds(p) - (HOLDING_GAP + lead + speak));
+// With no holding phrase, the partner's picture stays until the options arrive.
+const untilOptions = async (p) => { p.turnWait = SILENCE + await aiSeconds(p); return Math.max(1.0, p.turnWait - 0.1); };
 const waitForAI = (extra = 0.3) => async (p) => extra + await aiSeconds(p);
+
+// Holding phrases this turn: none, or one at `delay` seconds after the pause. The
+// app reads its settings afresh each pause, so this takes effect at once.
+const holdingPhrase = (p, delay) => p.evaluate((d) => {
+  const s = JSON.parse(localStorage.getItem('aac_settings') || '{}');
+  if (d == null) s.maxPlaceholders = 0;
+  else { s.maxPlaceholders = 1; s.initialDelay = d; }
+  localStorage.setItem('aac_settings', JSON.stringify(s));
+}, delay);
 
 // An option found by its words (the real AI decides which position it lands in).
 // Never the "Sorry, what?" card. With nothing matching, `fallback`.
@@ -85,17 +108,47 @@ const untilNewOptions = async (p) => {
   await pause(900);
 };
 
+// The Listen chime, made from the app's own notes (chime.js: E5 then A5, triangle
+// waves), so the video sounds the way the app does when Listen turns on.
+const CHIME = path.join(os.tmpdir(), 'conversant-video', 'listen-chime.wav');
+(function makeChime() {
+  if (fs.existsSync(CHIME)) return;
+  fs.mkdirSync(path.dirname(CHIME), { recursive: true });
+  const rate = 48000, len = Math.ceil(0.5 * rate), peak = 0.4;
+  const pcm = new Float32Array(len);
+  const note = (start, freq, dur) => {
+    for (let i = Math.floor(start * rate); i < Math.min(len, Math.floor((start + dur) * rate)); i++) {
+      const t = i / rate - start;
+      const env = t < 0.02 ? t / 0.02 : t > dur - 0.07 ? Math.max(0, (dur - t) / 0.07) ** 2 : 1;
+      const ph = (t * freq) % 1;
+      pcm[i] += peak * env * (ph < 0.5 ? 4 * ph - 1 : 3 - 4 * ph);
+    }
+  };
+  note(0, 660, 0.20); note(0.17, 880, 0.26);
+  const buf = Buffer.alloc(44 + len * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + len * 2, 4); buf.write('WAVEfmt ', 8);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(len * 2, 40);
+  for (let i = 0; i < len; i++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, pcm[i])) * 32767), 44 + i * 2);
+  fs.writeFileSync(CHIME, buf);
+})();
+
 const narrate = (say, extra = {}) => ({ speaker: 'narrator', say, ...extra });
 const marcSays = (extra = {}) => ({ speaker: 'user', until: untilNewSpeech, say: lastSpoken, tail: 1.2, ...extra });
 const tapIt = (tap, extra = {}) => ({ tap, press: true, hold: 1.2, ...extra });
+const tapListen = () => tapIt('#listenBtn', { sound: { file: CHIME, at: 0.9 } });
 // A partner speaks into the stand-in microphone.
 // `settle` waits longer before the partner speaks. The app ignores, for a few
 // seconds, anything that sounds like what it just said (so it never hears its own
 // voice as the partner); a line that repeats Marc's words ("Marc with a C") must
 // come after that window, as it would in a real room.
-const partner = (speaker, line, waitWords, { settle = 0, ...extra } = {}) => ({
+// `holding` is when the holding phrase comes (seconds after the pause), or null
+// for none. With none, the partner's picture stays until the options arrive.
+const partner = (speaker, line, waitWords, { settle = 0, holding = null, ...extra } = {}) => ({
   speaker,
   before: async (p) => {
+    await holdingPhrase(p, holding);
     await markSpoken(p); await markBoth(p);
     p.holdNextOptions(); await holdSpeech(p, true);
     if (settle) await pause(settle);
@@ -103,7 +156,7 @@ const partner = (speaker, line, waitWords, { settle = 0, ...extra } = {}) => ({
   },
   waitFor: onScreen(waitWords),
   say: line,
-  tail: HOLDING_GAP,
+  tail: holding === HOLDING_GAP ? HOLDING_GAP : untilOptions,
   ...extra,
 });
 const barista = (line, w, extra) => partner('barista', line, w, extra);
@@ -113,6 +166,15 @@ const optionsArrive = (extra = {}) => ({
   before: async (p) => { await holdSpeech(p, false); p.releaseOptions(); },
   waitFor: card(1) + ' .response-text', highlight: '#responseOptions', lead: 0.1, hold: 3.6, ...extra,
 });
+// The later holding phrase: the options are up first, and it comes while Marc reads.
+const optionsBeforeHolding = (extra = {}) => optionsArrive({
+  hold: 1.0,
+  tail: async (p, { lead, speak }) => Math.max(0.4, (SILENCE + LATE_HOLDING) - p.turnWait - lead - speak),
+  after: (p) => holdSpeech(p, true),
+  ...extra,
+});
+const lateHolding = () => ({ speaker: 'user', until: untilNewSpeech, whileSpeaking: true, say: lastSpoken, lead: 0, tail: 1.4,
+  highlight: '#responseOptions', after: (p) => holdSpeech(p, false) });
 const newOptions = (extra = {}) => ({ until: untilNewOptions, highlight: '#responseOptions', lead: 0.1, hold: 3.6, ...extra });
 // A partner starting to end the conversation: the goodbyes may come without a
 // holding phrase, so the picture waits for the options rather than for speech.
@@ -121,22 +183,47 @@ const closingArrives = (extra = {}) => ({
   until: () => pause(1500), waitFor: card(1) + ' .response-text', highlight: '#responseOptions', lead: 0.1, ...extra,
 });
 
-// A picture of just the response options, kept for the side-by-side card.
+// Pictures of just the response options, kept for the side-by-side cards: one
+// plain, one with the shared answer ringed, one with the shaped answer ringed.
 const CLIPS = path.join(os.tmpdir(), 'conversant-video', 'atia-clips');
-const shootOptions = (name) => async (p) => {
-  const fs = await import('node:fs');
+const SAME = 'preferred';      // the plain answer both partners got
+// What follows, shaped for each: in this recording the barista's comes inside the
+// plain answer (the coffee) and Ramon's is a new direction ("Anything in for me this
+// week?"). Re-check both after any re-recording.
+const shootOptions = (name, shaped) => async (p) => {
   fs.mkdirSync(CLIPS, { recursive: true });
-  await p.evaluate(() => document.getElementById('vid-mark')?.remove());
+  await p.evaluate(() => document.querySelectorAll('.vid-mark').forEach((e) => e.remove()));
   const clip = await p.$eval('#responseOptions', (e) => {
     const b = e.getBoundingClientRect();
     return { x: b.left, y: b.top, width: b.width, height: b.height };
   });
-  await p.screenshot({ path: path.join(CLIPS, `${name}.png`), clip });
+  for (const [suffix, kind] of [['', null], ['-same', SAME], ['-shaped', shaped]]) {
+    await p.evaluate((k) => {
+      document.getElementById('vid-clip-ring')?.remove();
+      if (!k) return;
+      const c = document.querySelector(`#responseOptions > .response-cell.slot-${k}`);
+      if (!c) throw new Error(`no ${k} option to ring`);
+      const r = c.getBoundingClientRect();
+      const m = document.createElement('div');
+      m.id = 'vid-clip-ring';
+      Object.assign(m.style, { position: 'fixed', left: `${r.left + 2}px`, top: `${r.top + 2}px`,
+        width: `${r.width - 4}px`, height: `${r.height - 4}px`, border: '6px solid #FF6D00', borderRadius: '12px',
+        boxSizing: 'border-box', pointerEvents: 'none', zIndex: 2147483647 });
+      document.body.appendChild(m);
+    }, kind);
+    await p.screenshot({ path: path.join(CLIPS, `${name}${suffix}.png`), clip });
+  }
+  await p.evaluate(() => document.getElementById('vid-clip-ring')?.remove());
 };
+const compareCard = (suffix) => ({ title: '“How’s your day going so far?”', compare: [
+  { label: 'From the barista, whom Marc has never met', image: path.join(CLIPS, `barista${suffix}.png`) },
+  { label: 'From Ramon, who knows him well', image: path.join(CLIPS, `ramon${suffix}.png`) },
+] });
 // End conversation takes a second tap (Ken, November 13 2026).
 const endConversation = async (p) => {
   await p.click('#endConversationBtn'); await pause(250); await p.click('#endConversationBtn'); await pause(500);
 };
+const ramonEdit = '::-p-xpath(//div[starts-with(@id,"wvperson-")][.//*[contains(text(),"Ramon")]]//button[normalize-space(.)="Edit"])';
 
 const CA = 'Conversation analysis';
 
@@ -152,21 +239,32 @@ export default {
   settings: {
     autoRelisten: true,
     keyboardMode: 'onscreen',
-    // The holding phrase comes two seconds after every pause, as the timeline
-    // card says. (By default it waits a little longer each exchange.)
+    // Each holding phrase is set turn by turn (holdingPhrase above); nothing eases off.
     placeholderEaseOff: 0,
+    maxPlaceholders: 0,
     convLayout: { bottom: { command: 0.10, response: 0.20, dock: 0.42 } },
   },
   adjustBackup(pkg) {
     const ep = pkg.data['express-panel.json'];
     ep.sizes = { ...ep.sizes, shape: 'rows', contextRows: 1, flexRows: 1 };
+    const rel = pkg.data['relationships.json'];
+    // Azure says "Abuela" well as written; the respelling made it worse.
+    const rosa = rel.people.find((x) => x.id === 'p-rosa');
+    if (!rosa) throw new Error('STOPPING - Marc\'s data has no Abuela');
+    delete rosa.attrs.nicknamePronunciation;
+    // "See ya." is how Marc says goodbye to Ramon (Ken, November 29 2026).
+    const edge = rel.edges.find((e) => e.from === 'me' && e.to === 'p-ramon');
+    if (!edge) throw new Error('STOPPING - Marc\'s data has no Ramon');
+    edge.attrs.closings = ['See ya.'];
   },
+  // Azure for every voice (Ken, November 29 2026). The narrator pauses between
+  // sentences and at colons, all in one recording, and every voice is evened to one
+  // loudness.
   voices: {
-    narrator: { name: 'Ken Hackbarth (cloned)', eleven: { id: 'UjNdMHnAjJXQL1HGr4ry', model: 'eleven_multilingual_v2', speed: 0.9, gap: 1.1, clause: 0.5,
-      oneTake: true, settings: { stability: 0.7, similarity_boost: 0.8, style: 0, use_speaker_boost: true }, seed: 1107, loudness: -18 } },
-    user: { name: 'Eric', eleven: { id: 'cjVigY5qzO86Huf0OWal', model: 'eleven_multilingual_v2', speed: 0.92 } },
-    partner: { name: 'Charlie', eleven: { id: 'IKne3meq5aSn9XLyUdCD', model: 'eleven_multilingual_v2', speed: 0.92 } },
-    barista: { name: 'River', eleven: { id: 'SAz9YHcvj6GT2YYXdXww', model: 'eleven_multilingual_v2', speed: 0.92 } },
+    narrator: { name: 'Brandon', azure: 'en-US-BrandonNeural', gap: 0.6, clause: 0.3, rate: '-5%', loudness: -18 },
+    user: { name: 'Echo Turbo Multilingual', azure: 'en-US-EchoTurboMultilingualNeural', loudness: -18 },
+    partner: { name: 'Ken (Australia)', azure: 'en-AU-KenNeural', loudness: -18 },
+    barista: { name: 'Cora', azure: 'en-US-CoraNeural', loudness: -18 },
   },
   ai: { recording: 'scripts/video/demo/atia-ai-recording.json' },
 
@@ -176,43 +274,42 @@ export default {
       { card: { title: 'The requirement', lines: ['Something the user would actually say,', 'and the floor held, within about four seconds,', 'turn after turn.'] } }),
 
     // ===== 2. One conversation, start to finish =====
-    narrate("Marc is at the coffee shop near his school. He has never met this barista, and she needs no app and no training. One conversation, start to finish.",
+    narrate("Marc is at the coffee shop near his school. He has never met this barista, and she needs no app and no training. Here's one conversation, start to finish.",
       { card: { title: 'One conversation', lines: ['Marc has never met this barista.', 'She needs no app and no training.'] } }),
-    narrate("He taps where he is, then Listen.", { tap: panelButtonWith('Starbucks'), press: true }),
-    tapIt('#listenBtn'),
-    barista(B1, 'What can I get'),
+    narrate("He taps where he is, then taps the Listen button.", { tap: panelButtonWith('Starbucks'), press: true }),
+    tapListen(),
+    barista(B1, 'What can I get', { holding: HOLDING_GAP }),
     holding(),
     optionsArrive({ after: async (p) => { p.firstWait = SILENCE + (await p.lastAIms) / 1000; } }),
     tapIt(optionWhere(/tea|usual/), { before: markSpoken }),
     marcSays(),
     barista(B2, 'Anything to eat'),
-    holding(),
-    optionsArrive({ waitFor: '#expressPanel .ep-choice', highlight: 'all:#responseOptions, #expressPanel .ep-choice' }),
-    tapIt(optionWhere(/cake pop|croissant/), { before: markSpoken }),
+    optionsArrive({ waitFor: '#expressPanel .ep-choice', highlight: ['#responseOptions', 'all:#expressPanel .ep-choice'] }),
+    tapIt(optionWhere(/croissant/, 2), { before: markSpoken }),
     marcSays(),
-    barista(B3, 'name should I put'),
-    holding(),
-    optionsArrive(),
-    tapIt(optionWhere(/marc/), { before: markSpoken }),
+    barista(B3, 'name should I put', { holding: LATE_HOLDING }),
+    optionsBeforeHolding(),
+    lateHolding(),
+    tapIt(async (p) => (await p.$(slot('initiative'))) && /marc/i.test(await p.$eval(slot('initiative'), (e) => e.innerText))
+      ? slot('initiative') : optionWhere(/marc/)(p), { before: markSpoken }),
     marcSays(),
     barista(B4, 'going so far', { settle: 4000 }),
-    holding(),
-    optionsArrive({ after: shootOptions('barista') }),
+    optionsArrive({ after: shootOptions('barista', 'preferred') }),
     tapIt(optionWhere(/good|not bad|fine|pretty|alright|okay/), { before: markSpoken }),
     marcSays(),
     barista(B5, 'Have a good one', { tail: 1.6 }),
     closingArrives({ hold: 3.2 }),
-    tapIt(optionWhere(/thank|you too|bye|have a/), { before: markSpoken }),
+    tapIt(optionWhere(/^bye/, 3), { before: markSpoken }),
     marcSays({ after: async (p) => { await endConversation(p); await p.click(panelButtonWith('Starbucks')); await pause(300); } }),
 
     // ===== 3. Words from the AI, structure from conversation analysis =====
-    narrate("Here's that conversation on the architecture. Speech-to-text heard the barista. Marc had told the app where he was, and about himself.",
+    narrate("Here's that conversation superimposed on the architecture. Speech-to-text heard the barista. Marc had told the app where he was, and about himself.",
       { card: { title: 'The architecture as built', diagram: { lit: ['hearing', 'context', 'worldview'] } } }),
     narrate("A language model wrote the options, and a voice spoke the one he tapped. Each is a replaceable service, with no server in the middle.",
       { card: { title: 'The architecture as built', diagram: { lit: ['hearing', 'engine', 'speaking', 'boundary'] } } }),
-    narrate("Underneath the engine is conversation analysis: decades of research on recordings of everyday talk, about how people take turns, accept and decline, fix trouble, and open and close. The words come from the language model. The structure comes from conversation analysis.",
+    narrate("Underneath the engine is conversation analysis: decades of research on recordings of everyday conversation, about how people take turns, accept and decline, fix trouble, and open and close. The words come from the language model, while the structure comes from conversation analysis.",
       { card: { title: 'The architecture as built', diagram: { lit: ['ca', 'engine'] } } }),
-    narrate("My original article left it out. Building the app showed why it matters. An early version had no rule for questions that offer choices. Asked, 'Is it mild, moderate, or severe?', it offered four ways to say 'mild.' In conversation analysis, those choices are what's due next. That's why the barista's list became Marc's options.",
+    narrate("My original article left out conversation analysis. Building the app showed why it matters. An early version had no rule for questions that offer choices. Asked, 'Is it mild, moderate, or severe?', it offered four ways to say 'mild.' In conversation analysis, those choices are what's due next. That's why the barista's list became Marc's options.",
       { card: { kicker: CA, title: 'Why it had to be built in', lines: ['“Is it mild, moderate, or severe?”', 'An early version offered four ways to say “mild.”'] } }),
     narrate("Here are five principles from conversation analysis, and what each one changed in Conversant.",
       { card: { kicker: CA, title: 'Five principles', lines: ['Turn-taking', 'Adjacency pairs and preference', 'Repair', 'Recipient design', 'Openings and closings'] } }),
@@ -221,7 +318,7 @@ export default {
     narrate("Turn-taking. The gap between turns is usually under half a second, and silence starts to mean something at about one second.",
       { card: { kicker: CA, title: 'Turn-taking', lines: ['Gaps between turns: usually under half a second.', 'Silence starts to mean something at about one second.', 'The people talking decide who speaks next.'],
         foot: 'Sacks, Schegloff & Jefferson, 1974; Jefferson, 1989' } }),
-    narrate("So Conversant holds the floor. Two seconds after the barista stopped, a holding phrase told her a reply was coming, before the options were even on screen. It's first person and neutral, never 'Good question.'",
+    narrate("So Conversant holds the floor. Two seconds after the barista stopped, a holding phrase told her a reply was coming, before the options were even on screen. It's first person and neutral.",
       { card: (p) => {
         const w = Math.round((p.firstWait || 3) * 10) / 10;
         return { title: 'Holding the floor', lines: ['The first exchange at the coffee shop, as it happened.'],
@@ -232,41 +329,41 @@ export default {
             { t: w, label: `Options on screen: ${w} s` },
           ] } };
       } }),
-    narrate("Now his comic shop, with Ramon, who knows Marc well.",
+    narrate("Now Marc's comic shop, with Ramon, who knows Marc well.",
       { card: { title: 'Someone Marc knows', lines: ['Ramon works the counter at Pulp Comics.'] } }),
     tapIt(panelButtonWith('Ramon')),
     tapIt(panelButtonWith('Pulp Comics')),
-    tapIt('#listenBtn'),
+    tapListen(),
     ramon(R1, 'going so far'),
-    holding(),
-    optionsArrive({ after: shootOptions('ramon') }),
-    tapIt(optionWhere(/good|not bad|fine|pretty|alright|okay|solid/), { before: markSpoken }),
+    optionsArrive({ after: shootOptions('ramon', 'initiative') }),
+    tapIt(optionWhere(/anything in|for me|got anything/, 3), { before: markSpoken }),
     marcSays(),
     narrate("Watch what happens when Ramon pauses partway through.", { highlight: '#transcriptSection' }),
     ramon(R2a, 'artist who draws'),
-    holding(),
     optionsArrive({ hold: undefined, ...narrate("Every pause is a checkpoint. The app offers options for what he's said so far.") }),
     ramon(R2b, 'signing here Saturday', { tail: 0.6 }),
     { before: async (p) => { await holdSpeech(p, false); p.releaseOptions(); }, until: untilNewOptions,
       highlight: '#responseOptions', lead: 0.1,
-      ...narrate("When he goes on, the options are rewritten for all of it. His turn ends when Marc answers, not when the app guesses.") },
+      ...narrate("When he goes on, the options are rewritten for all of it. Ramon's turn ends when Marc answers, not when the app provides a set of response options.") },
 
     // ===== 5. Adjacency pairs and preference =====
-    narrate("Adjacency pairs and preference. A question makes an answer due. Yes is quick and plain. No comes softened, with a reason, which is why declining costs AAC users the most.",
-      { card: { kicker: CA, title: 'Adjacency pairs and preference', lines: ['A question makes an answer due next.', 'Yes is quick and plain.', 'No comes softened, with a reason.'],
+    // The commas are Ken's: they put the pauses where the sentence needs them. The
+    // captions keep the plain wording.
+    narrate("Adjacency pairs and preference. A question makes an answer due. Yes, is quick and plain. No, comes softened, with a reason, which is why declining, costs AAC users the most.",
+      { srt: "Adjacency pairs and preference. A question makes an answer due. Yes is quick and plain. No comes softened, with a reason, which is why declining costs AAC users the most.",
+        card: { kicker: CA, title: 'Adjacency pairs and preference', lines: ['A question makes an answer due next.', 'Yes is quick and plain.', 'No comes softened, with a reason.'],
         foot: 'Schegloff & Sacks, 1973; Pomerantz, 1984' } }),
     narrate("So every turn, Conversant offers four kinds of move. The first agrees.", { highlight: slot('preferred') }),
     narrate("The second declines, the way people really do it.", { highlight: slot('dispreferred') }),
     narrate("The third takes a new direction, or asks a question back.", { highlight: slot('initiative') }),
-    narrate("And the fourth asks what he meant.", { highlight: slot('repair') }),
-    narrate("Each kind always sits in the same place, so position tells Marc what kind of move it is, not which is best. Declining politely is one tap.",
+    narrate("And the fourth asks for clarification.", { highlight: slot('repair') }),
+    narrate("Each kind always sits in the same place, so position tells Marc what kind of move it is, not which one is best. Declining politely is one tap.",
       { tap: slot('dispreferred'), press: true, before: markSpoken }),
     marcSays(),
     ramon(R3, 'regular cover or the variant'),
-    holding(),
-    optionsArrive({ waitFor: '#expressPanel .ep-choice', highlight: 'all:#responseOptions, #expressPanel .ep-choice', hold: undefined,
-      ...narrate("And when someone offers choices, the choices themselves are what's due next. They become the options, in the order Ramon said them, and buttons too.") }),
-    tapIt(optionWhere(/variant/), { before: markSpoken }),
+    optionsArrive({ waitFor: '#expressPanel .ep-choice', highlight: ['#responseOptions', 'all:#expressPanel .ep-choice'], hold: undefined,
+      ...narrate("And when someone offers choices, the choices themselves are what's due next. They become the options, in the order Ramon said them, and buttons too, which can be pressed to cause the AI to focus its response options there.") }),
+    tapIt(optionWhere(/variant/, 2), { before: markSpoken }),
     marcSays(),
 
     // ===== 6. Repair =====
@@ -281,41 +378,47 @@ export default {
     tapIt(card(2), { before: markSpoken }),
     marcSays(),
     narrate("And when Marc doesn't catch what Ramon said, Ask them to repeat is always on the Command Bar.", { highlight: '#pardonBtn' }),
+    // The recognizer mishears Ramon; Marc asks him to say it again (Ken's comment).
+    ramon(R4b, 'Sud bhere', { tail: 1.4 }),
+    tapIt('#pardonBtn', { before: markSpoken, after: async (p) => { await holdSpeech(p, false); p.releaseOptions(); } }),
+    marcSays(),
+    ramon(R4c, 'next week'),
+    optionsArrive(),
+    tapIt(optionWhere(/./, 1), { before: markSpoken }),
+    marcSays(),
 
     // ===== 7. Recipient design =====
     narrate("Recipient design. People shape what they say for the person listening.",
       { card: { kicker: CA, title: 'Recipient design', lines: ['People shape what they say', 'for the person listening.'],
         foot: 'Sacks, Schegloff & Jefferson, 1974' } }),
-    narrate("Both asked Marc the same question. The plain answer is the same, because that's how Marc talks. What follows is shaped for each: his caffeine and her shift for the barista, and for Ramon, 'Anything in for me?'",
-      { card: { title: '“How’s your day going so far?”', compare: [
-        { label: 'From the barista, whom Marc has never met', image: path.join(CLIPS, 'barista.png') },
-        { label: 'From Ramon, who knows him well', image: path.join(CLIPS, 'ramon.png') },
-      ] } }),
-    narrate("That comes from what Marc has told the app about Ramon.", { tap: '#settingsBtn', press: true }),
-    { waitFor: '#settingsDialog[open]', ...tapIt(settingsTab('aboutme'), { hold: 1.0 }) },
-    { waitFor: topic('People in Your Life'), ...tapIt(topic('People in Your Life'), { hold: 1.0 }) },
-    { waitFor: '::-p-xpath(//div[starts-with(@id,"wvperson-")][.//*[contains(text(),"Ramon")]]//button[normalize-space(.)="Edit"])',
-      ...tapIt('::-p-xpath(//div[starts-with(@id,"wvperson-")][.//*[contains(text(),"Ramon")]]//button[normalize-space(.)="Edit"])', { hold: 1.0 }) },
+    narrate("Both asked Marc the same question.", { card: compareCard('') }),
+    narrate("The plain answer is the same, 'Pretty good, thanks,' because that's how Marc talks.", { card: compareCard('-same') }),
+    { card: compareCard(''), hold: 0.8, lead: 0, tail: 0 },
+    narrate("What follows is shaped for each: the coffee he's waiting on, for the barista, and, for Ramon, 'Anything in for me this week?'",
+      { card: compareCard('-shaped') }),
+    narrate("That comes from what Marc has told the app about Ramon. Tap the 'Settings' button.", { tap: '#settingsBtn', press: true }),
+    { waitFor: '#settingsDialog[open]', ...narrate("Tap the 'About me' tab.", { tap: settingsTab('aboutme'), press: true }) },
+    { waitFor: topic('People in Your Life'), ...narrate("Tap 'People in Your Life'.", { tap: topic('People in Your Life'), press: true }) },
+    { waitFor: ramonEdit, ...narrate("And tap the 'Ramon' entry.", { tap: ramonEdit, press: true }) },
     { waitFor: '#settingsDialog[open] .wv-dim-row',
       before: (p) => p.$eval('#settingsDialog[open] .wv-dim-row', (el) => el.scrollIntoView({ block: 'start' })),
       highlight: 'all:#settingsDialog[open] .wv-dim-row',
       ...narrate("Ramon keeps his pull list, and Marc talks with him relaxed and short. Marc answers questions like these at his own pace.",
         { after: async (p) => { await p.click('#closeSettingsBtn'); await pause(600); } }) },
     ramon(R5, 'who won the Bucks'),
-    holding(),
     optionsArrive({ hold: undefined,
-      ...narrate("An authentic voice is honest, too. It won't invent facts about Marc's life, or answer trivia as though he knew.") }),
-    tapIt(optionWhere(/no idea|not sure|missed|didn.t|who won|don.t know/), { before: markSpoken }),
+      ...narrate("An authentic voice is, honest, too. It won't invent facts about Marc's life, or answer trivia as though he knew.",
+        { srt: "An authentic voice is honest, too. It won't invent facts about Marc's life, or answer trivia as though he knew." }) }),
+    tapIt(optionWhere(/who won/), { before: markSpoken }),
     marcSays(),
     ramon(R6, 'rest of the weekend'),
-    holding(),
     optionsArrive({ hold: undefined, ...narrate("It does know Marc's usual weekend, because he told it.") }),
     narrate("When he wants his own words, he types them and taps Reframe.", { tap: ownWordsBtn, press: true }),
-    { waitFor: '#composerInput', before: (p) => typeInto(p, '#composerInput', "Sunday dinner at Abuela's. Enchiladas."),
-      highlight: '#composerInput', hold: 2.8 },
+    { waitFor: '#composerInput', before: (p) => typeInto(p, '#composerInput', 'Enchiladas'),
+      highlight: '#composerInput', hold: 2.2 },
     tapIt('#reframeBtn', { before: markBoth, hold: 1.0, tail: waitForAI() }),
     newOptions({ hold: undefined, ...narrate("The options are rebuilt around them. Nothing is said until he taps one.") }),
-    tapIt(optionWhere(/abuela|enchilada|sunday|dinner/), { before: markSpoken }),
+    tapIt(optionWhere(/abuela|enchilada/), { before: markSpoken }),
     marcSays(),
 
     // ===== 8. Openings and closings =====
@@ -323,13 +426,13 @@ export default {
       { card: { kicker: CA, title: 'Openings and closings', lines: ['Conversations end in steps.', 'Either person can start the ending,', 'and either can put it off.'],
         foot: 'Schegloff & Sacks, 1973' } }),
     ramon(R7, 'next Saturday', { tail: 1.6 }),
-    closingArrives({ ...narrate("Ramon starts the ending. Marc gets goodbyes, plus one way to keep talking.") }),
+    closingArrives({ ...narrate("Ramon starts the ending. The AI recognizes that and automatically offers Marc three goodbyes, plus one way to keep talking.") }),
     narrate("To start the ending himself, Marc taps Wrap up.", { highlight: '#windDownBtn' }),
-    tapIt(optionWhere(/see you|later|bye|saturday/), { before: markSpoken }),
+    tapIt(optionWhere(/see ya/), { before: markSpoken }),
     marcSays({ after: async (p) => { await endConversation(p); await p.click(panelButtonWith('Pulp Comics')); await pause(300); } }),
 
     // ===== 9. A screen built around these moves =====
-    narrate("The screen follows the same principles. Each kind of move always appears in the same place, so Marc learns where it lives, and a keyguard keeps working.",
+    narrate("The screen layout follows the same principles. Each kind of move always appears in the same place, so Marc learns where it lives, and a static keyguard continues to fit the buttons.",
       { highlight: '#responseOptions' }),
     narrate("The Command Bar always offers repair, holding the floor, and wrapping up.",
       { highlight: '#listenControls' }),
@@ -345,8 +448,12 @@ export default {
     public: {
       file: 'Conversant AAC at ATIA 2027',
       steps: [
-        narrate("The language model supplies the words. Conversation analysis supplies the structure. Marc decides what is said. It speaks AS him, not FOR him.",
-          { card: { title: 'It speaks as him, not for him.', lines: ['Conversant AAC', 'conversant.volksswitch.org'] }, tail: 3 }),
+        narrate("The language model supplies the words. Conversation analysis supplies the structure. Marc decides what is said.",
+          { card: { title: 'It speaks as him, not for him.', lines: ['Conversant AAC', 'conversant.volksswitch.org'] }, tail: 0.3 }),
+        // Ken's spelling, which got Azure closest to stressing "as" and "for".
+        narrate("It speaks, as, him. Not, for, him.",
+          { srt: 'It speaks as him, not for him.', gap: 0,
+            card: { title: 'It speaks as him, not for him.', lines: ['Conversant AAC', 'conversant.volksswitch.org'] }, tail: 3 }),
       ],
     },
   },

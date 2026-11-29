@@ -82,7 +82,7 @@ function pinsFor(step, text) {
   return pins;
 }
 
-async function speech(speaker, text, pins = null) {
+async function speech(speaker, text, pins = null, over = {}) {
   const eleven = cast[speaker]?.eleven;
   if (eleven) {
     if (pins) throw new Error(`STOPPING - pinned sounds work only with Azure voices (speaker "${speaker}")`);
@@ -124,17 +124,26 @@ async function speech(speaker, text, pins = null) {
     }
     return joinAudio(inputs);
   }
-  const voice = cast[speaker]?.azure;
+  const az = cast[speaker] || {};
+  const voice = az.azure;
   if (!voice) throw new Error(`No voice for speaker "${speaker}" in voices.json`);
-  const key = `${voice}\n${text}${pins ? `\n${JSON.stringify(pins)}` : ''}`;
+  // A cast voice may pause between sentences (`gap`, which one step can override)
+  // and at colons (`clause`), speak at its own `rate`, and be evened to one
+  // `loudness` (LUFS). None of these is set for the how-to videos, so their cached
+  // speech keys stay exactly what they were.
+  const opts = Object.fromEntries(Object.entries({ gap: over.gap ?? az.gap, clause: az.clause, rate: az.rate, loudness: az.loudness })
+    .filter(([, v]) => v != null && v !== 0));
+  const key = `${voice}\n${text}${pins ? `\n${JSON.stringify(pins)}` : ''}${Object.keys(opts).length ? `\n${JSON.stringify(opts)}` : ''}`;
   const hash = crypto.createHash('sha1').update(key).digest('hex').slice(0, 16);
   const file = path.join(cacheDir, `${hash}.mp3`);
   if (!fs.existsSync(file)) {
     creds ??= readAzureKey();
     const wait = 4000 - (Date.now() - lastCall); // free tier: 20 a minute
     if (wait > 0) await pace(wait);
-    fs.writeFileSync(file, await synthesize(creds, voice, text, pins));
+    const audio = await synthesize(creds, voice, text, pins, opts);
     lastCall = Date.now();
+    if (opts.loudness == null) fs.writeFileSync(file, audio);
+    else { const raw = `${file}.raw.mp3`; fs.writeFileSync(raw, audio); evenLoudness(raw, file, opts.loudness); fs.unlinkSync(raw); }
   }
   return file;
 }
@@ -153,8 +162,20 @@ async function startServer() {
 // Rings and taps are drawn by the video, not by the app: an overlay above
 // everything, positioned on the target's own box.
 async function mark(page, selector, kind) {
-  await page.evaluate(() => document.getElementById('vid-mark')?.remove());
+  await page.evaluate(() => document.querySelectorAll('.vid-mark').forEach((e) => e.remove()));
   if (!selector) return null;
+  // A list rings each item separately (the response options and the choice
+  // buttons are two things, so two rings: Ken, November 29 2026).
+  if (Array.isArray(selector)) {
+    const boxes = [];
+    for (const s of selector) boxes.push(await markOne(page, s, kind));
+    return { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)),
+      right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) };
+  }
+  return markOne(page, selector, kind);
+}
+
+async function markOne(page, selector, kind) {
   // "all:<css>" rings every visible match at once, as one box (a whole group of
   // buttons). Otherwise the selector is resolved through Puppeteer, so a script
   // can name a control by its words with ::-p-text(...), as a person would.
@@ -198,7 +219,8 @@ async function mark(page, selector, kind) {
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
     const m = document.createElement('div');
-    m.id = 'vid-mark';
+    if (!document.getElementById('vid-mark')) m.id = 'vid-mark';
+    m.className = 'vid-mark';
     // Grow the ring a little past the target, but never past the edge of the
     // page, or a control at the edge loses part of its ring.
     const pad = 4, W = innerWidth, H = innerHeight;
@@ -230,7 +252,7 @@ async function mark(page, selector, kind) {
   return ok;
 }
 
-const clearMark = (page) => page.evaluate(() => document.getElementById('vid-mark')?.remove());
+const clearMark = (page) => page.evaluate(() => document.querySelectorAll('.vid-mark').forEach((e) => e.remove()));
 
 async function settle(page, step = {}) {
   // Wait until the app has finished speaking, so whether its "now saying" line is
@@ -772,7 +794,7 @@ async function main() {
     if (!linesBySpeaker.has(step.speaker)) linesBySpeaker.set(step.speaker, []);
     linesBySpeaker.get(step.speaker).push(step.say);
   }
-  for (const step of allSteps) if (typeof step.say === 'string') await speech(step.speaker, step.say, pinsFor(step, step.say));
+  for (const step of allSteps) if (typeof step.say === 'string') await speech(step.speaker, step.say, pinsFor(step, step.say), { gap: step.gap });
 
   const server = script.pictures ? null : await startServer();
   const browser = await puppeteer.launch({ headless: true, args: ['--mute-audio'] });
@@ -866,7 +888,7 @@ async function main() {
     let speak = 0;
     if (said) {
       const pins = pinsFor(step, said);
-      clip = await speech(step.speaker, said, pins);
+      clip = await speech(step.speaker, said, pins, { gap: step.gap });
       speak = durationOf(clip);
       signature.update(JSON.stringify({ speaker: step.speaker, said, page: step.page || null, pronounce: pins || undefined }));
     } else if (step.hold) {
@@ -883,8 +905,16 @@ async function main() {
     const tail = typeof step.tail === 'function' ? await step.tail(page, { lead, speak }) : (step.tail ?? script.tail ?? TAIL_S);
     const dur = lead + speak + tail;
     const seg = path.join(work, `${n}.mp4`);
-    run(FFMPEG, ['-y', '-loop', '1', '-framerate', '30', '-i', shot, '-i', clip,
-      '-filter_complex', `[1:a]adelay=${Math.round(lead * 1000)}:all=1,apad[a]`,
+    // A step may also carry a sound (the Listen chime), heard `at` seconds into the
+    // step, over whatever is said.
+    const sound = step.sound ? (typeof step.sound === 'string' ? { file: step.sound, at: 0 } : step.sound) : null;
+    if (sound) signature.update(JSON.stringify({ sound: path.basename(sound.file), at: sound.at }));
+    run(FFMPEG, ['-y', '-loop', '1', '-framerate', '30', '-i', shot, '-i', clip, ...(sound ? ['-i', sound.file] : []),
+      '-filter_complex', sound
+        ? `[1:a]adelay=${Math.round(lead * 1000)}:all=1,apad,aformat=sample_rates=48000:channel_layouts=stereo[v];`
+          + `[2:a]adelay=${Math.round((sound.at || 0) * 1000)}:all=1,apad,aformat=sample_rates=48000:channel_layouts=stereo[s];`
+          + '[v][s]amix=inputs=2:normalize=0:duration=longest[a]'
+        : `[1:a]adelay=${Math.round(lead * 1000)}:all=1,apad[a]`,
       '-map', '0:v', '-map', '[a]', '-t', dur.toFixed(3),
       '-c:v', 'libx264', '-tune', 'stillimage', '-pix_fmt', 'yuv420p', '-r', '30',
       '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2', seg]);
@@ -892,7 +922,9 @@ async function main() {
       run(FFMPEG, ['-y', '-v', 'error', '-i', shot, '-vf', 'scale=960:540', path.join(frameDir, `${n.slice(1)}.png`)]);
     }
     console.log(`step ${label}  ${dur.toFixed(1)}s  ${step.speaker || (step.card ? 'card' : 'silent')}`);
-    return { seg, dur, lead, speak, said };
+    // `srt` shows other words in the captions than the ones spelled for the voice
+    // (commas put in only for the pauses).
+    return { seg, dur, lead, speak, said: said && (step.srt || said) };
   };
 
   const main = [];

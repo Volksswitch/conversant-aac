@@ -37,6 +37,11 @@ the one that quietly waits forever.
 
 ## Open
 
+### No holding phrases with people the user knows well
+- **Raised 2026-11-29 (Ken, reviewing the ATIA video script).** "I don't think that Marc needs these placeholders with people he knows well. That may be a feature we should add to the to do list." A close partner already knows a pause means Marc is choosing, so the holding phrase mostly gets in the way. The ATIA video now shows none with Ramon.
+- **What it might be:** a per-person setting in About Me > People ("How I talk with them"), such as "Holding phrases with this person: as usual / later / none", read when that person is the active partner.
+- **Why not now:** it is a feature request, not part of the video fix, and it needs Ken's decision on its shape (on/off per person, or a longer delay, which the ease-off setting already does for everyone).
+
 ### Keyguard layout file: manuals, and a first real request
 - **Raised 2026-11-26 (Ken, first request for a Conversant keyguard).** Built: "Keyguard layout file" on the Keyguard Design tab (save and load; keyguard-layout.js; checked in the real app by `node scripts/keyguard-layout/browser-check.mjs`).
 - **Still to do:**
