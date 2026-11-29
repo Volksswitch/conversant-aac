@@ -144,21 +144,37 @@ const tapListen = () => tapIt('#listenBtn', { sound: { file: CHIME, at: 0.9 } })
 // voice as the partner); a line that repeats Marc's words ("Marc with a C") must
 // come after that window, as it would in a real room.
 // `holding` is when the holding phrase comes (seconds after the pause), or null
-// for none. With none, the partner's picture stays until the options arrive.
-const partner = (speaker, line, waitWords, { settle = 0, holding = null, ...extra } = {}) => ({
-  speaker,
-  before: async (p) => {
-    await holdingPhrase(p, holding);
-    await markSpoken(p); await markBoth(p);
-    p.holdNextOptions(); await holdSpeech(p, true);
-    if (settle) await pause(settle);
-    await hear(p, line);
+// for none. With none, the picture of the heard words stays until the options
+// arrive. `tail` sets that wait by hand.
+//
+// TWO pictures (Ken, November 29 2026: "the partner should finish speaking before
+// their words appear in the conversation pane"): the partner is heard over the
+// pane as it was, and the words appear once they stop. The stand-in microphone is
+// only given the words after the first picture is taken.
+const HEARD = 0.3;   // from the partner's last word to the words appearing
+const partner = (speaker, line, waitWords, { settle = 0, holding = null, tail, ...extra } = {}) => [
+  {
+    speaker,
+    before: async (p) => {
+      await holdingPhrase(p, holding);
+      await markSpoken(p); await markBoth(p);
+      p.holdNextOptions(); await holdSpeech(p, true);
+    },
+    say: line,
+    tail: HEARD,
+    after: async (p) => {
+      if (settle) await pause(settle);
+      await hear(p, line);
+    },
+    ...extra,
   },
-  waitFor: onScreen(waitWords),
-  say: line,
-  tail: holding === HOLDING_GAP ? HOLDING_GAP : untilOptions,
-  ...extra,
-});
+  {
+    waitFor: onScreen(waitWords), lead: 0, hold: 0.1,
+    tail: tail != null ? Math.max(0, tail - HEARD - 0.1)
+      : holding === HOLDING_GAP ? HOLDING_GAP - HEARD - 0.1
+      : async (p) => Math.max(0.2, await untilOptions(p) - HEARD - 0.1),
+  },
+];
 const barista = (line, w, extra) => partner('barista', line, w, extra);
 const ramon = (line, w, extra) => partner('partner', line, w, extra);
 const holding = () => ({ speaker: 'user', until: untilNewSpeech, whileSpeaking: true, say: lastSpoken, lead: 0, tail: untilOptionsLand });
@@ -268,6 +284,7 @@ export default {
   },
   ai: { recording: 'scripts/video/demo/atia-ai-recording.json' },
 
+  // Flattened: each partner line is two steps (see partner above).
   steps: [
     // ===== 1. The requirement =====
     narrate("A conversational AAC system has to put something the user would actually say in front of them, and hold the floor, within about four seconds, turn after turn. A language model supplies the words. Conversation analysis supplies the structure.",
@@ -442,7 +459,7 @@ export default {
     // ===== 10. Privacy and cost =====
     narrate("There's no account and no server. Marc's data stays on his device, and a whole conversation costs well under a dollar.",
       { card: { title: 'Privacy and cost', lines: ['No account, no server: Marc’s data stays on his device.', 'A whole conversation costs well under a dollar.'] } }),
-  ],
+  ].flat(),
 
   endings: {
     public: {
