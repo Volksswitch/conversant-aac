@@ -130,7 +130,16 @@ async function testKey(key) {
             } catch { /* the key is what was being tested; this is a bonus */ }
             return { ok: true, status: res.status, model: MODEL, newer };
         }
-        if (res.status === 401 || res.status === 403) return { ok: false, reason: 'rejected', status: res.status };
+        /*
+         * 401 and 403 are DIFFERENT problems and need different advice (Kenny's iPad,
+         * November 29 2026). 401 is the key itself: wrong or incomplete. 403 is
+         * Anthropic refusing to serve the request, and the usual cause is where it
+         * comes from - a VPN exiting in a country Anthropic does not serve refuses
+         * every request with a perfectly good key. Telling that user to re-copy the
+         * key sends them hunting for a fault that is not there.
+         */
+        if (res.status === 401) return { ok: false, reason: 'rejected', status: res.status };
+        if (res.status === 403) return { ok: false, reason: 'refused', status: res.status };
         return { ok: false, reason: 'error', status: res.status };
     } catch (err) {
         return { ok: false, reason: 'network', message: err.message };

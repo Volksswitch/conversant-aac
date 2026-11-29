@@ -10409,6 +10409,7 @@ function openSettings() {
                 + `${res.newer.id} has since been released (${res.newer.released}).`);
         } else if (res.ok) showApiKeyStatus('ok', `✓ Your key is working. Using ${res.model || 'the current model'}.`);
         else if (res.reason === 'rejected') showApiKeyStatus('warn', '✗ The key was rejected — check you copied all of it, including the end.');
+        else if (res.reason === 'refused') showApiKeyStatus('warn', '✗ Anthropic refused the connection from here. If you use a VPN, turn it off or choose a US location, then test again.');
         else if (res.reason === 'empty') showApiKeyStatus('warn', 'Enter your key first, then tap Test.');
         else showApiKeyStatus('warn', "Couldn't reach the service — check your internet connection and try again.");
     };

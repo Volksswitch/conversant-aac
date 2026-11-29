@@ -211,6 +211,18 @@ test('a provider that needs no key is never asked for one', async () => {
     }
 });
 
+/*
+ * A wrong key (401) and a refused connection (403) get different advice. Kenny's iPad
+ * (November 29 2026) was told to re-copy a key that worked everywhere else; a VPN is
+ * the likely cause, and Anthropic reports that as 403.
+ */
+test('the key test tells a wrong key from a refused connection', async () => {
+    mockFetch({}, { ok: false, status: 401 });
+    assert.equal((await llm.testApiKey('sk-ant-x')).reason, 'rejected');
+    mockFetch({}, { ok: false, status: 403 });
+    assert.equal((await llm.testApiKey('sk-ant-x')).reason, 'refused');
+});
+
 // CR-139. The price list, the app's fallback price and the model in use move together.
 test('the price list, the fallback price and the model agree', async () => {
     const { readFileSync } = await import('node:fs');
