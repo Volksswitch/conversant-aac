@@ -1615,9 +1615,15 @@ reaches the voice. So pronunciation is NOT a reason to prefer one service over a
 
 **What differs is the CEILING, and only that.** Several services will take the exact
 sounds of a word instead of a guessed spelling, and some keep a name list applied to
-everything they say - **Azure is the most complete, Google next, Cartesia and ElevenLabs
-partial; Deepgram and OpenAI offer nothing at all.** The app uses none of it, and it
-would be separate work per service. **Reach for it only if respelling proves not good
+everything they say. **⚠ SUPERSEDED BY MEASUREMENT November 30 2026: all four paid
+services take IPA, including Deepgram** (Aura-2 gained an inline form; the September
+claim that it "offers nothing" was out of date). How each one takes it, what a mistake
+does, and why ElevenLabs' current model (Multilingual v2) must never be sent it - the
+word VANISHES - is in `Documents/Conversant AAC IPA Pronunciation Manual.docx`; the test
+is `scripts/ipa-pronunciation-probe.mjs`. **The device's own voice cannot use IPA**
+(Chrome strips markup on Windows, Android and Mac, and on Windows a bare tag is read
+ALOUD), so respelling stays, and any IPA must be removed before the device-voice
+fallback speaks. The app uses none of it, and it would be separate work per service. **Reach for it only if respelling proves not good
 enough in the field** - which is a thing to find out from a tester with a hard name, not
 from the table.
 
