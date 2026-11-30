@@ -10,6 +10,8 @@
   .row { border: 2px solid #5b6b7b; border-radius: 8px; padding: .8rem; margin: .8rem 0; }
   .row h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
   button { font-size: 1rem; padding: .6rem 1rem; margin: .2rem .3rem .2rem 0; min-height: 3rem; border-radius: 6px; border: 2px solid #34495e; background: #fff; }
+  a.btn { display: inline-block; font-size: 1rem; padding: .85rem 1rem; margin: .2rem .3rem .2rem 0; border-radius: 6px;
+          border: 2px solid #34495e; background: #34495e; color: #fff; text-decoration: none; }
   button.picked { background: #34495e; color: #fff; }
   select { font-size: 1rem; padding: .4rem; max-width: 100%; }
   code { background: #eef1f4; padding: 0 .2rem; word-break: break-all; }
@@ -20,9 +22,13 @@
 <h1>Can this device's own voice use IPA?</h1>
 <p>Each test asks the voice to say "I would like a <b>tomato</b>, please." while giving it the
 IPA for <b>potato</b>. Press Play, listen, then press what you heard.</p>
+<p><label>Which device is this? <input id="device" type="text" placeholder="for example: iPad, Safari tab" style="font-size:1rem;padding:.4rem;width:16rem;max-width:100%"></label></p>
 <p><label>Voice: <select id="voice"></select></label></p>
 <div id="tests"></div>
-<p><button id="copy">Copy my results</button></p>
+<p><a id="email" class="btn" target="_top" href="#">Email my results</a>
+<button id="copy">Copy my results</button></p>
+<p style="font-size:.9rem">Email my results opens your mail app with the results filled in. Tap Send there.
+To try another voice, choose it, play the tests again, and email again.</p>
 <textarea id="report" readonly></textarea>
 <script>
 const IPA = 'pəˈteɪtoʊ';
@@ -61,10 +67,17 @@ for (const t of TESTS) {
 }
 function report() {
   const v = speechSynthesis.getVoices()[sel.value];
-  document.getElementById('report').value = [`Browser: ${navigator.userAgent}`, `Voice: ${v ? v.name + ' (' + v.lang + ')' : '?'}`,
+  const text = [`Device: ${document.getElementById('device').value || '(not given)'}`,
+    `Browser: ${navigator.userAgent}`, `Touch points: ${navigator.maxTouchPoints}`,
+    `Voice: ${v ? v.name + ' (' + v.lang + ')' : '?'}${v && !v.localService ? ' [online voice]' : ''}`,
     ...TESTS.map((t) => `${t.title}: ${heard[t.id] || '(not tried)'}`)].join('\n');
+  document.getElementById('report').value = text;
+  const subject = `IPA device voice test: ${document.getElementById('device').value || 'a device'}`;
+  document.getElementById('email').href = 'mailto:ken@volksswitch.org?subject=' + encodeURIComponent(subject)
+    + '&body=' + encodeURIComponent(text);
 }
 sel.onchange = report;
+document.getElementById('device').oninput = report;
 document.getElementById('copy').onclick = async () => { report(); const r = document.getElementById('report');
   try { await navigator.clipboard.writeText(r.value); } catch { r.select(); document.execCommand('copy'); } };
 report();
