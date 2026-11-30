@@ -33,6 +33,18 @@ const owners = new Map();
 const replacedNames = new Set(); // owners whose context has been replaced this session
 let replacements = 0;
 let idlePauses = 0;              // idle clocks that were only paused (the monitor's nudge woke them)
+// When each context was first seen saying "running" with its clock still at 0 (see check).
+let firstSeenAtZero = new WeakMap();
+let now = () => Date.now();
+
+/*
+ * How long a context may say "running" with its clock still at 0 before it counts as
+ * stopped. A new one takes under a second to start (measured in Chrome). On Ken's iPad,
+ * November 30 2026, the replacements made after the overnight failure stayed at 0 for
+ * more than four minutes: treated as "just starting" for ever, they were never judged
+ * to have failed, so the app never reloaded and nothing could be heard until a restart.
+ */
+export const NEVER_STARTED_MS = 5000;
 
 export const STOPPED_MESSAGE = 'The sound on this device stopped working.';
 
@@ -80,7 +92,11 @@ export async function check(ctx, ms = 400, wait = sleep) {
         // Chrome, about 0.6-0.8 s of currentTime 0 while the audio device starts. A
         // clock that has never moved is starting, not stopped - and the overnight
         // failure this module exists for was a clock that had run for hours.
-        return ctx.currentTime === 0 ? 'not started' : 'stopped';
+        // But only for a while: one still at 0 NEVER_STARTED_MS after it was first seen
+        // is not going to start (see NEVER_STARTED_MS).
+        if (ctx.currentTime !== 0) return 'stopped';
+        if (!firstSeenAtZero.has(ctx)) firstSeenAtZero.set(ctx, now());
+        return now() - firstSeenAtZero.get(ctx) >= NEVER_STARTED_MS ? 'stopped' : 'not started';
     } catch { return 'unknown'; }
 }
 
@@ -219,8 +235,13 @@ export function guardPlayback(c, endAt, { onStopped, onOverdue } = {}) {
     return () => { over = true; clearTimeout(early); clearTimeout(late); };
 }
 
+/** For tests only: replace the wall clock used for NEVER_STARTED_MS. */
+export function _setNow(fn) { now = fn; }
+
 /** For tests only. */
 export function _reset() {
+    firstSeenAtZero = new WeakMap();
+    now = () => Date.now();
     owners.clear();
     replacedNames.clear();
     replacements = 0;

@@ -27,6 +27,7 @@ forgetting to tag one is only ever noise, never silence.
 ## Unreleased (next release)
 
 - When a suggestion is about how something is spelled, it now says the letters out loud. For example, "Marc, with a C. Most people write it with a K." Before, it might say "Everybody writes Mark", which sounds the same as "Marc" when spoken.
+- Fixed: after Conversant had been left open for a day or more, all sound could stop, the voice and listening both, until you closed and reopened the app. Conversant now notices when its own repair hasn't brought the sound back, and restarts itself as soon as you aren't in the middle of a conversation.
 
 ## Version 0.15.34
 

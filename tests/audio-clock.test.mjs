@@ -171,6 +171,38 @@ test('a new context whose clock has not started yet is "not started", and kept',
     assert.equal(fresh.closed, false);
 });
 
+test('a clock still at 0 long after it was first seen is stopped, not starting', async () => {
+    let t = 1000;
+    clock._setNow(() => t);
+    const stuck = fakeCtx({ moving: false });
+    stuck.currentTime = 0;
+    assert.equal(await clock.check(stuck, 400, waitFor(stuck)), 'not started');
+    t += clock.NEVER_STARTED_MS - 1;
+    assert.equal(await clock.check(stuck, 400, waitFor(stuck)), 'not started');
+    t += 1;
+    assert.equal(await clock.check(stuck, 400, waitFor(stuck)), 'stopped');
+});
+
+test('Ken\'s iPad, November 30 2026: a replacement that never starts leads to a reload', async () => {
+    let t = 1000;
+    clock._setNow(() => t);
+    // The overnight failure: a clock that ran for hours and stopped.
+    let voice = fakeCtx({ moving: false });
+    clock.register('Deepgram voice', () => voice);
+    const first = await clock.replaceStopped({ wait: waitFor(voice) });
+    assert.deepEqual(first.replaced, ['Deepgram voice']);
+    assert.equal(first.again, false);
+    // Its replacement says "running" but its clock never leaves 0.
+    voice = fakeCtx({ moving: false });
+    voice.currentTime = 0;
+    assert.deepEqual((await clock.replaceStopped({ wait: waitFor(voice) })).replaced, [],
+        'just made: given time to start');
+    t += clock.NEVER_STARTED_MS;
+    const second = await clock.replaceStopped({ wait: waitFor(voice) });
+    assert.deepEqual(second.replaced, ['Deepgram voice']);
+    assert.equal(second.again, true, 'a new connection did not help: time to reload');
+});
+
 test('guardPlayback gives a clock that has not started yet longer', (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const c = fakeCtx({ moving: false });
