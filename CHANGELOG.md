@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- When a suggestion is about how something is spelled, it now says the letters out loud. For example, "Marc, with a C. Most people write it with a K." Before, it might say "Everybody writes Mark", which sounds the same as "Marc" when spoken.
+
 ## Version 0.15.34
 
 - Testing your API key now tells you when the key is fine but Anthropic won't accept the connection from where you are. This usually happens when a VPN is on. Before, it told you to check that you'd copied the key correctly, which didn't help.

@@ -345,18 +345,35 @@ function makeRecordedAI(file, capture, page) {
       return { full: JSON.stringify(a.response) };
     }
     const key = fs.readFileSync(path.join(ROOT, '.anthropic-key'), 'utf8').split(/\r?\n/)[0].trim();
-    const t0 = Date.now();
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: bodyText,
-    });
-    const text = await r.text();
-    if (!r.ok) throw new Error(`The real AI refused: ${r.status} ${text.slice(0, 300)}`);
-    const ms = Date.now() - t0;
+    // A script can name what a set of options must offer for the video to work
+    // (page.aiAccept, a test on the answer's words, used once). The AI is asked again,
+    // as "New 4" would, until a set passes: every word shown is still the real AI's.
+    const accept = kind === 'response options' ? page.aiAccept : null;
+    if (accept) {
+      page.aiAccept = null;
+      console.log(`  [ai] the request ${/with a K/i.test(bodyText) ? 'carries' : 'does NOT carry'} "with a K"`);
+    }
+    let text, ms, response, words;
+    for (let attempt = 1; ; attempt++) {
+      const t0 = Date.now();
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        body: bodyText,
+      });
+      text = await r.text();
+      if (!r.ok) throw new Error(`The real AI refused: ${r.status} ${text.slice(0, 300)}`);
+      ms = Date.now() - t0;
+      response = JSON.parse(text);
+      words = (response.content || []).find((c) => c.type === 'text')?.text || '';
+      if (!accept || accept(words)) break;
+      let offered = '';
+      try { offered = JSON.parse(words.slice(words.indexOf('{'))).responses.map((x) => x.text).join(' | '); } catch { offered = words.slice(0, 200); }
+      console.log(`  [ai] set ${attempt} lacks what the script needs; asking again (offered: ${offered})`);
+      if (attempt >= 8 && accept.soft) { console.log('  [ai] keeping set 8: the script falls back to another option'); break; }
+      if (attempt >= 8) throw new Error(`STOPPING - 8 sets of options in a row lacked what the script needs: ${words.slice(0, 300)}`);
+    }
     tell(kind === 'response options' ? Math.max(ms, MIN_WAIT_MS) : ms);
-    const response = JSON.parse(text);
-    const words = (response.content || []).find((c) => c.type === 'text')?.text || '';
     recording.answers.push({ kind, ms, response, words });
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(recording, null, 2));
