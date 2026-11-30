@@ -95,7 +95,8 @@ PAGES = [
     # Not a switch page: can this device's own voice take IPA? (Ken, November 30 2026,
     # for the IPA Pronunciation Manual). Results go to Ken by the device's mail app.
     {'slug': 'conversant-ipa-device-voice-test', 'title': 'Conversant AAC Device Voice IPA Test',
-     'file': 'ipa-device-voice-test.html', 'height': 1500,
+     # 2000: the test measured 1584 tall in the site's column; a phone's narrower column is taller.
+     'file': 'ipa-device-voice-test.html', 'height': 2000,
      'intro': ('This page tests whether a device’s own voice can use a pronunciation written in the International Phonetic Alphabet. '
                'Type which device this is, play each test, and press what you heard. '
                'Then press <strong>Email my results</strong> and tap Send in your mail app. '
