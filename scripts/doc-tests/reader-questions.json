@@ -177,6 +177,15 @@
       "mustCover": true,
       "q": "What does switching on a topic do to the response options, and how is that decided?",
       "a": "It depends on the topic's own setting, which the user chooses for each topic. An in-depth topic replaces the usual response options with four answers drawn only from its documents, a short one first, for taking questions such as after a talk. A brief topic keeps the usual response options and lets the AI use the topic's documents when they help. New topics start as brief. The app does not decide it from who the user is talking with or where they are. Switching a brief topic off asks the AI again without its documents."
+    },
+    {
+      "id": "keyguard",
+      "docs": [
+        "User Manual"
+      ],
+      "mustCover": true,
+      "q": "How does a user get a keyguard made for Conversant, and what spacing does it need?",
+      "a": "Set up the screen first (keyboard position and layout, response options, the size of each area). Then, on the Keyguard Design tab, choose the tablet and set the spacing to at least the minimums: a screen edge margin that, added to the distance from the edge of the case opening to the edge of the screen, comes to at least 7 mm, and at least 2 mm each of keyboard separation and button spacing; larger values give more surface to rest a hand on. Then tap \"Save keyguard design\" and send the file, with the height, width and corner radius of the case opening, to whoever designs and 3D-prints the keyguard; a screenshot of Conversant on the tablet and a link to the case help too. Changing the layout or spacing afterwards means the keyguard no longer fits."
     }
   ],
   "scopes": {
