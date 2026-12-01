@@ -1641,6 +1641,9 @@ by ear. Volksswitch `vˈɑːlkswɪtʃ` → Folks-switch `fˈoʊkssswˈɪtʃ` (V 
 moved); rendezvous `ɹˈɑːndɪvˌuː` → rahn-day-voo `ɹˈɑːndˈeɪvˈuː` (the middle vowel became
 "day"). **This also sidesteps the August 8 trap** that speech-to-text normalises a
 respelling back to the real word, so a round trip cannot confirm one.
+**⚠ "Folks-switch" was only ever a TEST respelling, chosen because it visibly changes the
+sound. Ken says Volksswitch with a V, not the German F (November 30 2026), so never offer
+"Folks-switch" as the right way to say it in anything a person reads.**
 
 **⚠ AND THE FINDING WORTH MORE THAN THE RESULT: one of the three names did not need
 respelling.** Kokoro already said Siobhan correctly, so "Shiv-awn" moved only the stress

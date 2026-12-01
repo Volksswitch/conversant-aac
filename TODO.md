@@ -37,6 +37,19 @@ the one that quietly waits forever.
 
 ## Open
 
+### A "sound key": simple respellings the app turns into IPA, plus emphasis marks
+- **Raised 2026-11-30 (Ken, after the IPA manual): "could we come up with a 'simplified' translation scheme of our own for most of the high runner phonemes and emphasis situations."** The user guide for today's respelling is written (`Documents/Conversant AAC Pronunciation Guide.docx`); this is the next step, not yet decided.
+- **The idea:** a short key of sound spellings ("ay" as in day, "ee" as in see, "zh" as in measure, "dh" as in this, a capitalized syllable for stress: "puh-TAY-toh"), marked by a checkbox beside the "How to say it" box. The app turns it into IPA for the voices that take it, and into a plain lowercase respelling for the device's own voice and for ElevenLabs' current model (where IPA makes the word vanish). A speech therapist could type real IPA in the same box.
+- **Why it beats raw IPA:** nobody has to learn IPA; the app writes the IPA, so it is always well formed (a bad symbol makes Azure refuse the whole sentence); and one spelling works on every voice. Its real gain over respelling is stress.
+- **Check first:** whether a published respelling key (dictionaries, news style guides) can be adopted rather than inventing one.
+- **To build:** the translation (small, fully testable), the checkbox, the per-service wiring, and a re-run of `scripts/ipa-pronunciation-probe.mjs` to confirm the sounds and the stress land.
+- **Emphasis, a separate question:** asterisks around a word ("Speak *as* me!") to stress it in a sentence, in "In my own words" and Express Panel phrases. Measured so far: capitals lengthen a word on Deepgram (August 8 2026); Azure's emphasis tag works on only a few voices; Google's and ElevenLabs' are unmeasured; the device's own voice has nothing. **Needs a short test before deciding**, measured by word length and by ear, since a transcription can't hear emphasis. The asterisks would have to be removed before any voice that can't use them, and from the screen and the saved conversation.
+- **Why not now:** Ken chose the respelling guide first; building this is his decision once the guide is in use.
+
+### Old documents offer "Folks-switch" for Volksswitch
+- **Raised 2026-11-30 (Ken): he says Volksswitch with a V, not the German F.** "Folks-switch" was a test respelling. It appears as a suggested respelling in `Shaping-Speech-Through-Text.docx` (generator `generate-tts-pronunciation-doc.js`, two tables), and the Speech Provider Guide's pronunciation section describes the test with it.
+- **To do:** at the next "sync docs", reword those so it reads as a test of the voice, not as how the name is said, or swap in another example. Test data in `tests/` and the probes can stay.
+
 ### IPA pronunciations: a few device voices still to hear, and whether to build it
 - **Raised 2026-11-30 (Ken asked for a manual on using IPA with each speech service).** Written: `Documents/Conversant AAC IPA Pronunciation Manual.docx`, every service form tested (`scripts/ipa-pronunciation-probe.mjs`).
 - **Heard November 30 2026 on six devices** (results in the manual's section 9): only the iPad mini 6 on iPadOS 27 with Samantha used the IPA; a Mac in Safari and a Chromebook read the tags aloud.
