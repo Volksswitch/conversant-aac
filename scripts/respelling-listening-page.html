@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respelling listening test</title>
+<!-- The template for scripts/respelling-listening-test.mjs, which fills in the recordings.
+     Open the copy it writes in Reports/, not this file. -->
+<style>
+  body { font-family: Arial, sans-serif; margin: 1.5rem; max-width: 60rem; color: #1b2733; }
+  h1 { font-size: 1.4rem; }
+  .ex { border: 2px solid #5b6b7b; border-radius: 8px; padding: .8rem; margin: 1rem 0; }
+  .ex h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  .ex h2 code { font-size: 1.05rem; background: #eef1f4; padding: 0 .3rem; }
+  .row { display: grid; grid-template-columns: 11rem auto 1fr; gap: .4rem .8rem; align-items: center;
+         padding: .5rem 0; border-top: 1px solid #c9d1d9; }
+  .svc b { display: block; }
+  .svc span { font-size: .85rem; color: #4a5866; }
+  button { font-size: .95rem; padding: .5rem .8rem; margin: .15rem .3rem .15rem 0; min-height: 2.6rem;
+           border-radius: 6px; border: 2px solid #34495e; background: #fff; cursor: pointer; }
+  button.picked { background: #34495e; color: #fff; }
+  button.play { border-color: #1f6f8b; }
+  .heard { grid-column: 2 / 4; font-size: .82rem; color: #4a5866; }
+  .err { color: #a3261b; }
+  #report { width: 100%; height: 12rem; font-family: monospace; }
+  #progress { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Do the guide's respellings sound right?</h1>
+<p>Each example from the Pronunciation Guide is said on the four paid voices, inside a short
+sentence: once as written, then respelled. Play both, then mark the respelled one.</p>
+<p><b>Right</b> means the respelled version says the word the way it should be said.
+<b>Wrong</b> means it doesn't. If the written version was already right, the respelling is
+still worth marking: it shows whether the guide's spelling is safe.</p>
+<p>The "transcription heard" line under each row is a rough hint only. A transcription tends to
+turn a respelled name back into the real word, so trust your ear.</p>
+<p id="made"></p>
+<div id="list"></div>
+<p><span id="progress"></span></p>
+<p><button id="copy">Copy my results</button></p>
+<textarea id="report" readonly></textarea>
+<script>
+const DATA = /*@@DATA@@*/null;
+const marks = {};
+let playing = null;
+function play(b64) {
+  if (playing) { playing.pause(); playing = null; }
+  playing = new Audio('data:audio/mpeg;base64,' + b64);
+  playing.play();
+}
+const svcById = Object.fromEntries(DATA.services.map((s) => [s.id, s]));
+document.getElementById('made').textContent = 'Recorded ' + DATA.made + '.';
+const list = document.getElementById('list');
+for (const ex of DATA.examples) {
+  const box = document.createElement('div'); box.className = 'ex';
+  const h = document.createElement('h2');
+  h.append(ex.written + '  ', Object.assign(document.createElement('span'), { textContent: 'respelled as ' }),
+    Object.assign(document.createElement('code'), { textContent: ex.said }));
+  box.appendChild(h);
+  for (const c of DATA.clips.filter((c) => c.example === ex.written)) {
+    const key = ex.written + '|' + c.svc;
+    const row = document.createElement('div'); row.className = 'row';
+    const svc = document.createElement('div'); svc.className = 'svc';
+    svc.append(Object.assign(document.createElement('b'), { textContent: svcById[c.svc].name }),
+      Object.assign(document.createElement('span'), { textContent: svcById[c.svc].voice }));
+    const plays = document.createElement('div');
+    for (const [form, label] of [['written', 'As written'], ['said', 'Respelled']]) {
+      const b = document.createElement('button'); b.className = 'play'; b.textContent = '▶ ' + label;
+      if (c[form] && c[form].b64) b.onclick = () => play(c[form].b64);
+      else { b.disabled = true; b.title = c[form] ? c[form].error : 'missing'; }
+      plays.appendChild(b);
+    }
+    const choose = document.createElement('div');
+    for (const v of ['Right', 'Wrong', 'Not sure']) {
+      const b = document.createElement('button'); b.textContent = v;
+      b.onclick = () => { marks[key] = v; choose.querySelectorAll('button').forEach((x) => x.classList.toggle('picked', x === b)); report(); };
+      choose.appendChild(b);
+    }
+    const heard = document.createElement('div'); heard.className = 'heard';
+    const part = (f, label) => c[f] ? (c[f].error ? label + ': failed (' + c[f].error + ')' : label + ': "' + c[f].heard + '"') : '';
+    heard.textContent = 'Transcription heard. ' + part('written', 'As written') + '   ' + part('said', 'Respelled');
+    if ((c.written && c.written.error) || (c.said && c.said.error)) heard.classList.add('err');
+    row.append(svc, plays, choose, heard);
+    box.appendChild(row);
+  }
+  list.appendChild(box);
+}
+function report() {
+  const lines = ['Respelling listening test, recorded ' + DATA.made, ''];
+  const wrong = [];
+  let done = 0;
+  for (const ex of DATA.examples) {
+    lines.push(ex.written + ' -> ' + ex.said);
+    for (const s of DATA.services) {
+      const m = marks[ex.written + '|' + s.id];
+      if (m) done++;
+      if (m === 'Wrong') wrong.push(ex.written + ' on ' + s.name);
+      lines.push('  ' + s.name + ' (' + s.voice + '): ' + (m || '(not marked)'));
+    }
+  }
+  const total = DATA.examples.length * DATA.services.length;
+  lines.push('', 'Wrong: ' + (wrong.length ? wrong.join('; ') : 'none'));
+  document.getElementById('report').value = lines.join('\n');
+  document.getElementById('progress').textContent = done + ' of ' + total + ' marked.';
+}
+document.getElementById('copy').onclick = async () => { report(); const r = document.getElementById('report');
+  try { await navigator.clipboard.writeText(r.value); } catch { r.select(); document.execCommand('copy'); } };
+report();
+</script>
+</body>
+</html>

@@ -37,6 +37,11 @@ the one that quietly waits forever.
 
 ## Open
 
+### Pronunciation Guide examples: Ken to listen on the four paid voices
+- **Raised 2026-11-30 (Ken: "are we confident that the examples in the document work properly with all paid services and voices?").** No: they were never tested. `node scripts/respelling-listening-test.mjs` recorded the guide's seven examples as written and respelled on each service's starting voice (Azure Ava, Google Neural2-F, Deepgram Thalia, ElevenLabs Rachel on Multilingual v2), and built `Reports/respelling-listen-2026-11-30/respelling-listening-test.html` for Ken to mark each respelling right or wrong.
+- **To do:** Ken listens and sends the copied results; change or remove any example that fails, then republish the guide. Device voices would need the same pairs played on each device.
+- **Why not now:** it needs Ken's ear; a transcription turns a respelled name back into the real word, so it can't judge.
+
 ### A "sound key": simple respellings the app turns into IPA, plus emphasis marks
 - **Raised 2026-11-30 (Ken, after the IPA manual): "could we come up with a 'simplified' translation scheme of our own for most of the high runner phonemes and emphasis situations."** The user guide for today's respelling is written (`Documents/Conversant AAC Pronunciation Guide.docx`); this is the next step, not yet decided.
 - **The idea:** a short key of sound spellings ("ay" as in day, "ee" as in see, "zh" as in measure, "dh" as in this, a capitalized syllable for stress: "puh-TAY-toh"), marked by a checkbox beside the "How to say it" box. The app turns it into IPA for the voices that take it, and into a plain lowercase respelling for the device's own voice and for ElevenLabs' current model (where IPA makes the word vanish). A speech therapist could type real IPA in the same box.
