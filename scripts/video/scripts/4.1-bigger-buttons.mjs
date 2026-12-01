@@ -11,6 +11,9 @@ const lastHandle = '::-p-xpath((//*[contains(@class,"layout-handle")])[last()])'
 export default {
   id: '4.1-bigger-buttons',
   title: 'Bigger Buttons and Spacing',
+  // A current install, so button spacing shows its 2 mm default. Without the marker
+  // the app treats the video as an older install and draws no gaps.
+  settings: { gapDefaultMm: 2 },
   trouble: [
     "Use a keyguard? Either change moves the buttons, so the keyguard has to be made to match. See video 4.6.",
     "Moved a border too far? Under Resizing the screen areas, Put the layout back undoes it.",
