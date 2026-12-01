@@ -12,7 +12,8 @@ paragraphs kept under their numbered step.
 The body uses the layout Ken settled on in the first real welcome email (October
 28 2026): Arial 11pt, 1.15 line spacing, 10pt after each paragraph, keys and
 tester names in bold indented under their step. Welcome emails carry the Beta
-Tester Responsibilities PDF from Documents/ as an attachment.
+Tester Responsibilities PDF from Documents/ as an attachment. Every message has
+ken@volksswitch.org in the From box (SENDER below).
 
 The messages are made by classic Outlook through scripts/make-outlook-messages.ps1,
 so this only runs on a Windows machine with Outlook installed.
@@ -24,6 +25,7 @@ SRC = os.path.join(ROOT, 'BETA-EMAILS.md')
 OUT = os.path.join(ROOT, 'Other', 'Beta Testing', 'Emails')
 PS = os.path.join(ROOT, 'scripts', 'make-outlook-messages.ps1')
 ATTACH = os.path.join(ROOT, 'Documents', 'Conversant AAC Beta Tester Responsibilities.pdf')
+SENDER = 'ken@volksswitch.org'   # goes in every message's From box (Ken, December 1 2026)
 
 TOKEN = re.compile(r'(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))')
 FONT = 'font-family:Arial,sans-serif;font-size:11.0pt;line-height:115%'
@@ -112,6 +114,7 @@ def message(num, title, lines):
         'subject': subject,
         'html': render(body),
         'attach': ATTACH if num.startswith('1') else '',
+        'from': SENDER,
     }
 
 
