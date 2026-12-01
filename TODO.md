@@ -37,6 +37,12 @@ the one that quietly waits forever.
 
 ## Open
 
+### "Gaps between buttons" moved to the Keyguard Design tab: documents and video 4.1
+- **Raised 2026-12-01 (Ken moved the section from Screen Layout to Keyguard Design, after Spacing).** The app, the spoken help for both tabs, and the script for how-to video 4.1 are updated. Still naming Screen Layout as its home: the three User Manuals, the Express Panel Design and the Settings Defaults Review documents, and the rendered video 4.1 on the website.
+- **Also from 2026-12-01:** the Spacing and Button spacing sections now carry Ken's keyguard minimums (edge margin plus case gap at least 7 mm, keyboard separation and button spacing at least 2 mm), and a reset or a new install now gives 2 mm of button spacing, which is now set in millimeters from 0 to 5. The manuals still say spacing starts at none.
+- **To do:** at the next "sync docs", correct the documents; at the next "sync videos", re-make and publish video 4.1 (and its one-page guide) from the updated script.
+- **Why not now:** document and video syncs are run when Ken chooses, not after each change.
+
 ### Pronunciation Guide examples: Ken to listen on the four paid voices
 - **Raised 2026-11-30 (Ken: "are we confident that the examples in the document work properly with all paid services and voices?").** No: they were never tested. `node scripts/respelling-listening-test.mjs` recorded the guide's seven examples as written and respelled on each service's starting voice (Azure Ava, Google Neural2-F, Deepgram Thalia, ElevenLabs Rachel on Multilingual v2), and built `Reports/respelling-listen-2026-11-30/respelling-listening-test.html` for Ken to mark each respelling right or wrong.
 - **To do:** Ken listens and sends the copied results; change or remove any example that fails, then republish the guide. Device voices would need the same pairs played on each device.

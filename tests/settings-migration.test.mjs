@@ -119,17 +119,80 @@ test('THE ROUTE THAT WAS MISSED: an old profile arriving later is migrated too',
 });
 
 test('a bundle with neither key passes through untouched', () => {
-    const clean = { buttonGapPos: 40, keyboardDock: 'side', voiceURI: 'x' };
+    const clean = { buttonGapPos: 40, keyboardDock: 'side', voiceURI: 'x', gapDefaultMm: 2 };
     put(clean);
     storage.migrateStoredSettings();
     assert.deepEqual(get(), clean, 'a current bundle should not be rewritten at all');
+});
+
+// The 2 mm default (Ken, December 1 2026). An absent gap meant flush for every bundle
+// written before it, so reading one of those as 2 mm would move every keyguard hole.
+test('an existing install with no spacing chosen keeps its flush gap', () => {
+    put({ keyboardDock: 'side' });
+    storage.migrateStoredSettings();
+    assert.equal(storage.isButtonGapDefault(), false, 'an old install was switched to 2 mm');
+    assert.equal(storage.loadButtonGapPos(), 0);
+});
+
+test('an old profile with no spacing loads as flush, not 2 mm', () => {
+    storage.markNewInstall();
+    storage.applyPortableSettings({ keyboardDock: 'side' });
+    assert.equal(storage.isButtonGapDefault(), false);
+    assert.equal(storage.loadButtonGapPos(), 0);
+});
+
+test('a new install and a reset both get the 2 mm default', () => {
+    storage.markNewInstall();
+    storage.migrateStoredSettings();
+    assert.equal(storage.isButtonGapDefault(), true, 'a new install did not start at 2 mm');
+    storage.saveButtonGapMm(3);
+    assert.equal(storage.isButtonGapDefault(), false);
+    storage.resetButtonSizing();
+    assert.equal(storage.isButtonGapDefault(), true, 'a reset did not go back to 2 mm');
+});
+
+test('a reset on an existing install also goes to 2 mm', () => {
+    put({ buttonGapPos: 25 });
+    storage.migrateStoredSettings();
+    storage.resetButtonSizing();
+    assert.equal(storage.isButtonGapDefault(), true);
+});
+
+// Button spacing in millimeters, 0 to 5 (Ken, December 1 2026).
+test('spacing is kept in millimeters, between 0 and 5', () => {
+    storage.markNewInstall();
+    storage.saveButtonGapMm(3.04);
+    assert.equal(storage.loadButtonGapMm(), 3, 'not rounded to a tenth of a millimeter');
+    storage.saveButtonGapMm(9);
+    assert.equal(storage.loadButtonGapMm(), 5, 'more than 5 mm was kept');
+    storage.saveButtonGapMm(-2);
+    assert.equal(storage.loadButtonGapMm(), 0);
+});
+
+test('an old slider value is left as it was until the slider is moved', () => {
+    // Converting it needs the screen, which storage does not know; a conversion that
+    // came out even slightly different would move every keyguard hole.
+    put({ buttonGapPos: 40, gapDefaultMm: 2 });
+    storage.migrateStoredSettings();
+    assert.equal(storage.loadButtonGapPos(), 40, 'the old value was changed');
+    assert.equal(storage.loadButtonGapMm(), null);
+    assert.equal(storage.isButtonGapDefault(), false);
+    storage.saveButtonGapMm(2.5);
+    assert.equal(get().buttonGapPos, undefined, 'the old value outlived a new one');
+    assert.equal(storage.loadButtonGapMm(), 2.5);
+});
+
+test('a backup carrying more than 5 mm is refused, not stretched', () => {
+    storage.markNewInstall();
+    const refused = storage.applyPortableSettings({ buttonGapMm: 12, gapDefaultMm: 2 });
+    assert.ok(refused.some((r) => r.key === 'buttonGapMm'), 'an out-of-range spacing was accepted');
 });
 
 test('a dragged layout survives an ordinary settings change', () => {
     // saveSettings runs the migration on EVERY write, so it has to be a no-op for the
     // overwhelmingly common case of somebody changing an unrelated setting.
     storage.saveConvLayout('bottom', { command: 0.12, response: 0.33, dock: 0.35 });
-    storage.saveButtonGapPos(55);
+    storage.saveButtonGapMm(3.5);
     storage.saveKeyboardDock('side');
     assert.deepEqual(storage.loadConvLayout('bottom'),
         { command: 0.12, response: 0.33, dock: 0.35 });

@@ -26,6 +26,11 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- In Settings, "Gaps between buttons" has moved from the Screen Layout tab to the Keyguard Design tab, right after "Spacing", so all the spacing settings are in one place.
+- The Keyguard Design tab now says how much spacing a keyguard needs: a screen edge margin that, with the edge of the case opening, comes to at least 7 mm, and at least 2 mm of keyboard separation and button spacing.
+- "Reset spacing to default" now sets the button spacing to 2 mm, the least a keyguard needs. It is also where a new install starts. If you already use Conversant, your spacing stays as it is.
+- Button spacing is now set in millimeters, from none to 5 mm, so it means the same on every screen. Your current spacing stays as it is until you move the slider.
+
 ## Version 0.15.35
 
 - When a suggestion is about how something is spelled, it now says the letters out loud. For example, "Marc, with a C. Most people write it with a K." Before, it might say "Everybody writes Mark", which sounds the same as "Marc" when spoken.

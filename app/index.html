@@ -831,24 +831,6 @@
                         </label>
                         <button id="resetLayoutBtn" type="button" class="reset-sizing-btn">Put the layout back</button>
                     </div>
-<!-- A section holding three sub-sections AND a loose control. The
-                         Reset button is deliberately NOT a sub-section of its own (Ken,
-                         August 11 2026): sitting at the same indent as the three
-                         sliders is what says it acts on all of them, where a heading
-                         would have made it look like a fourth setting beside them. -->
-                    <div class="setting-group" data-help="buttonSizing">
-                        <label>Gaps between buttons</label>
-                        <div class="setting-group">
-                            <label for="buttonGapSlider">Button spacing</label>
-                            <div class="slider-row">
-                                <button type="button" class="slider-step" data-target="buttonGapSlider" data-step="-4" aria-label="Tighter">&minus;</button>
-                                <input type="range" id="buttonGapSlider" min="0" max="100" step="1" class="size-slider">
-                                <button type="button" class="slider-step" data-target="buttonGapSlider" data-step="4" aria-label="Wider">+</button>
-                            </div>
-                            <p class="spacing-distance" data-distance-for="buttonGapSlider"></p>
-                        </div>
-                        <button id="resetSizingBtn" type="button" class="reset-sizing-btn">Reset spacing to default</button>
-                    </div>
                     <!-- Keyboard choice, where the dock sits, which side, and which
                          layout are ONE decision made in four parts (Ken, August 21 2026),
                          so they are one section. As four they also produced two sections
@@ -1385,6 +1367,11 @@
                          three headings each hiding a single slider (Ken, August 21 2026). -->
                     <div class="setting-group" data-help="keyguardSpacing">
                         <label>Spacing</label>
+                        <!-- Keyguard guidance, on screen at Ken's direction (December 1
+                             2026), an exception to Rule 14: these minimums are what the
+                             plastic needs, and the person setting the sliders is the
+                             one who has to meet them. -->
+                        <p class="setting-hint">Set the Screen edge margin so that the number of millimeters plus the distance from the edge of the case opening to the edge of the screen is at least 7 mm. Set Keyboard separation to at least 2 mm.</p>
                         <div class="setting-item">
                             <label for="appMarginSlider">Screen edge margin</label>
                             <div class="slider-row">
@@ -1412,6 +1399,25 @@
                             </div>
                             <p class="spacing-distance" data-distance-for="transcriptSepSlider"></p>
                         </div>
+                    </div>
+                    <!-- A section holding three sub-sections AND a loose control. The
+                         Reset button is deliberately NOT a sub-section of its own (Ken,
+                         August 11 2026): sitting at the same indent as the three
+                         sliders is what says it acts on all of them, where a heading
+                         would have made it look like a fourth setting beside them. -->
+                    <div class="setting-group" data-help="buttonSizing">
+                        <label>Gaps between buttons</label>
+                        <div class="setting-group">
+                            <label for="buttonGapSlider">Button spacing</label>
+                            <p class="setting-hint">Set button spacing to at least 2 mm.</p>
+                            <div class="slider-row">
+                                <button type="button" class="slider-step" data-target="buttonGapSlider" data-step="-0.1" aria-label="Tighter">&minus;</button>
+                                <input type="range" id="buttonGapSlider" min="0" max="5" step="0.1" class="size-slider">
+                                <button type="button" class="slider-step" data-target="buttonGapSlider" data-step="0.1" aria-label="Wider">+</button>
+                            </div>
+                            <p class="spacing-distance" data-distance-for="buttonGapSlider"></p>
+                        </div>
+                        <button id="resetSizingBtn" type="button" class="reset-sizing-btn">Reset spacing to default</button>
                     </div>
                     <!-- Save keyguard design (Ken, November 27 2026): writes a file the
                          Volksswitch keyguard designer opens directly - the tablet, the

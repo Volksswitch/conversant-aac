@@ -787,6 +787,7 @@ const SETTING_RULES = {
     choiceChipMax:       { label: 'Most choice buttons in the Express Panel', check: wholeIn(0, 4) },
     responsesPerCategory: { label: 'Suggestions per category', check: wholeIn(1, 2) },
     buttonGapPos:        { label: 'Button spacing', check: numberIn(0, 100) },
+    buttonGapMm:         { label: 'Button spacing', check: numberIn(0, 5) },
     buttonSizePos:       { label: 'Button size', check: numberIn(0, 100) },
     appMarginPos:        { label: 'Screen edge margin', check: numberIn(0, 100) },
     dockSepPos:          { label: 'Keyboard separation', check: numberIn(0, 100) },
@@ -2527,7 +2528,24 @@ export function applySwitchAppSettings(on, appSettings) {
 // by visual "feel". Both feed the keyguard (target size + bar width), so they're
 // Setup-tier, supporter-assisted. Defaults reproduce the historical look.
 const DEFAULT_BTN_SIZE_POS = 50;   // MIDDLE = the % default layout (Ken June 30 2026); R grows, L shrinks
-const DEFAULT_BTN_GAP_POS = 0;     // → gap 0 (flush by default)
+// The slider value an ABSENT key meant before December 2026 (flush). Still what the
+// legacy carry-forward arithmetic in migrateBundle compares against, because an old
+// bundle with no gap was a bundle with no gap.
+const DEFAULT_BTN_GAP_POS = 0;
+// THE DEFAULT GAP IS A DISTANCE, NOT A SLIDER POSITION (Ken, December 1 2026): "Change
+// the default button spacing to 2 mm so that a reset makes this the default." A
+// keyguard's bars must be at least this wide, and the slider's scale depends on the
+// screen, so no fixed position means 2 mm everywhere. An absent buttonGapPos now means
+// "2 mm on this screen", worked out in app.js (buttonGapCssPx).
+//
+// ⚠ GAP_DEFAULT_KEY MARKS A BUNDLE WRITTEN UNDER THAT RULE. Without it an absent key is
+// ambiguous: it meant a gap of 0 for every install, profile and backup made before the
+// change, and reading those as 2 mm would widen every gap and MOVE EVERY KEYGUARD HOLE
+// on upgrade with nothing on screen to say why. So migrateBundle pins an unmarked
+// bundle's absent gap to 0 and marks it; a new install is marked before anything is
+// saved (markNewInstall), so its absent gap means 2 mm.
+export const GAP_DEFAULT_MM = 2;
+const GAP_DEFAULT_KEY = 'gapDefaultMm';
 const DEFAULT_DOCK_SEP_POS = 0;    // → no gap between the dock (keyboard / Express Panel) and the rest of the UI
 const DEFAULT_TRANSCRIPT_SEP_POS = 0; // → no extra gap between the transcript and the command bar
 const DEFAULT_APP_MARGIN_POS = 0;  // → app fills the screen to its edges, as it always has
@@ -2550,9 +2568,42 @@ export function loadButtonGapPos() {
     const s = loadSettings();
     return s.buttonGapPos == null ? DEFAULT_BTN_GAP_POS : clampPos(s.buttonGapPos, DEFAULT_BTN_GAP_POS);
 }
-export function saveButtonGapPos(pos) {
+// True when no spacing has been chosen and the 2 mm default applies (see GAP_DEFAULT_MM).
+// An unmarked bundle is never default: its absent key meant 0.
+export function isButtonGapDefault() {
+    const s = loadSettings();
+    return s.buttonGapMm == null && s.buttonGapPos == null && s[GAP_DEFAULT_KEY] != null;
+}
+// BUTTON SPACING IN MILLIMETERS, 0 TO 5 (Ken, December 1 2026: "Change the range of
+// button spacing so that it can be set from 0 to 5 mm"). It replaces buttonGapPos, a
+// position on a 0-100 slider that ran to 1.4rem - a distance that differed on every
+// screen and window size. A keyguard is specified in millimeters, so the setting now is
+// too.
+//
+// ⚠ buttonGapPos IS NOT CONVERTED, AND THAT IS DELIBERATE. Turning it into millimeters
+// needs the screen's size and the text size, which storage does not know, and a
+// conversion that came out even slightly different would move every keyguard hole. So
+// an existing value keeps drawing exactly the gap it drew (app.js buttonGapCssPx) until
+// the user moves the slider, which writes millimeters and drops the old key.
+export const GAP_MAX_MM = 5;
+export function loadButtonGapMm() {
+    const v = Number(loadSettings().buttonGapMm);
+    return Number.isFinite(v) && loadSettings().buttonGapMm != null
+        ? Math.max(0, Math.min(GAP_MAX_MM, v)) : null;
+}
+export function saveButtonGapMm(mm) {
+    const v = Number(mm);
+    if (!Number.isFinite(v)) return;
     const settings = loadSettings();
-    settings.buttonGapPos = clampPos(pos, DEFAULT_BTN_GAP_POS);
+    settings.buttonGapMm = Math.round(Math.max(0, Math.min(GAP_MAX_MM, v)) * 10) / 10;
+    delete settings.buttonGapPos;
+    saveSettings(settings);
+}
+// A brand-new install: mark the settings before anything is saved, so an absent gap
+// means the 2 mm default rather than the old flush one. Called only on first launch.
+export function markNewInstall() {
+    const settings = loadSettings();
+    settings[GAP_DEFAULT_KEY] = GAP_DEFAULT_MM;
     saveSettings(settings);
 }
 // --- CARRYING A REMOVED SETTING FORWARD --------------------------------------
@@ -2591,8 +2642,15 @@ const LEGACY_GROWTH_W = 0.5175;  // side keyboard:   0.30 -> ~0.8175
 // - a bundle with neither legacy key passes straight through, which is every bundle
 // after the first save.
 function migrateBundle(s) {
-    if (s.minGapPos == null && s.buttonSizePos == null) return s;
+    if (s.minGapPos == null && s.buttonSizePos == null && s[GAP_DEFAULT_KEY] != null) return s;
     const out = { ...s };
+
+    // --- Written before the 2 mm default: an absent gap meant flush ---------
+    // Runs first, so the two carry-forwards below see the 0 they were written for.
+    if (out[GAP_DEFAULT_KEY] == null) {
+        if (out.buttonGapPos == null) out.buttonGapPos = DEFAULT_BTN_GAP_POS;
+        out[GAP_DEFAULT_KEY] = GAP_DEFAULT_MM;
+    }
 
     // --- Minimum spacing -> Button spacing ---------------------------------
     if (out.minGapPos != null) {
@@ -2784,6 +2842,7 @@ export function resetButtonSizing() {
     const settings = loadSettings();
     delete settings.buttonSizePos;
     delete settings.buttonGapPos;
+    delete settings.buttonGapMm;
     delete settings.minGapPos;   // legacy - see migrateBundle
     // NOTE: dockSepPos (keyboard separation) is deliberately NOT reset here — it's
     // an independent layout preference, not part of button sizing (Ken).

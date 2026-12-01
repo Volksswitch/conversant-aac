@@ -589,6 +589,9 @@ function initApp() {
     // First launch: start with the layout suggested for this screen (Ken, October 8
     // 2026). Read before the migration below, which can save a bundle.
     const firstLaunch = storage.isFirstLaunch();
+    // Before the migration: marks a new install so its unset button spacing means the
+    // 2 mm default, where every older install keeps the flush gap it had.
+    if (firstLaunch) storage.markNewInstall();
     storage.migrateStoredSettings();
     if (firstLaunch) {
         try {
@@ -6705,7 +6708,7 @@ function applyConversationDockClasses() {
 // default; its solver is the next step). Under-specified bits (freed-space
 // split, exact shrink curve, calibration of the slider's right end to the true
 // max-growth point) are reasonable choices here, to react to.
-const GAP_MAX_REM = 1.4;          // slider 0-100 -> 0..max rem
+const GAP_MAX_REM = 1.4;          // the OLD spacing slider: 0-100 -> 0..1.4rem (see buttonGapCssPx)
 // Set by applyButtonSizing: spacing slider id -> the CSS px it sets, for the
 // millimetre readings (see applyScreenScale). Declared up here so it exists before
 // anything can call applyButtonSizing.
@@ -6816,7 +6819,11 @@ function applyButtonSizing() {
     // ONE number for every gap in the app, including the one around the outside.
     // "Minimum spacing" used to floor this and was removed - see
     // storage.migrateBundle for how an existing value is carried forward.
-    const gap = (lerp(storage.loadButtonGapPos(), 0, GAP_MAX_REM)) * rem;
+    const gap = buttonGapCssPx(rem);
+    // Until spacing is chosen in millimeters the slider shows the gap in use: 2 mm, or
+    // an old slider value whose size in millimeters depends on the screen and window.
+    const gapSlider = document.getElementById('buttonGapSlider');
+    if (gapSlider && storage.loadButtonGapMm() == null) gapSlider.value = String(buttonGapSliderMm(rem));
 
     const dock = storage.loadKeyboardDock() === 'side' ? 'side' : 'bottom';
     const ctx = layoutContext(dock, VW, VH, rem, gap);
@@ -7161,7 +7168,7 @@ function onLayoutDrag(e) {
     const appMargin = lerp(storage.loadAppMarginPos(), 0, APP_MARGIN_MAX_REM) * rem;
     const VW = layoutVW() - 2 * appMargin, VH = layoutVH() - 2 * appMargin;
     const dock = storage.loadKeyboardDock() === 'side' ? 'side' : 'bottom';
-    const gap = lerp(storage.loadButtonGapPos(), 0, GAP_MAX_REM) * rem;
+    const gap = buttonGapCssPx(rem);
     const ctx = layoutContext(dock, VW, VH, rem, gap);
 
     // The layout AS SHOWN: the display normalizes the stored layout to fit this
@@ -7237,6 +7244,29 @@ function currentMmPerCssPx() {
         window.devicePixelRatio || 1, screenDevicePx());
 }
 
+// The gap between buttons, in CSS pixels. The setting is in millimeters, 0 to 5 (Ken,
+// December 1 2026), and 2 mm when none has been chosen (storage.GAP_DEFAULT_MM): real
+// millimeters when the tablet is known (Keyguard Design > Your tablet), otherwise the
+// browser's own idea of a millimeter, which on an iPad or a Surface comes out about a
+// quarter small. A value saved before then (buttonGapPos, a slider position on a 0 to
+// 1.4rem scale) still draws exactly the gap it drew - see storage.loadButtonGapMm.
+const CSS_MM_PER_PX = 25.4 / 96;
+const mmPerPxForGap = () => currentMmPerCssPx() || CSS_MM_PER_PX;
+function buttonGapCssPx(rem) {
+    const mm = storage.loadButtonGapMm();
+    if (mm != null) return mm / mmPerPxForGap();
+    if (storage.isButtonGapDefault()) return storage.GAP_DEFAULT_MM / mmPerPxForGap();
+    return lerp(storage.loadButtonGapPos(), 0, GAP_MAX_REM) * rem;
+}
+// Where the slider sits, in millimeters, for the gap in use. An old value beyond 5 mm
+// shows at the end of the slider and keeps its own size until the slider is moved.
+function buttonGapSliderMm(rem) {
+    const mm = storage.loadButtonGapMm();
+    if (mm != null) return mm;
+    const shown = buttonGapCssPx(rem) * mmPerPxForGap();
+    return Math.min(storage.GAP_MAX_MM, Math.round(shown * 10) / 10);
+}
+
 /* Update the four readings and the size of the layout-border circles. Cheap; called
  * from applyButtonSizing, which already runs on every change that could move a gap. */
 function applyScreenScale() {
@@ -7285,7 +7315,10 @@ function reflectScreenScale() {
     } else {
         setTabletStatus(showCard ? 'Not measured yet.' : '');
     }
-    applyScreenScale();
+    // The default gap is 2 real millimetres, so knowing the tablet can change it; that
+    // re-lays out the screen, and applyButtonSizing ends in applyScreenScale.
+    if (storage.loadButtonGapMm() != null || storage.isButtonGapDefault()) applyButtonSizing();
+    else applyScreenScale();
 }
 
 function setCardBar(px) {
@@ -9955,7 +9988,7 @@ function openSettings() {
     const dockSepSlider = document.getElementById('dockSepSlider');
     const appMarginSlider = document.getElementById('appMarginSlider');
     const transcriptSepSlider = document.getElementById('transcriptSepSlider');
-    buttonGapSlider.value = storage.loadButtonGapPos();
+    buttonGapSlider.value = String(buttonGapSliderMm(remPx()));
     dockSepSlider.value = storage.loadDockSepPos();
     appMarginSlider.value = storage.loadAppMarginPos();
     transcriptSepSlider.value = storage.loadTranscriptSepPos();
@@ -11502,7 +11535,7 @@ function openSettings() {
     // it goes. applyButtonSizing() re-derives --btn-min-dim / --grid-gap and the
     // dock grows/shrinks accordingly.
     buttonGapSlider.oninput = () => {
-        storage.saveButtonGapPos(Number(buttonGapSlider.value));
+        storage.saveButtonGapMm(Number(buttonGapSlider.value));
         applyButtonSizing();
     };
     // --- The layout lock -----------------------------------------------------
@@ -11561,7 +11594,7 @@ function openSettings() {
     // Reset spacing to its default (Ken).
     document.getElementById('resetSizingBtn').onclick = () => {
         storage.resetButtonSizing();
-        buttonGapSlider.value = String(storage.loadButtonGapPos());
+        buttonGapSlider.value = String(buttonGapSliderMm(remPx()));
         // dockSepSlider is intentionally left untouched — keyboard separation is
         // not part of the button/gap sizing the reset restores (Ken).
         applyButtonSizing();
