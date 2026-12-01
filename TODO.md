@@ -37,11 +37,6 @@ the one that quietly waits forever.
 
 ## Open
 
-### The other how-to videos show the app with no gaps between buttons
-- **Raised 2026-12-01, while re-making videos 4.1 and 4.6 for the spacing move.** Since 0.15.36 a new install starts with 2 mm of button spacing, but the video renderer starts the app as an older install (its starting settings carry no gapDefaultMm marker), so every other video shows buttons touching. 4.1 and 4.6 set the marker in their own scripts and show the gaps.
-- **To do if wanted:** add `gapDefaultMm: 2` to the renderer's starting settings (`scripts/video/render-video.mjs`, the `aac_settings` it writes), then "sync videos" re-makes and republishes every video whose screen changes, which is nearly all of them.
-- **Why not now:** it's a look change across the whole course, not a mistake in any video, and republishing all of them is Ken's call.
-
 ### "Gaps between buttons" moved to the Keyguard Design tab: one review document
 - **Raised 2026-12-01.** The app, spoken help, User Manuals, Architecture Overview and videos 4.1 and 4.6 are all updated. The Settings Defaults Review, an October review document outside the sync set, still describes the spacing slider on Screen Layout.
 - **To do:** correct it only if it is used again.
