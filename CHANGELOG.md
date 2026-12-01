@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.36
+
 - In Settings, "Gaps between buttons" has moved from the Screen Layout tab to the Keyguard Design tab, right after "Spacing", so all the spacing settings are in one place.
 - The Keyguard Design tab now says how much spacing a keyguard needs: a screen edge margin that, with the edge of the case opening, comes to at least 7 mm, and at least 2 mm of keyboard separation and button spacing.
 - "Reset spacing to default" now sets the button spacing to 2 mm, the least a keyguard needs. It is also where a new install starts. If you already use Conversant, your spacing stays as it is.
