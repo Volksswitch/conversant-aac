@@ -14,7 +14,7 @@
  * of the same word cannot be checked that way, because the recognizer snaps back to the
  * real word. Keep that design if the probe is extended.
  *
- * ⚠ NOTHING IN THIS DOCUMENT IS BUILT. The app still uses respelling only. Section 9
+ * ⚠ NOTHING IN THIS DOCUMENT IS BUILT. The app still uses respelling only. Section 11
  * lists the questions a build would have to answer; it decides none of them.
  *
  * Run: node generate-ipa-manual-doc.js
@@ -143,7 +143,7 @@ const doc = new Document({
                     [{ text: "Google Cloud", bold: true }, "Yes, on both voice families tested", "A tag around the word, or a separate list of words and their sounds", "The tag is ignored and the word is read as written"],
                     [{ text: "Deepgram", bold: true }, "Yes, English and Spanish", "A short note written into the sentence itself", "The voice makes its best guess and sends back a warning"],
                     [{ text: "ElevenLabs", bold: true }, "Only on some models, and NOT on the one Conversant uses", "Depends on the model: slashes around the IPA, or a tag", "Garbled, with no warning. On the wrong model the word disappears"],
-                    [{ text: "The device's own voice", bold: true }, "No", "It can't be given. Chrome removes it before the voice sees it", "On Windows the tag's words can be read out loud"],
+                    [{ text: "The device's own voice", bold: true }, "On one device of six: an iPad on iPadOS 27", "A tag inside an SSML document. Most devices ignore it, and some read it aloud", "Not tested. On Windows, a Mac and a Chromebook the tag's words can be read out loud"],
                     [{ text: "Downloaded on-device voice", bold: true }, "Yes, if the app hands it the sounds directly", "Only by changing how the app calls it", "Not tested"],
                 ], [1700, 2100, 2780, 2780]),
             emptyPara(),
@@ -256,20 +256,38 @@ const doc = new Document({
 
             // ===== 9 =====
             heading1("9. The Device's Own Voice"),
-            para("This is the free voice that comes with the device, chosen as “This device” in Settings. The short answer is that it can't use IPA, and markup sent to it can be read out loud."),
+            para("This is the free voice that comes with the device, chosen as “This device” in Settings. The short answer: on five of the six devices we tried, it can't use IPA, and on three of them markup sent to it is read out loud."),
+            heading2("What we heard on six devices"),
+            para("On November 30, 2026 we played the listening page on six devices. Each one heard the same sentence four ways: plain, as a complete SSML document, wrapped in speak tags with no header line, and as a bare tag. The table shows the last three. “Potato” means the IPA was used."),
+            simpleTable(
+                ["Device", "Browser", "Voice", "Complete SSML document", "Speak tags, no header", "Bare tag"],
+                [
+                    [{ text: "Windows computer", bold: true }, "Chrome", "Microsoft David", "tomato", "read aloud", "read aloud"],
+                    [{ text: "Mac", bold: true }, "Safari 17.6", "Alex", "read aloud", "read aloud", "read aloud"],
+                    [{ text: "Chromebook", bold: true }, "Chrome", "Chrome OS US English 1", "read aloud", "read aloud", "read aloud"],
+                    [{ text: "Android tablet", bold: true }, "Chrome", "English United Kingdom", "tomato", "tomato", "read aloud"],
+                    [{ text: "iPad 9, iPadOS 18", bold: true }, "Safari", "Shelley", "tomato", "tomato", "read aloud"],
+                    [{ text: "iPad mini 6, iPadOS 27", bold: true }, "Safari", "Samantha", { text: "potato", bold: true }, { text: "potato", bold: true }, "read aloud"],
+                ], [1900, 1300, 1900, 1460, 1400, 1400]),
+            emptyPara(),
+            bullet("Only one device used the IPA: ", "the iPad mini 6 on iPadOS 27, with the Samantha voice. Its tests 2 and 3 said “potato”."),
+            bullet("We don't know yet what made the difference. ", "The two iPads differ in two ways, the iPadOS version and the voice. Samantha on the iPad 9, or Shelley on the iPad mini, would tell which one matters."),
+            bullet("The Android tablet and the older iPad understand the tags but ignore the IPA. ", "They take the tags out and say “tomato”."),
+            bullet("The Mac and the Chromebook read every form aloud, ", "even the complete document that Chrome on Windows cleans up. The Mac was tested in Safari; Chrome on a Mac wasn't tried."),
+            bullet("No form is safe everywhere. ", "A complete document is read aloud on a Mac and a Chromebook. Speak tags without the header are read aloud on those and on Windows. A bare tag is read aloud on all six."),
             heading2("Chrome and Edge"),
-            para("We read the part of Chrome's own source code that passes text to the device's voice. Edge is built from the same code. Chrome treats markup in one of two ways, on Windows, Android and Mac alike."),
+            para("Before the listening tests, we read the part of Chrome's own source code that passes text to the device's voice. Edge is built from the same code. Chrome treats markup in one of two ways. The Windows results match it. The Android tablet doesn't, because its voice takes the tags out itself, and the Chromebook doesn't, because speech there takes a different route."),
             bullet("A complete SSML document, starting with its header line: ", "Chrome removes every tag and keeps the words. The voice says “tomato”. The IPA is lost, but nothing goes wrong."),
             bullet("Anything else: ", "Chrome passes the text through. On Windows it turns the angle brackets into spaces first, so the voice reads the tag. We played this on the project computer's own voice and it said “phoneme alphabet equals IPA” before the word."),
             para("We also gave the Windows voice proper SSML directly, outside the browser. It still said “tomato”. Even if Chrome let the tag through, that voice wouldn't use it. Only Windows' older built-in voice was tried this way."),
             heading2("Not yet heard"),
-            bullet("iPad: ", "Safari hands the text to Apple's voice as plain text, according to its source code. Apple said in 2022 that Safari's speech uses SSML, which doesn't fit with that. Only listening on an iPad will settle it."),
-            bullet("Chromebook: ", "speech there goes through a different route in Chrome, which we haven't traced."),
+            bullet("Which change made the iPad mini work: ", "the newer iPadOS or the Samantha voice. Other iPad voices on iPadOS 27 haven't been tried either."),
             bullet("Edge's “Online (Natural)” voices: ", "these are Microsoft voices on the internet, not on the device, so they may behave differently."),
+            bullet("Chrome on a Mac, and an iPhone: ", "neither has been tried."),
             bullet("Apple's own pronunciation list: ", "Apple's Accessibility settings let a person teach the iPad how to say a word. Whether that list reaches a web app like Conversant isn't known."),
             para("A listening page, prototypes\\ipa-device-voice-test.html, plays the four forms on any device and lets you record what you heard."),
             heading2("Respelling stays"),
-            para("Respelling stays. It's the only fix that works on the device's own voice, and it works there today. And IPA markup must never reach the device's voice, because on Windows it can be read aloud. That matters more than it seems: when a paid voice fails, Conversant says the sentence in the device's voice instead. Any IPA would have to be taken out first."),
+            para("Respelling stays. It's the only fix that works on every device's own voice, and it works there today. A web page can't ask the device's voice whether it takes IPA, so the app couldn't tell an iPad that uses it from a Mac that reads it aloud. IPA markup must never reach the device's voice. That matters more than it seems: when a paid voice fails, Conversant says the sentence in the device's voice instead. Any IPA would have to be taken out first."),
 
             // ===== 10 =====
             heading1("10. The Downloaded On-Device Voice"),
@@ -282,7 +300,7 @@ const doc = new Document({
             heading1("11. Questions Before Building It"),
             para("Nothing here is decided. These are the questions a build would have to answer."),
             bullet("Who writes the IPA? ", "Few users or families read IPA. A speech and language therapist might. A dictionary or the AI could suggest it, and a person would still have to check it by ear."),
-            bullet("Where does it live? ", "The obvious home is next to the “How to say it” box, as a second, optional box. Respelling would stay for the device's voice, which can't use IPA."),
+            bullet("Where does it live? ", "The obvious home is next to the “How to say it” box, as a second, optional box. Respelling would stay for the device's voice, which can't use IPA on most devices."),
             bullet("What about ElevenLabs? ", "Its current model can't take IPA. The choice is between changing the model and leaving IPA off for ElevenLabs users."),
             bullet("How are mistakes caught? ", "Azure refuses a whole sentence over one bad symbol, and ElevenLabs garbles it silently. The app should check the IPA when it's typed, and the box needs a play button so the person hears the result before relying on it."),
             bullet("What does the fallback say? ", "When a paid voice fails, the device's voice speaks the sentence. It would need the respelling, or the plain name, never the IPA."),

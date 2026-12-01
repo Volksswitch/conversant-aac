@@ -1620,10 +1620,13 @@ services take IPA, including Deepgram** (Aura-2 gained an inline form; the Septe
 claim that it "offers nothing" was out of date). How each one takes it, what a mistake
 does, and why ElevenLabs' current model (Multilingual v2) must never be sent it - the
 word VANISHES - is in `Documents/Conversant AAC IPA Pronunciation Manual.docx`; the test
-is `scripts/ipa-pronunciation-probe.mjs`. **The device's own voice cannot use IPA**
-(Chrome strips markup on Windows, Android and Mac, and on Windows a bare tag is read
-ALOUD), so respelling stays, and any IPA must be removed before the device-voice
-fallback speaks. The app uses none of it, and it would be separate work per service. **Reach for it only if respelling proves not good
+is `scripts/ipa-pronunciation-probe.mjs`. **The device's own voice used IPA on ONE of
+six devices** (Ken listened, November 30 2026, on the published test page): an iPad mini 6
+on iPadOS 27 with Samantha said "potato" for a phoneme tag inside `<speak>`. Windows,
+Android and an iPad 9 on iPadOS 18 ignored it; **a Mac (Safari) and a Chromebook READ THE
+TAG ALOUD in every form**, and Windows does with no `<?xml` header. A page cannot ask the
+device voice whether it takes IPA, so respelling stays, and any IPA must be removed before
+the device-voice fallback speaks. The app uses none of it, and it would be separate work per service. **Reach for it only if respelling proves not good
 enough in the field** - which is a thing to find out from a tester with a hard name, not
 from the table.
 

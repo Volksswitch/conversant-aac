@@ -37,10 +37,16 @@ the one that quietly waits forever.
 
 ## Open
 
-### IPA pronunciations: three device voices still to hear, and whether to build it
+### IPA pronunciations: a few device voices still to hear, and whether to build it
 - **Raised 2026-11-30 (Ken asked for a manual on using IPA with each speech service).** Written: `Documents/Conversant AAC IPA Pronunciation Manual.docx`, every service form tested (`scripts/ipa-pronunciation-probe.mjs`).
-- **Still to do:** (1) play the test (published November 30 2026 at volksswitch.org/index.php/conversant-ipa-device-voice-test/, results emailed to Ken; Windows in Chrome already done, matching the manual) on an iPad in Safari, a Chromebook, and Edge with an "Online (Natural)" voice, and record what each says; Chrome's source settles Windows, Android and Mac, but not these three. (2) The Speech Provider Guide's pronunciation section still says Deepgram offers nothing; correct it at the next "sync docs". (3) Ken's decision on whether to build an IPA box beside "How to say it"; section 11 of the manual lists the questions (who writes it, ElevenLabs' model, catching mistakes, the device-voice fallback).
+- **Heard November 30 2026 on six devices** (results in the manual's section 9): only the iPad mini 6 on iPadOS 27 with Samantha used the IPA; a Mac in Safari and a Chromebook read the tags aloud.
+- **Still to do:** (1) on the test page (volksswitch.org/index.php/conversant-ipa-device-voice-test/): Samantha on the iPad 9 (iPadOS 18) and Shelley on the iPad mini (iPadOS 27), to tell whether the iPadOS version or the voice made the difference; Edge with an "Online (Natural)" voice; Chrome on a Mac. (2) The Speech Provider Guide's pronunciation section still says Deepgram offers nothing; correct it at the next "sync docs". (3) Ken's decision on whether to build an IPA box beside "How to say it"; section 11 of the manual lists the questions (who writes it, ElevenLabs' model, catching mistakes, the device-voice fallback).
 - **Why not now:** the listening needs the devices, and building it is a product decision nobody has made.
+
+### Safari's version number may show the real iPadOS version after all
+- **Raised 2026-11-30, noticed in Ken's IPA test results.** CLAUDE.md says no page can learn the exact iPadOS version, because the "CPU OS" number Safari reports is frozen (the iPad mini on iPadOS 27 says 18_7). But the same reports carry a "Version/" number that matched the system: Version/27.2 on the iPad mini (iPadOS 27) and Version/18.4 on the iPad 9 (iPadOS 18), in both the desktop-style and the mobile-style report.
+- **What it might change:** `platform.osVersion()` answers only "26 or later" or "before 26" from a feature check, and testers are asked for their version by hand. If the Version/ number holds, the problem report could name the version itself.
+- **Why not now:** two devices is not enough to rely on it; check it against more iPads (and an iPhone) and an installed Home Screen app before changing anything.
 
 ### No holding phrases with people the user knows well
 - **Raised 2026-11-29 (Ken, reviewing the ATIA video script).** "I don't think that Marc needs these placeholders with people he knows well. That may be a feature we should add to the to do list." A close partner already knows a pause means Marc is choosing, so the holding phrase mostly gets in the way. The ATIA video now shows none with Ramon.
