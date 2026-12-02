@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.38
+
 - **You can ask about a choice before you make it.** When the other person offers choices and you tap one of the choice buttons in the Express Panel, three of the new options choose it and the fourth asks about it, such as "Can you tell me more about the risotto?" Tap "New 4" for a different question.
 - **The choices come back after you ask about them.** When you ask a question instead of choosing, the choice buttons stay up while the other person explains, and then their choices return to the Response Options. You can ask about as many of them as you like. The choices go away when you choose one, turn them all down, or the other person moves on.
 
