@@ -42,7 +42,8 @@ the one that quietly waits forever.
 - **To do:**
   1. **User Manuals (all three) and Product Overview, at the next "sync docs":** a short passage. Conversant listens only after the user turns listening on; the other person's speech goes to an online speech service that turns it into text; Conversant doesn't keep the sound, and saves the text on the device unless the user chooses "Don't save". Check the place's rules before using it there. Where listening isn't allowed, the Express Panel and "In my own words" still work, without suggested replies to what people say.
   2. **Beta Test Plan, at the same sync:** mention it. The question to each new tester is DONE (2026-12-02): it is in all six welcome emails and the invitation (`BETA-EMAILS.md`).
-  3. Never say the app meets any recording law or policy (Partner Privacy's rule). Not keeping the sound may not satisfy a school.
+  3. **Cover both kinds of rule (Ken, 2026-12-02):** rules against recording at all, even with no speech to text, and rules against turning speech into text. A place may count what Conversant does as recording although no sound is kept.
+  4. Never say the app meets any recording law or policy (Partner Privacy's rule). Not keeping the sound may not satisfy a school.
 - **Why not now:** it goes with the next "sync docs", which Ken times. New testers are asked by email meanwhile.
 
 ### "Gaps between buttons" moved to the Keyguard Design tab: one review document

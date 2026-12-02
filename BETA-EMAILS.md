@@ -63,10 +63,12 @@ answers yes with a Windows computer or tablet.
 >    work for you?
 >
 > I also have a question. **Will you use Conversant at a school, workplace or care
-> program that restricts recording?** To suggest replies, Conversant listens to the
-> other person and sends what they say over the internet to be turned into text.
-> Conversant doesn't keep the sound, but some places still don't allow it. If that
-> could affect you, tell me and we'll talk about what will work there.
+> program that has rules against recording people, or against turning what they say
+> into text?** To suggest replies, Conversant listens to the other person through the
+> microphone and sends what they say over the internet to be turned into text. It
+> doesn't keep the sound, but it saves the text on your device unless you tell it not
+> to. A place that doesn't allow recording may not allow this either. If that could
+> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -128,10 +130,12 @@ answers yes with a Chromebook.
 >    work for you?
 >
 > I also have a question. **Will you use Conversant at a school, workplace or care
-> program that restricts recording?** To suggest replies, Conversant listens to the
-> other person and sends what they say over the internet to be turned into text.
-> Conversant doesn't keep the sound, but some places still don't allow it. If that
-> could affect you, tell me and we'll talk about what will work there.
+> program that has rules against recording people, or against turning what they say
+> into text?** To suggest replies, Conversant listens to the other person through the
+> microphone and sends what they say over the internet to be turned into text. It
+> doesn't keep the sound, but it saves the text on your device unless you tell it not
+> to. A place that doesn't allow recording may not allow this either. If that could
+> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -193,10 +197,12 @@ answers yes with a Mac.
 >    work for you?
 >
 > I also have a question. **Will you use Conversant at a school, workplace or care
-> program that restricts recording?** To suggest replies, Conversant listens to the
-> other person and sends what they say over the internet to be turned into text.
-> Conversant doesn't keep the sound, but some places still don't allow it. If that
-> could affect you, tell me and we'll talk about what will work there.
+> program that has rules against recording people, or against turning what they say
+> into text?** To suggest replies, Conversant listens to the other person through the
+> microphone and sends what they say over the internet to be turned into text. It
+> doesn't keep the sound, but it saves the text on your device unless you tell it not
+> to. A place that doesn't allow recording may not allow this either. If that could
+> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -269,10 +275,12 @@ answers yes with an iPad.
 >    work for you?
 >
 > I also have a question. **Will you use Conversant at a school, workplace or care
-> program that restricts recording?** To suggest replies, Conversant listens to the
-> other person and sends what they say over the internet to be turned into text.
-> Conversant doesn't keep the sound, but some places still don't allow it. If that
-> could affect you, tell me and we'll talk about what will work there.
+> program that has rules against recording people, or against turning what they say
+> into text?** To suggest replies, Conversant listens to the other person through the
+> microphone and sends what they say over the internet to be turned into text. It
+> doesn't keep the sound, but it saves the text on your device unless you tell it not
+> to. A place that doesn't allow recording may not allow this either. If that could
+> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -342,10 +350,12 @@ invited person answers yes with one.
 >    work for you?
 >
 > I also have a question. **Will you use Conversant at a school, workplace or care
-> program that restricts recording?** To suggest replies, Conversant listens to the
-> other person and sends what they say over the internet to be turned into text.
-> Conversant doesn't keep the sound, but some places still don't allow it. If that
-> could affect you, tell me and we'll talk about what will work there.
+> program that has rules against recording people, or against turning what they say
+> into text?** To suggest replies, Conversant listens to the other person through the
+> microphone and sends what they say over the internet to be turned into text. It
+> doesn't keep the sound, but it saves the text on your device unless you tell it not
+> to. A place that doesn't allow recording may not allow this either. If that could
+> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -382,10 +392,12 @@ invited person answers yes with one.
 > [What Conversant Is For](https://volksswitch.org/index.php/conversant-videos/video-1-1/).
 >
 > I also have a question. **Will you use Conversant at a school, workplace or care
-> program that restricts recording?** To suggest replies, Conversant listens to the
-> other person and sends what they say over the internet to be turned into text.
-> Conversant doesn't keep the sound, but some places still don't allow it. If that
-> could affect you, tell me and we'll talk about what will work there.
+> program that has rules against recording people, or against turning what they say
+> into text?** To suggest replies, Conversant listens to the other person through the
+> microphone and sends what they say over the internet to be turned into text. It
+> doesn't keep the sound, but it saves the text on your device unless you tell it not
+> to. A place that doesn't allow recording may not allow this either. If that could
+> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy too. It
 > has everything in one place: the how-to videos, the known issues, how to tell us
@@ -471,10 +483,13 @@ invited person answers yes with one.
 >    computer or tablet, a Chromebook, or a Mac?
 > 3. Would you like someone to help you during the beta? If so, who, and should I
 >    copy them on our emails?
-> 4. Will you use Conversant at a school, workplace or care program that restricts
->    recording? Conversant listens to the other person and sends what they say over
->    the internet to be turned into text. It doesn't keep the sound, but some places
->    still don't allow it. You can still join; I'd just like to know so we can plan for it.
+> 4. Will you use Conversant at a school, workplace or care program that has rules
+>    against recording people, or against turning what they say into text? Conversant
+>    listens to the other person through the microphone and sends what they say over
+>    the internet to be turned into text. It doesn't keep the sound, but it saves the
+>    text on your device unless you tell it not to. A place that doesn't allow
+>    recording may not allow this either. You can still join; I'd just like to know so
+>    we can plan for it.
 >
 > If you'd rather not join, you don't need to reply. I won't contact you again.
 >
