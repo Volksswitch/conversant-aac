@@ -73,7 +73,7 @@ the one that quietly waits forever.
 
 ### Should the choice buttons cover the Context band's More button?
 - **Raised 2026-12-02 (Ken, watching the ATIA video at 1:18).** "At 1:18 the choice options cover the More button in the Context band. Don't change the video but it makes me wonder if that's what we really want." It is what the app does on purpose (Ken, September 14 2026): the choices take the band's last positions, More included, for one exchange.
-- **What it costs today:** a choice covering a feeling hides that one button; a choice covering More hides every person, place and feeling behind it until the exchange ends.
+- **What it costs today:** a choice covering a feeling hides that one button; a choice covering More hides every person, place and feeling behind it until the exchange ends. **Since 2026-12-02 that can be several exchanges**, because the choices stay up while the user asks about them, so this matters a little more than when it was raised.
 - **Suggested change:** put the choices just before More when the band has one, so More stays where it always is. One more button is covered instead. In a band too small to hold the choices and More, the choices win, as now. The change is in `choiceSlots` (express-bands.js compose). "What do you mean by...?" buttons cover the Flex band's More the same way (`overlayFlexEnd`); decide both together.
 - **Open question; left as is for now (Ken, 2026-12-02).** Come back to it if a tester mentions it: that they could not reach a person, place or feeling while choices were showing, or that More disappeared. If it changes, 1:18 in the ATIA video no longer matches the app.
 

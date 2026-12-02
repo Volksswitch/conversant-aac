@@ -2816,8 +2816,9 @@ function startFreshListening(opts = {}) {
     currentPartnerText = '';
     lastIngestedPartnerText = '';
     currentPartnerUncertain = [];
-    setOfferedChoices([]);   // a new partner turn — last turn's choices are gone
-    setOfferedRange(null);
+    // Last turn's choices are gone, unless the user only asked about them and still owes
+    // the answer (Ken, December 2 2026) - then the buttons stay while the partner explains.
+    showOwedChoices();
     clearTurnSteering();
     dropHeldForComposer();
     // At a talk: the next question, so the last one's answers go - unless this is
@@ -3252,8 +3253,11 @@ async function generateOptions(partnerText) {
         // too, so the user can escalate from a one-tap answer to the full four-way
         // treatment of one of them. Deferred with the cards when the composer is open,
         // so the panel and the palette never describe different versions of the turn.
-        const offered = (snap.lastClassification && snap.lastClassification.offered_options) || [];
-        const range = (snap.lastClassification && snap.lastClassification.offered_range) || null;
+        // What they just offered, or else the choices of an earlier question the user
+        // still owes an answer to (the partner asked something else first).
+        let offered = (snap.lastClassification && snap.lastClassification.offered_options) || [];
+        let range = (snap.lastClassification && snap.lastClassification.offered_range) || null;
+        if (!offered.length && !range) { offered = engine.openChoices(); range = engine.openRange(); }
         if (heldForComposer) { heldForComposer.offered = offered; heldForComposer.range = range; }
         else { setOfferedChoices(offered); setOfferedRange(range); }
         // Leave the closing branch's own message alone — it set a more specific one
@@ -3843,8 +3847,9 @@ async function commitExchange(raw, userText, index, opts = {}) {
     // The user has taken the floor, so the partner's turn — and any choices it put
     // on the table, and any steering of it — is done. Shared by every path that
     // commits a user turn (response pick, Express phrase, composer, repair-of-self).
-    setOfferedChoices([]);
-    setOfferedRange(null);
+    // The exception is a turn that only ASKED about the choices: the engine keeps those
+    // open, and their buttons stay up.
+    showOwedChoices();
     clearTurnSteering();
     dropHeldForComposer();
     // One more full exchange of how this device behaves has now played out in front
@@ -3890,6 +3895,8 @@ async function commitExchange(raw, userText, index, opts = {}) {
         // category never selected across a whole beta is a design finding, and
         // heavy REPAIR use means something upstream is failing.
         selectedSlot: index >= 0 ? ((chosenFrom || lastPalette)[index] || {}).slot || null : null,
+        // The option only asked them something, so their question stayed open.
+        askedOnly: index >= 0 && !!((chosenFrom || lastPalette)[index] || {}).asks,
         // 'card' when the user tapped one of the AI's suggestions. index < 0 reaches
         // here from repair-of-self and other non-palette commits, which are our words
         // rather than theirs — see the source field in storage.logUserResponse.
@@ -5078,6 +5085,13 @@ async function handleRegenerate() {
         const prior = lastPalette.map((m) => m.text).filter(Boolean);
         if (await generateTalkAnswers(talkQuestion, { reason: 'regenerate', avoid: prior })) return;
     }
+    // Considering a choice while the partner is still explaining another one: different
+    // ways to say THAT, as "New N" means when their question is the latest thing said.
+    if (!currentPartnerText && activeSteer.focusChoice && engine.openChoices().length) {
+        await handleChoiceChip({ label: activeSteer.focusChoice },
+            { avoid: lastPalette.map((m) => m.text).filter(Boolean) });
+        return;
+    }
     // Nothing from the other person to answer: the user has the floor. "New N" asks for
     // things they could say next (Ken, November 17 2026). It used to do nothing at all
     // here, with nothing on screen to say why, so a user who wanted to keep a
@@ -5127,7 +5141,7 @@ async function handleRegenerate() {
         lastPalette = snap.palette;
         showPalette(snap.palette);
         ui.setStatus(activeSteer.focusChoice
-            ? `More ways to say "${activeSteer.focusChoice}"`
+            ? `More about "${activeSteer.focusChoice}"`
             : 'Select a response');
     } catch (err) {
         if (token !== generationToken) return;
@@ -5196,6 +5210,19 @@ function setOfferedChoices(options) {
     renderExpressPanel();
 }
 
+// Show the buttons for whatever the user still owes an answer to, or none. The engine
+// decides what is owed (engine.js, "A QUESTION STAYS OPEN WHILE THE USER ASKS ABOUT IT").
+function showOwedChoices() {
+    setOfferedChoices(engine.openChoices());
+    setOfferedRange(engine.openRange());
+}
+
+// Whether the choice buttons mean anything right now: a partner turn is waiting to be
+// answered, or an earlier one is still owed while they explain something.
+function choicesAreLive() {
+    return !!currentPartnerText || !!engine.openChoices().length || !!engine.openRange();
+}
+
 // Set (or clear) the number the partner asked for. Same no-op-when-unchanged shape as
 // the choices above, since it also re-renders the whole panel.
 function setOfferedRange(range) {
@@ -5220,16 +5247,21 @@ function handleRangeChip() {
 }
 
 // The user tapped a choice chip: they've decided on one of the partner's
-// alternatives and want the responses built around it. This is a guided
+// alternatives and want the responses built around it: three that choose it and one
+// that asks about it (Ken, December 2 2026). This is a guided
 // regenerate — the SAME seam Reframe uses (refreshPalette leaves the sequence
 // stack, mode and floor untouched, so no duplicate FPP), with the picked
 // alternative as the steer. The chips stay up: a second thought is one tap away.
-async function handleChoiceChip(chip) {
+//
+// It also works while the partner is still explaining an earlier choice: the question
+// they asked is what is being answered, so the request ends at that question.
+async function handleChoiceChip(chip, { avoid = [] } = {}) {
     if (engine.getMode() === engine.MODE.REPAIR_OF_SELF) return;   // CR-040
+    if (!currentPartnerText && speakingUserStatement) return;   // the answer is being spoken
     noteUserAction('choice chip');
     metrics.event(metrics.EV.CHOICE_CHIP);
     const pick = chip && chip.label;
-    if (!pick || !currentPartnerText) return;
+    if (!pick || !choicesAreLive()) return;
 
     const token = ++generationToken;
     ui.setPaletteBusy(true);   // the cards showing may be replaced — say so (Ken)
@@ -5247,10 +5279,14 @@ async function handleChoiceChip(chip) {
     llm.setVoiceBlock(voiceBlockText());
 
     ui.setStatus(`Building responses around "${pick}"...`);
-    const history = convLogic.historyForRequest(conversationHistory, currentPartnerText,
-        pendingPartnerHistoryIdx, promotedPartnerPrefix);   // CR-127
+    const history = currentPartnerText
+        ? convLogic.historyForRequest(conversationHistory, currentPartnerText,
+            pendingPartnerHistoryIdx, promotedPartnerPrefix)   // CR-127
+        : convLogic.historyToLastPartnerTurn(conversationHistory);
+    if (!history.length) { ui.setPaletteBusy(false); return; }
     try {
         const result = await llm.generateResponses(history, engine.buildRequestContext(), { reason: 'choice chip',
+            avoid,
             focusChoice: pick,
             steer: activeSteer.steer || undefined,   // a chip and a Reframe compose (CR-063)
             perCategory: storage.loadResponsesPerCategory(),
@@ -5261,7 +5297,7 @@ async function handleChoiceChip(chip) {
         lastPalette = snap.palette;
         currentStatic = { kind: null, full: [] };  // AI responses — New N regenerates, not pages
         showPalette(snap.palette);
-        ui.setStatus(`Ways to say "${pick}" — or tap another choice`);
+        ui.setStatus(`Choose "${pick}", ask about it, or tap another choice`);
     } catch (err) {
         if (token !== generationToken) return;
         storage.logError('choiceChip', err.message, { partner: (currentPartnerText || '').slice(0, 200) });
@@ -6188,7 +6224,7 @@ function drawExpressPanel() {
     // setOfferedChoices / setOfferedRange. Here only a page that would sit UNDER the
     // choices is refused; resetting every page on every draw made the Always and Flex
     // bands' More a dead tap while choices were showing (CR-031).
-    if (currentPartnerText && (offeredChoices.length || offeredRange) && expressPaging
+    if (choicesAreLive() && (offeredChoices.length || offeredRange) && expressPaging
         && (expressPaging.band === expressBands.BAND.CONTEXT || storage.loadExpressMoreScope() === 'panel')) {
         resetExpressPaging();
     }
@@ -6212,12 +6248,12 @@ function drawExpressPanel() {
         // panel while the closed set is on the table (Ken, August 22 2026) — see
         // chipStartIndex. Nothing is reserved for them: at rest those cells hold
         // whatever they normally hold, and the chips cover them for one turn.
-        // Gated on the partner's turn still being open: a chip steers a response TO
-        // that turn, so once it's consumed the chips must not linger. Belt and
+        // Gated on their question still being open (choicesAreLive): a chip steers a
+        // response TO it, so once it's answered the chips must not linger. Belt and
         // braces with the explicit clears at each turn boundary — any path that
         // ends a turn without clearing still can't leave a dead chip on screen.
         // Capped so a long list can't push most of the phrase panel off the end.
-        choiceChips: (currentPartnerText
+        choiceChips: (choicesAreLive()
             ? offeredChoices.slice(0, storage.loadChoiceChipMax()).map((label) => ({ label }))
                 // The number button rides the same mechanism and the same promise —
                 // it does not speak. Only ever one, and never alongside choices,

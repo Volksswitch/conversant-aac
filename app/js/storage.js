@@ -3500,7 +3500,7 @@ export async function finalizePartnerTurn(handle, { rawTranscript, cleanedTransc
     await flushLog();
 }
 
-export async function logUserResponse({ selectedText, spokenText = null, ttsUsed = null, selectedIndex, allOptions, selectedSlot = null, source = null, decideMs = null, partner = null, feeling = null, place = null, topic = null, goals = null, audio = null, paused = null }) {
+export async function logUserResponse({ selectedText, spokenText = null, ttsUsed = null, selectedIndex, allOptions, selectedSlot = null, askedOnly = false, source = null, decideMs = null, partner = null, feeling = null, place = null, topic = null, goals = null, audio = null, paused = null }) {
     if (!conversationSaving) return; // private conversation — nothing is written
     // Start the log lazily if this user turn is the FIRST turn of the conversation
     // — an opener (Start conversation) or an Express-panel phrase takes the floor
@@ -3539,6 +3539,9 @@ export async function logUserResponse({ selectedText, spokenText = null, ttsUsed
         selectedIndex,
         allOptions,
         selectedSlot,      // the CA category chosen (PREFERRED/CHOICE/...), or null
+        // Present and true when the reply only asked the partner something, leaving
+        // their question unanswered (December 2 2026). Absent on every other turn.
+        ...(askedOnly ? { askedOnly: true } : {}),
         // WHERE THE WORDS CAME FROM (August 7 2026). Everything non-card used to be
         // logged identically as selectedIndex:-1 with no options, so a composed
         // sentence, an Express button label and one of OUR control phrases were

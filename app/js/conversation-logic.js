@@ -218,6 +218,20 @@ export function unreportedErrorGroups(groups = [], mark = '') {
     return { groups: out, newest };
 }
 
+/*
+ * The conversation up to and including the last thing the other person said. Used when
+ * the user taps a choice button while the partner is still explaining another choice:
+ * what is being answered is their earlier question, and a request must end with the
+ * partner's side (ending on the user's own words would ask the model to continue them).
+ */
+export function historyToLastPartnerTurn(history) {
+    const base = Array.isArray(history) ? history : [];
+    for (let i = base.length - 1; i >= 0; i--) {
+        if (base[i] && base[i].role === 'partner') return base.slice(0, i + 1);
+    }
+    return [];
+}
+
 export function historyForRequest(history, partnerText, promotedIdx = -1, promotedPrefix = '') {
     const base = Array.isArray(history) ? history : [];
     const moved = promotedIdx >= 0 ? base[promotedIdx] : null;

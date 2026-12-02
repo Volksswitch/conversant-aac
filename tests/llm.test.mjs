@@ -400,21 +400,33 @@ test('the prompt tells the model the palette ceiling and the closed-set rule', a
 // Without the override the model re-detects the same menu on the regenerate and
 // hands back the choice cards again, so tapping a chip would appear to do nothing.
 
-test('focusChoice tells the model the choice is settled and to use the four slots', async () => {
+test('focusChoice asks for three options that choose it and one that only asks about it', async () => {
     mockFetch(structured);
     await llm.generateResponses(
         [{ role: 'partner', text: 'Mild, moderate, or severe?' }], {}, { focusChoice: 'moderate' });
     const sys = sysText(getFetchCalls()[0]);
-    assert.match(sys, /ALREADY CHOSEN/, 'the override must be stated unambiguously');
+    assert.match(sys, /CONSIDERING ONE CHOICE/, 'the override must be stated unambiguously');
+    assert.match(sys, /THREE OF THE FOUR CHOOSE IT/);
+    assert.match(sys, /REPAIR ONLY ASKS ABOUT IT/, 'Ken, December 2 2026');
     assert.match(sys, /"moderate"/, 'the picked alternative reaches the prompt');
     assert.match(sys, /closed-set rule does NOT apply/,
         'without this the model re-detects the menu and returns choice cards again');
 });
 
+test('for one choice, only the last option is ever read as just asking', async () => {
+    mockFetch(JSON.stringify({ partner_action: 'QUESTION', responses: [
+        { slot: 'PREFERRED', text: 'The risotto, please.', asks: false },
+        { slot: 'INITIATIVE', text: "I'll have the risotto. Could I get some water?", asks: true },
+        { slot: 'REPAIR', text: 'Can you tell me more about the risotto?', asks: false },
+    ] }));
+    const r = await llm.generateResponses([{ role: 'partner', text: 'Risotto or short rib?' }], {}, { focusChoice: 'risotto' });
+    assert.deepEqual(r.responses.map((x) => x.asks), [false, false, true]);
+});
+
 test('no focusChoice block on an ordinary generation', async () => {
     mockFetch(structured);
     await llm.generateResponses([{ role: 'partner', text: 'How are you?' }], {});
-    assert.doesNotMatch(sysText(getFetchCalls()[0]), /ALREADY CHOSEN/);
+    assert.doesNotMatch(sysText(getFetchCalls()[0]), /CONSIDERING ONE CHOICE/);
 });
 
 test('a focused regeneration refreshes the palette without touching the stack', async () => {
@@ -458,7 +470,7 @@ test('a regenerate carrying focusChoice still suppresses the closed-set shape', 
         [{ role: 'partner', text: 'Coffee, tea, or milk?' }], {},
         { avoid: ['Milk, please.'], focusChoice: 'milk', perCategory: 1 });
     const sys = sysText(getFetchCalls()[0]);
-    assert.match(sys, /ALREADY CHOSEN/, 'the choice must survive into the regenerate');
+    assert.match(sys, /CONSIDERING ONE CHOICE/, 'the choice must survive into the regenerate');
     assert.match(sys, /"milk"/);
     assert.match(sys, /Milk, please\./, 'and the avoid list still asks for different wording');
 });

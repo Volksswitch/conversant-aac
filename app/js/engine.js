@@ -199,7 +199,8 @@ export function setConversationPhrases(p = {}) {
 
 // --- ConversationState (design §3) ---
 const state = {
-    sequenceStack: [],            // [{action, openedBy, utterance, sttConfidence}], innermost last
+    sequenceStack: [],            // [{action, openedBy, utterance, sttConfidence, options, range}], innermost last
+    held: [],                     // partner questions still owed after the user's last turn (below)
     register: 'ORDINARY',         // or INSTITUTIONAL(role)
     phase: 'BODY',                // OPENING | BODY | PRE_CLOSING | CLOSING
     lastUserUtterance: '',        // for repair of our own turn
@@ -218,6 +219,7 @@ const state = {
 
 export function reset() {
     state.sequenceStack = [];
+    state.held = [];
     state.register = 'ORDINARY';
     state.phase = 'BODY';
     state.lastUserUtterance = '';
@@ -247,6 +249,73 @@ export function getSnapshot() {
 export function getMode() { return state.mode; }
 export function getLastUserUtterance() { return state.lastUserUtterance; }
 
+/*
+ * A QUESTION STAYS OPEN WHILE THE USER ASKS ABOUT IT (Ken, December 2 2026).
+ *
+ * The partner offers three choices; the user asks what one of them is; the partner
+ * explains; and the user STILL owes the choice. "In the end the stack must always pop
+ * back to the user having to make a choice because they're obligated to." Before this,
+ * every spoken option popped the question, so only "Ask them to repeat" and a promise
+ * ever kept one open, and the choices came back in 1 of 6 live runs.
+ *
+ * `held` is the stack of partner questions that outlived the user's last turn. It is
+ * kept APART from sequenceStack because a partner turn is ingested again at every
+ * pause: each pause rebuilds the stack from `held`, so a first pause that reads as a
+ * change of subject and a second that does not cannot lose the question between them.
+ * It changes only when the user speaks (settleUserTurn) or asks for a repeat (pardon).
+ *
+ * The AI says where the question stands after the partner's reply (open_question in
+ * llm.js): 'back' = owed again now, 'waiting' = the partner needs something else first,
+ * 'closed' = settled or dropped. 'closed' is what keeps the user from being held to a
+ * question the partner has moved on from.
+ */
+const OWED = new Set(['QUESTION', 'INVITATION', 'REQUEST']);
+const MAX_WAITS = 4;   // user turns a question may sit under other talk before it lapses
+
+const isOwed = (q) => OWED.has(q.action) || q.options.length > 0 || !!q.range;
+const copyEntry = (q) => ({ ...q, options: (q.options || []).slice(), choiceCards: (q.choiceCards || []).map((c) => ({ ...c })) });
+const partnerEntry = (action, utterance, sttConfidence) => ({
+    action, openedBy: 'PARTNER', utterance, sttConfidence, options: [], range: null, choiceCards: [],
+});
+const innermostQuestion = () => [...state.sequenceStack].reverse().find((s) => s.openedBy === 'PARTNER') || null;
+
+// The user has spoken. Decide which partner questions are still owed.
+//   - an option that only ASKS leaves the question it is about standing;
+//   - words the app did not write (typed, an Express phrase) over a question with
+//     choices MIGHT have been a question or an answer, so it is kept for the AI to
+//     judge from what is said next, but nothing on screen claims it is still open;
+//   - anything else answers the innermost question, as always.
+function settleUserTurn(response) {
+    const leaving = ['WIND_DOWN', 'CLOSING'].includes(response.slot);
+    let owed = leaving ? [] : state.sequenceStack.filter((s) => s.openedBy === 'PARTNER').map(copyEntry);
+    const others = state.sequenceStack.filter((s) => s.openedBy !== 'PARTNER' && !['REPAIR', 'ASKED'].includes(s.action));
+    const top = owed[owed.length - 1];
+    const unsaid = !response.slot || response.slot === 'STATEMENT';
+    const asked = !!(top && response.asks && isOwed(top));
+    const unsure = !!(top && !asked && unsaid && top.options.length);
+    if (top && !asked && !unsure) owed.pop();
+    // The ones underneath have waited one more turn; a question nobody has come back to
+    // in that long is not owed, and its choices must not sit on the panel for good.
+    owed = owed.map((q, i) => ({ ...q, waits: (asked || unsure) && i === owed.length - 1 ? 0 : (q.waits || 0) + 1 }))
+        .filter((q) => q.waits <= MAX_WAITS);
+    state.held = owed.map((q, i) => ({ ...q, unsure: unsure && i === owed.length - 1 }));
+    state.sequenceStack = [...others, ...state.held.filter((q) => !q.unsure).map(copyEntry)];
+    if (asked) state.sequenceStack.push({ action: 'ASKED', openedBy: 'USER', utterance: response.text, sttConfidence: null });
+}
+
+// The choices (or the number) the user still owes an answer to, for the Express Panel
+// buttons: [] / null when nothing is owed, while the partner is being asked to repeat
+// the question, during a "What?", and while saying goodbye.
+function openOffer() {
+    if ([MODE.REPAIR_OF_SELF, MODE.PRE_CLOSING_CLOSING].includes(state.mode)) return null;
+    const top = state.sequenceStack[state.sequenceStack.length - 1];
+    if (top && top.openedBy === 'USER' && top.action === 'REPAIR') return null;
+    return [...state.sequenceStack].reverse()
+        .find((s) => s.openedBy === 'PARTNER' && (s.options.length || s.range)) || null;
+}
+export function openChoices() { const q = openOffer(); return q ? q.options.slice() : []; }
+export function openRange() { const q = openOffer(); return q && !q.options.length ? q.range : null; }
+
 // Context block the engine hands the LLM (design §9.1). The app merges this
 // with the worldview/relationship blocks before generating.
 export function buildRequestContext() {
@@ -258,7 +327,9 @@ export function buildRequestContext() {
     // the partner's go-ahead as if the partner had asked the opener.
     const top = state.sequenceStack[state.sequenceStack.length - 1];
     const userHoldsFloorToLead = state.userLeading || !!(top && top.openedBy === 'USER' && top.action !== 'REPAIR');
+    const owed = state.held[state.held.length - 1];
     return {
+        ...(owed ? { open_question: { utterance: owed.utterance, choices: owed.options.slice() } } : {}),
         stt_confidence: state.lastPartnerUtterance.confidence,
         sequence_stack: state.sequenceStack.map(s => ({ action: s.action, opened_by: s.openedBy, utterance: s.utterance })),
         register: state.register,
@@ -291,6 +362,7 @@ export function ingestClassification(result, partnerText) {
         partner_action: c.partner_action || 'OTHER',
         turn_status: c.turn_status || 'COMPLETE',   // informational only
         is_repair_initiator: !!c.is_repair_initiator,
+        open_question: c.open_question || 'none',
         // The closed set of alternatives the partner offered, [] for an ordinary
         // turn. The palette already carries them as CHOICE responses; keeping the
         // raw list on the state lets other surfaces offer them too.
@@ -327,7 +399,19 @@ export function ingestClassification(result, partnerText) {
         top = state.sequenceStack[state.sequenceStack.length - 1];
     }
 
-    if (top && top.openedBy === 'PARTNER') {
+    let current = null;   // the partner question this turn leaves the user owing
+    let cameBack = false;
+    if (state.held.length) {
+        // An earlier question outlived the user's last turn. Rebuilt from `held` at every
+        // pause - see "A QUESTION STAYS OPEN WHILE THE USER ASKS ABOUT IT".
+        const status = state.lastClassification.partner_action === 'CLOSING'
+            ? 'closed' : state.lastClassification.open_question;
+        const owed = state.held.map((q) => ({ ...copyEntry(q), unsure: false }));
+        const now = partnerEntry(state.lastClassification.partner_action, partnerText, state.lastPartnerUtterance.confidence);
+        cameBack = status === 'back';
+        state.sequenceStack = cameBack ? owed : status === 'waiting' ? [...owed, now] : [now];
+        current = state.sequenceStack[state.sequenceStack.length - 1];
+    } else if (top && top.openedBy === 'PARTNER') {
         // The partner still owns this FPP — either they re-spoke after a Pardon, or
         // (with turn_status no longer gating) this is a LATER pause refining the SAME
         // ongoing partner turn. Continuous capture re-ingests on every pause, and the
@@ -336,6 +420,7 @@ export function ingestClassification(result, partnerText) {
         top.action = state.lastClassification.partner_action;
         top.utterance = partnerText;
         top.sttConfidence = state.lastPartnerUtterance.confidence;
+        current = top;
     } else if (top && top.openedBy === 'USER' && top.action !== 'REPAIR') {
         // The partner is RESPONDING to something the USER initiated — an opener or
         // pre-question ("Can I ask you something?" → "sure"). That reply is an SPP from
@@ -349,12 +434,15 @@ export function ingestClassification(result, partnerText) {
     } else {
         // A new partner turn (empty stack, or after the user's SPP popped the last
         // one) — push the partner's FPP as a newly-owed sequence.
-        state.sequenceStack.push({
-            action: state.lastClassification.partner_action,
-            openedBy: 'PARTNER',
-            utterance: partnerText,
-            sttConfidence: state.lastPartnerUtterance.confidence,
-        });
+        current = partnerEntry(state.lastClassification.partner_action, partnerText, state.lastPartnerUtterance.confidence);
+        state.sequenceStack.push(current);
+    }
+    if (current) {
+        const { offered_options: offered, offered_range: range } = state.lastClassification;
+        // A question that came back keeps its own choices unless the AI named the ones
+        // still available (one may have run out). Any other turn is what it offers now.
+        if (offered.length || !cameBack) current.options = offered.slice();
+        if (range || !cameBack) current.range = range;
     }
 
     // The floor is now the user's to respond (they judge when to actually take it).
@@ -372,8 +460,29 @@ export function ingestClassification(result, partnerText) {
         state.phase = 'BODY';
         state.mode = MODE.RESPONDING;
         state.palette = paletteFromResponses(result.responses);
+        if (cameBack && current.options.length) state.palette = withChoicesBack(state.palette, current);
+        if (current && current.options.length) {
+            const cards = state.palette.filter((m) => m.slot === SLOT.CHOICE);
+            if (cards.length) current.choiceCards = cards.map((m) => ({ ...m }));
+        }
     }
     return getSnapshot();
+}
+
+// The choices come back whatever the AI sent. It is asked to return one card per choice,
+// and when it answers the explanation instead, the cards the user first saw are put back
+// with one question of the AI's in the spare cell. Never mixed with the four structural
+// slots: ui.showResponses groups by category the moment one of those is present and
+// would drop every choice.
+function withChoicesBack(palette, q) {
+    if (palette.some((m) => m.slot === SLOT.CHOICE)) return palette;
+    const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const still = q.choiceCards.filter((c) => q.options.some((o) => same(o, c.hint)));
+    const cards = still.length ? still : q.choiceCards;
+    if (!cards.length) return palette;
+    const ask = palette.find((m) => m.asks && m.slot !== SLOT.REPAIR) || palette.find((m) => m.asks);
+    return [...cards.map((c) => ({ ...c })),
+        ...(ask && cards.length < 4 ? [{ ...ask, slot: SLOT.CHOICE_ASK, priority: SLOT_PRIORITY.CHOICE_ASK }] : [])];
 }
 
 // Convert the LLM's typed responses into prioritized palette descriptors. All
@@ -404,6 +513,10 @@ function paletteFromResponses(responses) {
             // question as answered and hand the floor back, which is precisely what
             // the user just said they were NOT doing.
             defers: !!m.defers,
+            // `asks` says this option only asks the partner something, so speaking it
+            // leaves their question open. The two CHOICE fillers are questions by
+            // definition, so they carry it whatever the model said.
+            asks: m.slot === SLOT.CHOICE_ASK || m.slot === SLOT.CHOICE_REPAIR || !!m.asks,
         }))
         .sort((a, b) => a.priority - b.priority);
     return demotePromise(list);
@@ -581,6 +694,7 @@ export function selectResponse(response) {
     // an SPP to the user (ingestClassification pops it and lets the user lead),
     // NOT as a fresh partner FPP. Floor goes to the partner — we await their reply.
     if (response.slot === SLOT.OPENER) {
+        state.held = [];   // a new conversation owes nothing from the last one
         state.sequenceStack.push({
             action: 'OPENER', openedBy: 'USER', utterance: response.text, sttConfidence: null,
         });
@@ -589,13 +703,9 @@ export function selectResponse(response) {
         state.palette = [];
         return getSnapshot();
     }
-    // An SPP closes the innermost partner-opened sequence.
-    for (let i = state.sequenceStack.length - 1; i >= 0; i--) {
-        if (state.sequenceStack[i].openedBy === 'PARTNER') {
-            state.sequenceStack.splice(i, 1);
-            break;
-        }
-    }
+    // An answer closes the innermost partner question; an option that only asks about it
+    // leaves it open.
+    settleUserTurn(response);
     if (state.mode !== MODE.PRE_CLOSING_CLOSING) state.mode = MODE.LISTENING;
     // The user produced their turn — the floor is open again (the partner may
     // take it, or it lapses until someone does).
@@ -683,6 +793,10 @@ export function pardon() {
             action: 'REPAIR', openedBy: 'USER', utterance: '(asked partner to clarify)',
             sttConfidence: null,
         });
+        // Asked to repeat a set of choices, people often repeat only part of it ("I said
+        // the short rib"), so the whole set is kept for the AI to bring back.
+        const q = innermostQuestion();
+        if (q && q.options.length && !state.held.length) state.held = [copyEntry(q)];
     }
     state.mode = MODE.LISTENING;
     // We've handed back to the partner to re-do their turn.

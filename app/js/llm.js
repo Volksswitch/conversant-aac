@@ -72,12 +72,13 @@ const nullable = (schema) => ({ anyOf: [schema, { type: 'null' }] });
 export const GENERATION_SCHEMA = {
     type: 'object',
     additionalProperties: false,
-    required: ['partner_action', 'turn_status', 'is_repair_initiator', 'offered_options',
+    required: ['partner_action', 'turn_status', 'is_repair_initiator', 'open_question', 'offered_options',
         'offered_range', 'responses', 'missing_facts', 'missing_other', 'heard_uncertain'],
     properties: {
         partner_action: { type: 'string', enum: ['INVITATION', 'QUESTION', 'REQUEST', 'STATEMENT', 'GREETING', 'ASSESSMENT', 'CLOSING', 'OTHER'] },
         turn_status: { type: 'string', enum: ['COMPLETE', 'INCOMPLETE', 'CONTINUING'] },
         is_repair_initiator: { type: 'boolean' },
+        open_question: { type: 'string', enum: ['none', 'back', 'waiting', 'closed'] },
         offered_options: { type: 'array', items: { type: 'string' } },
         offered_range: nullable({
             type: 'object',
@@ -90,7 +91,7 @@ export const GENERATION_SCHEMA = {
             items: {
                 type: 'object',
                 additionalProperties: false,
-                required: ['slot', 'text', 'hint'],
+                required: ['slot', 'text', 'hint', 'asks'],
                 properties: {
                     slot: { type: 'string', enum: ['PREFERRED', 'DISPREFERRED', 'INITIATIVE', 'REPAIR', 'CHOICE', 'CHOICE_OTHER', 'CHOICE_ASK', 'CHOICE_REPAIR'] },
                     text: { type: 'string' },
@@ -99,6 +100,7 @@ export const GENERATION_SCHEMA = {
                     format: { type: 'string', enum: ['counter-offer', 'return-question', 'expansion'] },
                     trigger: { type: 'string', enum: ['low_stt_confidence', 'uncertain_span', 'long_utterance', 'none'] },
                     defers: { type: 'boolean' },
+                    asks: { type: 'boolean' },
                 },
             },
         },
@@ -582,7 +584,10 @@ export async function generateResponses(conversationHistory, context = {}, opts 
     // menu and hands back the choice cards again, and the chip does nothing.
     const pick = (opts.focusChoice || '').trim();
     const focusBlock = pick
-        ? `\n\nTHE USER HAS ALREADY CHOSEN. Of the alternatives the partner offered, the user wants to answer with "${pick}". The choice is settled, so the closed-set rule does NOT apply to this response: return "offered_options": [] and use the normal four structural slots. EVERY response must answer with "${pick}" — do not offer the other alternatives again, and do not hedge about which one they picked. PREFERRED states it plainly; DISPREFERRED says it with a softening or a caveat (still "${pick}", just more reluctantly or with a qualification); INITIATIVE says it and adds something — a detail, a consequence, or a question back; REPAIR stays a clarification on the partner's turn. Vary the wording so the four are genuinely different ways of saying it, not one sentence reworded.`
+        ? `\n\nTHE USER IS CONSIDERING ONE CHOICE. Of the alternatives the partner offered, the user has picked out "${pick}". The closed-set rule does NOT apply to this response, even if "open_question" is "back": return "offered_options": [] and use the normal four structural slots. EVERY response is about "${pick}" — do not offer the other alternatives again.
+THREE OF THE FOUR CHOOSE IT ("asks": false), and do not hedge about which one they picked: PREFERRED says it plainly; DISPREFERRED says it with a softening or a caveat (still "${pick}", just more reluctantly or with a qualification); INITIATIVE chooses it and adds something — a detail, a consequence, or a question that goes with choosing it ("The risotto, please. Does it come with a salad?").
+REPAIR ONLY ASKS ABOUT IT ("asks": true): it does not choose "${pick}", and it is not a request to repeat what was said. Make it open-ended, naming the choice the way a person would: "Can you tell me more about the risotto?", "What's dry needling like?". If the partner has already explained "${pick}", ask about something they have not covered. If previous options to avoid are listed, ask something more specific this time ("Is the risotto very rich?").
+Vary the wording so the three that choose it are genuinely different ways of saying it, not one sentence reworded.`
         : '';
 
     /*
@@ -624,16 +629,17 @@ Return ONLY a JSON object, no other text, with exactly this shape:
   "partner_action": "INVITATION|QUESTION|REQUEST|STATEMENT|GREETING|ASSESSMENT|CLOSING|OTHER",
   "turn_status": "COMPLETE|INCOMPLETE|CONTINUING",
   "is_repair_initiator": false,
+  "open_question": "none|back|waiting|closed",
   "offered_options": [],
   "offered_range": null,
   "responses": [
     // for a CLOSED-SET turn (offered_options non-empty) the responses are instead:
-    //   {"slot": "CHOICE|CHOICE_OTHER|CHOICE_ASK|CHOICE_REPAIR", "text": "...", "hint": "..."}
+    //   {"slot": "CHOICE|CHOICE_OTHER|CHOICE_ASK|CHOICE_REPAIR", "text": "...", "hint": "...", "asks": false}
     // and NONE of the four structural slots below are used. See the closed-set rule.
-    {"slot": "PREFERRED", "text": "...", "hint": "..."},
-    {"slot": "DISPREFERRED", "text": "...", "hint": "...", "account": true},
-    {"slot": "INITIATIVE", "text": "...", "hint": "...", "format": "counter-offer|return-question|expansion"},
-    {"slot": "REPAIR", "text": "...", "hint": "...", "trigger": "low_stt_confidence|uncertain_span|long_utterance|none"}
+    {"slot": "PREFERRED", "text": "...", "hint": "...", "asks": false},
+    {"slot": "DISPREFERRED", "text": "...", "hint": "...", "asks": false, "account": true},
+    {"slot": "INITIATIVE", "text": "...", "hint": "...", "asks": false, "format": "counter-offer|return-question|expansion"},
+    {"slot": "REPAIR", "text": "...", "hint": "...", "asks": true, "trigger": "low_stt_confidence|uncertain_span|long_utterance|none"}
     // Any ONE option may also carry "defers": true, meaning it does not answer the
     // partner at all but promises an answer in a moment ("Give me a second and I'll
     // type it"). Omit it everywhere else. See the rule on being asked for something
@@ -654,6 +660,11 @@ Classification (commit to these BEFORE writing responses):
 - "partner_action": the first-pair-part type the partner's utterance performs.
 - "turn_status": your read of whether the turn sounds finished (COMPLETE) or still in progress (INCOMPLETE / CONTINUING). This is INFORMATIONAL ONLY — it does NOT change what you output; always produce responses regardless (the app, and ultimately the user, decides when to actually respond, not you).
 - "is_repair_initiator": true ONLY if the partner is asking the USER to repeat or clarify the user's own last utterance ("What?", "Huh?", "You want what?", "Say that again?").
+- "open_question": use "none" unless the conversation context contains "open_question". When it does, the partner asked the user something EARLIER ("utterance", with any "choices" they offered) and it may still be waiting for the user's answer, because the user stopped to ask something first. Decide where it stands NOW, from everything said since:
+  "back" — it is the user's turn to answer it. The partner has explained what the user asked about (or said all they are going to), and the user has not yet answered. This is the usual case after an explanation, whether or not the partner puts the question again ("...so which would you like?", "Want to try it?").
+  "waiting" — the partner needs something else first: a question of their own that has to be answered before this one ("Have you had needles before?"), or a holding remark ("Let me check with the kitchen."). Respond to THAT.
+  "closed" — it no longer needs an answer: the user already chose, accepted, declined or said they do not mind; or the partner changed the subject, took the question back, or settled it for them. Read what the user last said before deciding.
+  WHEN IT IS "back", your responses answer THAT EARLIER QUESTION, knowing what the partner has now explained; they are not remarks on the explanation. If it has "choices", the turn is a CLOSED SET again: put EVERY choice still available in "offered_options", with the same labels in the same order, INCLUDING the one just explained, leaving out only what the partner has withdrawn and adding anything new they offered. Fill a free cell with a CHOICE_ASK about a choice the partner has not explained yet ("What's in the short rib?"), never one that asks again about what they just explained.
 - "CLOSING" specifically — the partner is moving to END THE CONVERSATION. Do NOT look only for a farewell word: the move that OPENS a closing is usually semantically EMPTY — "Well…", "So…", "Anyway…", "Okay then", "Right", often trailing off. It says nothing precisely because its job is to signal "I have nothing more to add." Also classify as CLOSING: a reason framed around the USER's time ("I should let you go", "I'll let you get back to it"), an arrangement for next time ("See you Tuesday", "Talk soon", "I'll call you"), an appreciation that wraps things up ("It was really good seeing you", "Thanks for calling"), a service-encounter sign-off ("Have a good one", "Take care now", "Enjoy the rest of your day"), and of course the plain farewell ("Bye", "Goodbye", "Night").
   CRITICAL GUARD — ending a TOPIC is not ending the CONVERSATION. The same empty markers also introduce a new topic: "Anyway, what did you think of the film?" and "So, how's the new job?" are NOT closings — the partner is carrying on. Classify CLOSING only when they are moving to end the WHOLE conversation. When the marker is followed by a fresh question or a new subject, it is not a closing. If genuinely unsure, do NOT classify CLOSING — a wrong CLOSING replaces the user's response options with goodbyes while their partner is still talking, which is far more disruptive than missing one.
 - "offered_options": the specific things the partner has just PUT ON THE TABLE for the user to choose among, IN THE ORDER THEY SAID THEM, as short bare labels ("mild", "moderate", "severe"). TWO forms count, and the second is the more common one in everyday talk:
@@ -684,6 +695,7 @@ Responses — the four structural slots below apply when "offered_options" is EM
 - PREFERRED: the most likely thing THIS user would say, delivered plainly, no hedging. IT MUST RESOLVE THE TURN -- it is the option that answers and lets the partner get on. So an option carrying "defers" (a promise to answer in a moment) can NEVER be PREFERRED, however natural it sounds: it settles nothing and leaves the partner holding the question. Put the promise in DISPREFERRED or INITIATIVE and give PREFERRED something that actually finishes the exchange -- the fact itself, "I don't know" / "I'm not sure", or handing the detail over ("Just put whatever is easiest").
 - DISPREFERRED: a properly formed reluctant / declining / disagreeing reply — a brief MEANINGFUL softener that carries content ("I'd love to, but…", "I wish I could —"), the declination, and a short account/reason. Never a bare "No." Keep the account GENERAL or grounded in the profile — do not invent a specific excuse (a named appointment, a concrete prior plan) the user may not actually have; "I'm pretty wiped today" or "it's not really my thing" are safe, "I have a dentist appointment at 3" is fabricated.
 - INITIATIVE: a response that stops the user being purely responsive — a counter-offer, a return question, a topic expansion, or a promise to supply something in a moment ("defers").  Vary its grammatical format (conditional / declarative / interrogative) from the other responses.
+- "asks" (on every response, CHOICE ones included): true when the response ONLY asks the partner for something — an explanation, a detail, a recommendation, or to say it again — and leaves what they asked still unanswered. "What's in the risotto?", "Dinner where?", "Which would you recommend?", "Sorry, what were the options?" are true. It is false for anything that answers, chooses, accepts, declines or proposes something, EVEN IF a question is attached or it is worded as one: "The risotto, please. Is it very rich?", "Can we try the stretching instead?", "I'm good. How about you?" are false. A "defers" promise is false too.
 - REPAIR: a clarification request on the PARTNER's turn — open-class ("Sorry?") when overall confidence is low, restricted ("Dinner where?") when a specific span is uncertain.
 
 User is leading: if the engine context has "user_holds_floor_to_lead": true, the partner has just RESPONDED to something the USER initiated (an opener or pre-question such as "Can I ask you something?"). The user now holds the floor to LEAD — do NOT generate replies as if answering the partner. Treat the partner's reply, even a short one ("sure", "go ahead", "of course", "any time"), as a go-ahead, not as a question to the user. Generate responses that let the user CONTINUE and lead: PREFERRED advances what the user wanted to say or asks their actual question; INITIATIVE offers a topic or question to raise; DISPREFERRED can gracefully back off ("Actually, never mind"); REPAIR stays a clarification on the partner only if their reply was unclear.
@@ -744,7 +756,12 @@ ${JSON.stringify(context)}${avoidBlock}${steerBlock}${focusBlock}${extraNamesBlo
         schema: GENERATION_SCHEMA,
     });
     try {
-        return parseGeneration(text);
+        const result = parseGeneration(text);
+        // For one choice, the rule is by position: three options choose it and REPAIR
+        // only asks. The model now and then marks "I'll have the risotto. Could I get
+        // some water?" as only asking, which would leave a settled choice open.
+        if (pick) result.responses = result.responses.map((r) => (r ? { ...r, asks: r.slot === 'REPAIR' } : r));
+        return result;
     } catch (err) {
         // Say WHY it could not be read, and keep what came back. The reason goes in
         // the message (it is app vocabulary: end_turn, max_tokens, refusal); the reply
@@ -1176,6 +1193,9 @@ function parseGeneration(text) {
             is_repair_initiator: !!parsed.is_repair_initiator,
             // The closed set of alternatives the partner offered ("mild, moderate,
             // severe"), [] for an ordinary turn. Drives the CHOICE palette.
+            // Where an earlier question the user has not answered yet stands now - see
+            // engine.js, "A QUESTION STAYS OPEN WHILE THE USER ASKS ABOUT IT".
+            open_question: ['back', 'waiting', 'closed'].includes(parsed.open_question) ? parsed.open_question : 'none',
             offered_options: arr(parsed.offered_options).map((o) => String(o).trim()).filter(Boolean),
             // A number the partner asked for rather than a choice between named things
             // ("on a scale of one to ten", "how many?"). Never both this and
