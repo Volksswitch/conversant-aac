@@ -22,6 +22,9 @@ import * as platform from './platform.js';
 // (major.minor.patch). Versions with no user-visible change simply have no key.
 // @@RELEASE_NOTES_START@@
 const RELEASE_NOTES = {
+  "0.15.37": [
+    "Reframe keeps to what you typed. When you type something in \"In my own words\" and tap Reframe, all of the new options now say it, and they answer what the other person just asked. Before, one option might say it while the others declined or changed the subject."
+  ],
   "0.15.36": [
     "In Settings, \"Gaps between buttons\" has moved from the Screen Layout tab to the Keyguard Design tab, right after \"Spacing\", so all the spacing settings are in one place.",
     "The Keyguard Design tab now says how much spacing a keyguard needs: a screen edge margin that, with the edge of the case opening, comes to at least 7 mm, and at least 2 mm of keyboard separation and button spacing.",

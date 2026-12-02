@@ -26,10 +26,9 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
-- **Reframe keeps to what you typed.** When you type something in "In my own words"
-  and tap Reframe, all of the new options now say it, and they answer what the other
-  person just asked. Before, one option might say it while the others declined or
-  changed the subject.
+## Version 0.15.37
+
+- **Reframe keeps to what you typed.** When you type something in "In my own words" and tap Reframe, all of the new options now say it, and they answer what the other person just asked. Before, one option might say it while the others declined or changed the subject.
 
 ## Version 0.15.36
 
