@@ -186,6 +186,24 @@
       "mustCover": true,
       "q": "How does a user get a keyguard made for Conversant, and what spacing does it need?",
       "a": "Set up the screen first (keyboard position and layout, response options, the size of each area). Then, on the Keyguard Design tab, choose the tablet and set the spacing to at least the minimums: a screen edge margin that, added to the distance from the edge of the case opening to the edge of the screen, comes to at least 7 mm, and at least 2 mm each of keyboard separation and button spacing; larger values give more surface to rest a hand on. Then tap \"Save keyguard design\" and send the file, with the height, width and corner radius of the case opening, to whoever designs and 3D-prints the keyguard; a screenshot of Conversant on the tablet and a link to the case help too. Changing the layout or spacing afterwards means the keyguard no longer fits."
+    },
+    {
+      "id": "ask-about-choice",
+      "docs": [
+        "*"
+      ],
+      "mustCover": true,
+      "q": "The other person offers three choices. Can the user ask about one before choosing, and what happens to the choices after they ask?",
+      "a": "Yes. Tapping a choice's button in the Express Panel (its Context band) gives response options about it: three that choose it and one that asks about it. Asking doesn't count as choosing. After the other person explains, all the choices come back as response options, and the user can ask about others too. The choices go away once the user chooses, turns them all down, or the other person moves on."
+    },
+    {
+      "id": "private-midway",
+      "docs": [
+        "User Manual"
+      ],
+      "mustCover": true,
+      "q": "If the user taps \"Don't save\" partway through a conversation, what happens to the part already saved?",
+      "a": "The app asks first, then deletes the whole conversation from the device (on a computer or Android, from the data folder), including the part already saved. Nothing more is saved unless the user taps the button again, which starts a new conversation; what was deleted doesn't come back."
     }
   ],
   "scopes": {
