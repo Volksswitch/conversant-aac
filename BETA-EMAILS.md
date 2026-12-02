@@ -62,6 +62,12 @@ answers yes with a Windows computer or tablet.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
 >
+> I also have a question. **Will you use Conversant at a school, workplace or care
+> program that restricts recording?** To suggest replies, Conversant listens to the
+> other person and sends what they say over the internet to be turned into text.
+> Conversant doesn't keep the sound, but some places still don't allow it. If that
+> could affect you, tell me and we'll talk about what will work there.
+>
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
 > known issues, how to tell us about a problem, and my email. The
@@ -121,6 +127,12 @@ answers yes with a Chromebook.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
 >
+> I also have a question. **Will you use Conversant at a school, workplace or care
+> program that restricts recording?** To suggest replies, Conversant listens to the
+> other person and sends what they say over the internet to be turned into text.
+> Conversant doesn't keep the sound, but some places still don't allow it. If that
+> could affect you, tell me and we'll talk about what will work there.
+>
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
 > known issues, how to tell us about a problem, and my email. The
@@ -179,6 +191,12 @@ answers yes with a Mac.
 >    so you don't need a speech service.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
+>
+> I also have a question. **Will you use Conversant at a school, workplace or care
+> program that restricts recording?** To suggest replies, Conversant listens to the
+> other person and sends what they say over the internet to be turned into text.
+> Conversant doesn't keep the sound, but some places still don't allow it. If that
+> could affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -250,6 +268,12 @@ answers yes with an iPad.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
 >
+> I also have a question. **Will you use Conversant at a school, workplace or care
+> program that restricts recording?** To suggest replies, Conversant listens to the
+> other person and sends what they say over the internet to be turned into text.
+> Conversant doesn't keep the sound, but some places still don't allow it. If that
+> could affect you, tell me and we'll talk about what will work there.
+>
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
 > known issues, how to tell us about a problem, and my email. The
@@ -317,6 +341,12 @@ invited person answers yes with one.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
 >
+> I also have a question. **Will you use Conversant at a school, workplace or care
+> program that restricts recording?** To suggest replies, Conversant listens to the
+> other person and sends what they say over the internet to be turned into text.
+> Conversant doesn't keep the sound, but some places still don't allow it. If that
+> could affect you, tell me and we'll talk about what will work there.
+>
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
 > known issues, how to tell us about a problem, and my email. The
@@ -350,6 +380,13 @@ invited person answers yes with one.
 >
 > In the meantime, this one-minute video explains what Conversant does:
 > [What Conversant Is For](https://volksswitch.org/index.php/conversant-videos/video-1-1/).
+>
+> I also have a question. **Will you use Conversant at a school, workplace or care
+> program that restricts recording?** To suggest replies, Conversant listens to the
+> other person and sends what they say over the internet to be turned into text.
+> Conversant doesn't keep the sound, but some places still don't allow it. If that
+> could affect you, tell me and we'll talk about what will work there.
+>
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy too. It
 > has everything in one place: the how-to videos, the known issues, how to tell us
 > about a problem, and my email.
@@ -427,13 +464,17 @@ invited person answers yes with one.
 > [beta page](https://volksswitch.org/index.php/conversant-beta/).
 >
 > If you'd like to join, you can fill in the "Sign up yourself" form on that page.
-> Or just reply to this email with your answers to these three questions:
+> Or just reply to this email with your answers to these four questions:
 >
 > 1. Are you 18 or older and making your own decisions?
 > 2. What device would you use: an iPad, an Android tablet or phone, a Windows
 >    computer or tablet, a Chromebook, or a Mac?
 > 3. Would you like someone to help you during the beta? If so, who, and should I
 >    copy them on our emails?
+> 4. Will you use Conversant at a school, workplace or care program that restricts
+>    recording? Conversant listens to the other person and sends what they say over
+>    the internet to be turned into text. It doesn't keep the sound, but some places
+>    still don't allow it. You can still join; I'd just like to know so we can plan for it.
 >
 > If you'd rather not join, you don't need to reply. I won't contact you again.
 >
@@ -443,4 +484,6 @@ invited person answers yes with one.
 ## 5. When the invited person answers
 
 **Yes, 18 or older:** send the welcome for their device (1a to 1f), with their answers.
+If they already answered the question about places that restrict recording, take that
+paragraph out of the welcome.
 **No on the age question:** send email 2.

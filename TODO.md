@@ -41,9 +41,9 @@ the one that quietly waits forever.
 - **Raised 2026-12-02 (Ken, after a therapist asked about a 14-year-old student).** Conversant has to hear the other person to suggest replies, and some schools, perhaps many, prohibit that. It affects adults too, wherever the place has such a rule. Partner Privacy (section 8) says a school's or workplace's own policy can be stricter than the law; the User Manuals, the Product Overview and the beta emails say nothing about it.
 - **To do:**
   1. **User Manuals (all three) and Product Overview, at the next "sync docs":** a short passage. Conversant listens only after the user turns listening on; the other person's speech goes to an online speech service that turns it into text; Conversant doesn't keep the sound, and saves the text on the device unless the user chooses "Don't save". Check the place's rules before using it there. Where listening isn't allowed, the Express Panel and "In my own words" still work, without suggested replies to what people say.
-  2. **Beta:** ask each new tester, "Will you use it at a school, workplace or care program that restricts recording?" (`BETA-EMAILS.md`, section 4 or 5), and mention it in the Beta Test Plan.
+  2. **Beta Test Plan, at the same sync:** mention it. The question to each new tester is DONE (2026-12-02): it is in all six welcome emails and the invitation (`BETA-EMAILS.md`).
   3. Never say the app meets any recording law or policy (Partner Privacy's rule). Not keeping the sound may not satisfy a school.
-- **Why not now:** it goes with the next "sync docs", which Ken times. The question for new testers can be asked by hand until then.
+- **Why not now:** it goes with the next "sync docs", which Ken times. New testers are asked by email meanwhile.
 
 ### "Gaps between buttons" moved to the Keyguard Design tab: one review document
 - **Raised 2026-12-01.** The app, spoken help, User Manuals, Architecture Overview and videos 4.1 and 4.6 are all updated. The Settings Defaults Review, an October review document outside the sync set, still describes the spacing slider on Screen Layout.
