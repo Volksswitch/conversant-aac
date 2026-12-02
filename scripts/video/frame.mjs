@@ -120,18 +120,26 @@ function compareHtml({ title = '', compare }) {
     <div style="position:absolute;left:40px;right:40px;top:110px;bottom:20px;display:flex;flex-direction:column;gap:28px;justify-content:center;">${rows}</div>`;
 }
 
-// Marks on a line of seconds: { seconds, marks: [{ t, label }] }.
+// Marks on a line of seconds: { seconds, marks: [{ t, label }], upTo }. With `upTo`,
+// only the first `upTo` marks are drawn, each in the place it has when all are there,
+// and the newest one stands out: the line is built one moment at a time (Ken, December
+// 2 2026: "I find it hard to follow this slide").
 function timelineHtml({ title = '', lines = [], timeline }) {
   const L = 110, R = 1170, Y = 400;
   const x = (t) => L + (R - L) * (t / timeline.seconds);
   const ticks = Array.from({ length: Math.floor(timeline.seconds) + 1 }, (_, s) =>
     `<div style="position:absolute;left:${x(s) - 1}px;top:${Y - 8}px;width:2px;height:16px;background:${DIM_INK};"></div>
      <div style="position:absolute;left:${x(s) - 30}px;top:${Y + 18}px;width:60px;text-align:center;font-size:20px;color:${DIM_INK};">${s} s</div>`).join('');
-  const marks = timeline.marks.map(({ t, label }, i) => {
+  const shown = timeline.upTo ?? timeline.marks.length;
+  const marks = timeline.marks.slice(0, shown).map(({ t, label }, i) => {
     const up = i % 2 === 0;
-    return `<div style="position:absolute;left:${x(t) - 9}px;top:${Y - 9}px;width:18px;height:18px;border-radius:50%;background:${ACCENT};"></div>
-      <div style="position:absolute;left:${x(t) - 1}px;top:${up ? Y - 90 : Y + 52}px;width:2px;height:${up ? 80 : 40}px;background:${ACCENT};"></div>
-      <div style="position:absolute;left:${x(t) - 130}px;top:${up ? Y - 160 : Y + 96}px;width:260px;text-align:center;font-size:24px;font-weight:600;line-height:1.25;">${esc(label)}</div>`;
+    const now = timeline.upTo && i === shown - 1;
+    const r = now ? 14 : 9;
+    return `<div style="position:absolute;left:${x(t) - r}px;top:${Y - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${now ? '#FF6D00' : ACCENT};"></div>
+      <div style="position:absolute;left:${x(t) - 1}px;top:${up ? Y - 90 : Y + 52}px;width:2px;height:${up ? 80 : 40}px;background:${now ? '#FF6D00' : ACCENT};"></div>
+      <div style="position:absolute;left:${Math.max(20, x(t) - 200)}px;top:${up ? Y - 170 : Y + 96}px;width:400px;height:72px;display:flex;flex-direction:column;
+        justify-content:${up ? 'flex-end' : 'flex-start'};text-align:${x(t) < 170 ? 'left' : 'center'};font-size:${now ? 30 : 24}px;font-weight:${now ? 700 : 600};
+        line-height:1.2;color:${now || !timeline.upTo ? '#fff' : '#9fb3c8'};">${esc(label)}</div>`;
   }).join('');
   return `
     <div style="position:absolute;left:110px;top:44px;font-size:48px;font-weight:700;">${esc(title)}</div>

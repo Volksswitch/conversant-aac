@@ -554,9 +554,15 @@ export async function generateResponses(conversationHistory, context = {}, opts 
         ? `\n\nThe user found the previous options not quite right and asked for a different set. Produce a meaningfully DIFFERENT palette — take a different angle, tone, or content; do not just reword these. Previous options to avoid repeating:\n${opts.avoid.map((t) => `- ${t}`).join('\n')}`
         : '';
 
+    // Every option carries what the user typed (Ken, December 2 2026, on the ATIA
+    // video: "Why don't these responses all center on the concept of 'enchiladas'?").
+    // The wording used to end "while keeping the four-slot structure", and the slot
+    // jobs won: typing "Enchiladas" gave one option about enchiladas, one declining and
+    // one changing the subject. Same shape as focusBlock below, for the same reason.
+    // Checked against the live model by scripts/reframe-eval.mjs.
     const steerText = (opts.steer || '').trim();
     const steerBlock = steerText
-        ? `\n\nThe user typed this guidance for how to respond right now — treat it as additional context AND direction, and shape every response around it. It may state facts to convey (use them — being user-authored, they are TRUE and override BOTH the "keep it general" caution AND the rule against supplying outside knowledge: a fact the user has typed is a fact the user has, so use it plainly and build on it), and/or how to come across (tone, length, stance). Honor it while keeping the four-slot structure. User's guidance:\n"${steerText}"`
+        ? `\n\nThe user typed this guidance for how to respond right now — treat it as additional context AND direction, and shape every response around it. It may state facts to convey (use them — being user-authored, they are TRUE and override BOTH the "keep it general" caution AND the rule against supplying outside knowledge: a fact the user has typed is a fact the user has, so use it plainly and build on it), and/or how to come across (tone, length, stance). The guidance OUTRANKS the slot definitions. If it names anything to SAY, even a single word ("Enchiladas"), then that is what the user wants said: EVERY response says it, and says it as an answer to what the partner just said. Work out what the user most likely means by it from the conversation and what you know about them. For this set the slots are four ways of saying that one thing: PREFERRED says it plainly; DISPREFERRED says it with a softening or a caveat, never a refusal of it and never something else instead; INITIATIVE answers with it and adds a question or detail ABOUT IT, never a change of subject; REPAIR checks what the partner meant and says it in the same breath. If the guidance is only about HOW to come across ("keep it short"), the slots keep their usual jobs and every response follows it. User's guidance:\n"${steerText}"`
         : '';
 
     // 1 or 2 options per category (Settings, max 2). When 2, offer two genuinely

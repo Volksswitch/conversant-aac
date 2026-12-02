@@ -26,6 +26,11 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Reframe keeps to what you typed.** When you type something in "In my own words"
+  and tap Reframe, all of the new options now say it, and they answer what the other
+  person just asked. Before, one option might say it while the others declined or
+  changed the subject.
+
 ## Version 0.15.36
 
 - In Settings, "Gaps between buttons" has moved from the Screen Layout tab to the Keyguard Design tab, right after "Spacing", so all the spacing settings are in one place.

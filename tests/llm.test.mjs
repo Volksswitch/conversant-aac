@@ -97,6 +97,17 @@ test('Reframe steer text is injected into the system prompt as user-authored gro
     assert.match(sys, /TRUE/); // framed as ground truth that overrides the keep-it-general caution
 });
 
+// Ken, December 2 2026: Marc typed "Enchiladas" and one option of four was about them.
+// The four kinds of move must not outrank what the user typed.
+test('what the user typed outranks the four kinds of move: every option says it', async () => {
+    mockFetch(structured);
+    await llm.generateResponses([{ role: 'partner', text: 'What are you up to this weekend?' }], {}, { steer: 'Enchiladas' });
+    const sys = sysText(getFetchCalls()[0]);
+    assert.match(sys, /OUTRANKS the slot definitions/);
+    assert.match(sys, /EVERY response says it, and says it as an answer/);
+    assert.doesNotMatch(sys, /while keeping the four-slot structure/);
+});
+
 test('regenerate "avoid" list is injected so the model takes a different angle', async () => {
     mockFetch(structured);
     await llm.generateResponses([{ role: 'partner', text: 'How are you?' }], {}, { avoid: ['Pretty good, thanks.'] });

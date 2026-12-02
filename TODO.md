@@ -71,6 +71,11 @@ the one that quietly waits forever.
 - **What it might change:** `platform.osVersion()` answers only "26 or later" or "before 26" from a feature check, and testers are asked for their version by hand. If the Version/ number holds, the problem report could name the version itself.
 - **Why not now:** two devices is not enough to rely on it; check it against more iPads (and an iPhone) and an installed Home Screen app before changing anything.
 
+### Without the AI, feeling and goal buttons do nothing: show that
+- **Raised 2026-12-02 (Ken, third review of the ATIA video script).** "Only 'reframing' actions like feelings and goals don't work - I suppose we could disable those buttons if we knew that Conversant couldn't connect to the AI for some reason." Checked in the code: phrases speak, people and places change the Flex band before the AI is asked, and "In my own words" speaks; feelings, goals, the partner's choice buttons, New 4 and Reframe only ask the AI.
+- **What it might be:** when the last AI request failed (or there is no key), draw those buttons as unavailable, and put them back as soon as a request succeeds. Same cells and sizes, paint only, so a keyguard still fits.
+- **Why not now:** it was a "could" beside a video correction, and it needs a decision: the app learns that the AI is unreachable only when a request fails, and a button that cannot be pressed cannot be the thing that discovers the connection is back.
+
 ### No holding phrases with people the user knows well
 - **Raised 2026-11-29 (Ken, reviewing the ATIA video script).** "I don't think that Marc needs these placeholders with people he knows well. That may be a feature we should add to the to do list." A close partner already knows a pause means Marc is choosing, so the holding phrase mostly gets in the way. The ATIA video now shows none with Ramon.
 - **What it might be:** a per-person setting in About Me > People ("How I talk with them"), such as "Holding phrases with this person: as usual / later / none", read when that person is the active partner.

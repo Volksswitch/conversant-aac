@@ -307,6 +307,16 @@ const kindOf = (body) => {
   return 'other';
 };
 const MIN_WAIT_MS = 2600;  // see the replay below
+// --capture=3,5,12 asks the real AI again for only those requests (counted from 1,
+// in the order the app makes them) and keeps every other recorded answer, so fixing
+// one exchange does not reword the ones Ken has already reviewed (December 2 2026).
+// Name every request whose partner line or wording changed. The new recording is
+// written only as the run goes, over the old one, which git holds.
+const CAPTURE = process.argv.some((a) => /^--capture(=|$)/.test(a));
+const CAPTURE_ONLY = (() => {
+  const a = process.argv.find((x) => x.startsWith('--capture='));
+  return a ? new Set(a.slice(10).split(',').map(Number)) : null;
+})();
 function makeRecordedAI(file, capture, page) {
   // A step can hold the next set of options back (page.holdNextOptions()) until it
   // calls page.releaseOptions(), so a picture taken while a holding phrase plays
@@ -314,8 +324,9 @@ function makeRecordedAI(file, capture, page) {
   let hold = false, release = null, released = false;
   page.holdNextOptions = () => { hold = true; released = false; };
   page.releaseOptions = () => { if (release) { release(); release = null; } else released = true; };
-  const saved = !capture && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
-  if (!capture && !saved) throw new Error(`STOPPING - no recorded AI answers yet. Run once with --capture to record them: ${path.relative(ROOT, file)}`);
+  const keepOthers = capture && CAPTURE_ONLY;
+  const saved = (!capture || keepOthers) && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  if ((!capture || keepOthers) && !saved) throw new Error(`STOPPING - no recorded AI answers yet. Run once with --capture to record them: ${path.relative(ROOT, file)}`);
   const recording = capture ? { note: 'Real AI answers recorded by render-video.mjs --capture. Do not edit by hand.', recorded: new Date().toISOString(), answers: [] } : saved;
   let next = 0;
   const answer = async (bodyText) => {
@@ -327,10 +338,12 @@ function makeRecordedAI(file, capture, page) {
     let tell;
     page.aiRequests = (page.aiRequests || 0) + 1;
     page.lastAIms = new Promise((r) => { tell = r; });
-    if (!capture) {
-      const a = recording.answers[next++];
+    const replay = !capture || (keepOthers && !keepOthers.has(recording.answers.length + 1));
+    if (replay) {
+      const a = capture ? saved.answers[recording.answers.length] : recording.answers[next++];
+      if (capture && a) recording.answers.push(a);
       if (!a) throw new Error(`STOPPING - the app asked for ${kind} beyond the recording. Re-record with --capture.`);
-      if (a.kind !== kind) throw new Error(`STOPPING - request ${next} is ${kind} but the recording has ${a.kind}. Re-record with --capture.`);
+      if (a.kind !== kind) throw new Error(`STOPPING - request ${capture ? recording.answers.length : next} is ${kind} but the recording has ${a.kind}. Re-record with --capture.`);
       tell(a.kind === 'response options' ? Math.max(a.ms, MIN_WAIT_MS) : a.ms);
       // The real wait, so a holding phrase plays exactly where it did for real. A
       // floor keeps the first holding phrase (spoken 2 seconds after the pause)
@@ -395,7 +408,7 @@ function makeRecordedAI(file, capture, page) {
 
 function makeAI(ai = {}, page) {
   if (ai.recording) {
-    const answer = makeRecordedAI(path.join(ROOT, ai.recording), process.argv.includes('--capture'), page);
+    const answer = makeRecordedAI(path.join(ROOT, ai.recording), CAPTURE, page);
     page.checkAI = answer.check;
     return answer;
   }
