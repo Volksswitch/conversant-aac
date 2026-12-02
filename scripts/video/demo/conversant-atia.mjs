@@ -400,7 +400,7 @@ export default {
       { card: { kicker: CA, title: 'Five principles', lines: ['Turn-taking', 'Adjacency pairs and preference', 'Repair', 'Recipient design', 'Openings and closings'] } }),
 
     // ===== 4. Turn-taking =====
-    narrate("Turn-taking. The gap between turns is usually under half a second, and silence starts to mean something at about one second.",
+    narrate("Turn-taking. The gap between turns is usually under half a second, and silence starts to mean something at about one second. And it's the people talking who decide who speaks next.",
       { card: { kicker: CA, title: 'Turn-taking', lines: ['Gaps between turns: usually under half a second.', 'Silence starts to mean something at about one second.', 'The people talking decide who speaks next.'],
         foot: 'Sacks, Schegloff & Jefferson, 1974; Jefferson, 1989' } }),
     narrate("So Conversant holds the floor. Here's the first exchange at the coffee shop. The clock starts when the barista stops talking.",

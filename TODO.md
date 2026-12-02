@@ -71,6 +71,12 @@ the one that quietly waits forever.
 - **What it might change:** `platform.osVersion()` answers only "26 or later" or "before 26" from a feature check, and testers are asked for their version by hand. If the Version/ number holds, the problem report could name the version itself.
 - **Why not now:** two devices is not enough to rely on it; check it against more iPads (and an iPhone) and an installed Home Screen app before changing anything.
 
+### Should the choice buttons cover the Context band's More button?
+- **Raised 2026-12-02 (Ken, watching the ATIA video at 1:18).** "At 1:18 the choice options cover the More button in the Context band. Don't change the video but it makes me wonder if that's what we really want." It is what the app does on purpose (Ken, September 14 2026): the choices take the band's last positions, More included, for one exchange.
+- **What it costs today:** a choice covering a feeling hides that one button; a choice covering More hides every person, place and feeling behind it until the exchange ends.
+- **Suggested change:** put the choices just before More when the band has one, so More stays where it always is. One more button is covered instead. In a band too small to hold the choices and More, the choices win, as now. The change is in `choiceSlots` (express-bands.js compose). "What do you mean by...?" buttons cover the Flex band's More the same way (`overlayFlexEnd`); decide both together.
+- **Why not now:** Ken is wondering, not asking for it; it reverses his own earlier decision, so it needs his yes.
+
 ### Without the AI, feeling and goal buttons do nothing: show that
 - **Raised 2026-12-02 (Ken, third review of the ATIA video script).** "Only 'reframing' actions like feelings and goals don't work - I suppose we could disable those buttons if we knew that Conversant couldn't connect to the AI for some reason." Checked in the code: phrases speak, people and places change the Flex band before the AI is asked, and "In my own words" speaks; feelings, goals, the partner's choice buttons, New 4 and Reframe only ask the AI.
 - **What it might be:** when the last AI request failed (or there is no key), draw those buttons as unavailable, and put them back as soon as a request succeeds. Same cells and sizes, paint only, so a keyguard still fits.
