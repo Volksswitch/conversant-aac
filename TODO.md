@@ -501,7 +501,7 @@ was dropped as a speech service"). The app change is done; these are not.
 
 ### Watch: a pasted key that shows in the box but Test says is missing (iPad)
 
-**LIKELY CAUSE FOUND AND FIXED 2026-12-03, not yet released.** A tester's report logged
+**LIKELY CAUSE FOUND AND FIXED 2026-12-03 (0.15.39).** A tester's report logged
 `key-not-saved` with "entered 107 chars, saved copy 106 chars". The copied key had a line
 break in the middle. The box drops a line break, so the key was saved correctly, but the
 app compared it with the uncleaned text, said it could not be saved, and tested the broken
