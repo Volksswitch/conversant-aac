@@ -1,0 +1,50 @@
+# Leaves draft replies in Outlook for Ken to read, change and send.
+#
+#   powershell -File scripts/beta-desk/make-drafts.ps1 -Manifest <file.json>
+#
+# The manifest is a list of { replyTo, to, cc, paragraphs }. replyTo is the "id" that
+# read-mail.py gives for a message; the draft goes in that conversation, with the
+# message quoted under it. Keep the manifest outside the project: it names people.
+# End with the last sentence, not a sign-off: Outlook adds Ken's "Thanks, Ken" itself.
+#
+# (!) IT NEVER SENDS, and there must be no call here that could. Ken sends (December 3 2026).
+# Every draft is From ken@volksswitch.org: three welcome emails once went out from another
+# of Ken's accounts, so testers' replies went to the wrong place.
+param(
+    [Parameter(Mandatory = $true)][string]$Manifest,
+    [string]$Account = 'ken@volksswitch.org'
+)
+$ErrorActionPreference = 'Stop'
+$items = Get-Content -Raw -Encoding UTF8 $Manifest | ConvertFrom-Json
+$ol = New-Object -ComObject Outlook.Application
+$ns = $ol.GetNamespace('MAPI')
+$acct = $ns.Accounts | Where-Object { $_.SmtpAddress -eq $Account }
+if (-not $acct) { throw "Outlook has no account for $Account." }
+$store = $acct.DeliveryStore
+$drafts = $store.GetDefaultFolder(16)          # olFolderDrafts
+
+foreach ($it in $items) {
+    $src = $ns.GetItemFromID($it.replyTo, $store.StoreID)
+    $m = $src.Reply()
+    # Replying to a message Ken sent would address it to Ken, so always set the address.
+    while ($m.Recipients.Count) { $m.Recipients.Remove(1) }
+    $m.To = $it.to
+    if ($it.cc) { $m.CC = $it.cc }
+    $already = @($drafts.Items | Where-Object { $_.Class -eq 43 -and $_.Subject -eq $m.Subject -and $_.To -like "*$($it.to)*" })
+    if ($already.Count) { "Skipped, a draft is already there: $($it.to)"; $m.Close(1); continue }
+    # A reply to a message in this account normally already goes out from it. Where it does
+    # not, set it, and stop if that fails: a draft from the wrong account is worse than none.
+    if (-not $m.SendUsingAccount -or $m.SendUsingAccount.SmtpAddress -ne $Account) {
+        [void][System.__ComObject].InvokeMember('SendUsingAccount',
+            [System.Reflection.BindingFlags]::SetProperty, $null, $m, @($acct))
+    }
+    $p = 'margin:0 0 10.0pt 0;font-family:Arial,sans-serif;font-size:11.0pt;line-height:115%'
+    $html = -join ($it.paragraphs | ForEach-Object {
+        "<p style=`"$p`">" + ([Net.WebUtility]::HtmlEncode($_) -replace "`n", '<br>') + '</p>' })
+    $body = $m.HTMLBody
+    $at = [regex]::Match($body, '(?i)<body[^>]*>')
+    $m.HTMLBody = if ($at.Success) { $body.Insert($at.Index + $at.Length, $html) } else { $html + $body }
+    $m.Save()
+    if ($m.Parent.EntryID -ne $drafts.EntryID) { $m = $m.Move($drafts) }
+    "Draft saved in $($drafts.FolderPath): $($m.To) | $($m.Subject)"
+}

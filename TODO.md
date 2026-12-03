@@ -40,12 +40,12 @@ the one that quietly waits forever.
 ### Beta record: connect the inputs and run it every Monday
 - **Raised 2026-12-03 (Ken): take over as much of the beta and grant work as possible.** Step 1, the record and the page, is built (CLAUDE.md, "The beta record").
 - **What is wanted, in order:**
-  1. Read the beta and grant mail for ken@volksswitch.org through Outlook on Ken's computer. Beta and grant messages only, and only with Ken's OK. Replies are left as drafts.
+  1. DONE 2026-12-03: the beta and grant mail for ken@volksswitch.org is read through Outlook on Ken's computer, and replies are left as drafts.
   2. Read the beta Sheet without downloads: Ken signs in once to the Google Sheets connection. This replaces the script change in "Let 'evaluate beta' read the beta Sheet directly" unless Ken wants handled rows moved.
   3. First run together on Monday, December 7, 2026.
   4. After two good runs, a scheduled task every Monday. It runs only while that computer is on with the Claude app open, so set it up on one of the two computers only.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
-- **Why not now:** steps 1 and 2 need Ken's OK and sign-in.
+- **Why not now:** step 2 needs Ken to sign in.
 
 ### Schools and workplaces that don't allow a device to listen: tell testers and users
 - **Raised 2026-12-02 (Ken, after a therapist asked about a 14-year-old student).** Conversant has to hear the other person to suggest replies, and some schools, perhaps many, prohibit that. It affects adults too, wherever the place has such a rule. Partner Privacy (section 8) says a school's or workplace's own policy can be stricter than the law; the User Manuals, the Product Overview and the beta emails say nothing about it.

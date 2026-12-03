@@ -147,6 +147,7 @@ def build(wb, today):
         ('Grant award', 4200), ('Paid to testers and co-authors', paid), ('Claimed from USSAAC', claimed),
         ('Repaid by USSAAC', repaid), ("Paid from Volksswitch's own funds", total('Volksswitch', 'Paid on'))])
 
+    log.reverse()        # rows are added at the bottom, so this puts the newest first within a day too
     log.sort(key=lambda r: r['Date'] or dt.date.min, reverse=True)
     lbody = [rows([day(r['Date'], today), e(r['Who']), e(r['What happened'])]) for r in log[:8]]
 

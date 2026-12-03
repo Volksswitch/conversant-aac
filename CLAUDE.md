@@ -3947,6 +3947,8 @@ Ken felt the beta and the USSAAC grant were out of control: the tester list, the
 - **No keys or passwords in the record.** It says only whether one was issued or canceled.
 - **The record replaces the old tester list and the grant plan's checklists.** A new tester, date, reply or decision goes in the record, then the page is made again. The grant plan stays for the reasons, risks and letters.
 - **Claude drafts, Ken sends.** Only Ken pays people or creates or cancels keys and accounts. The page shows five "Needs you" items at most.
+- **Mail: `scripts/beta-desk/read-mail.py` reads ken@volksswitch.org through Outlook, and only beta and grant messages (Ken, December 3 2026).** The filter runs inside Outlook's side, so nothing else reaches Claude; do not widen it or read his other accounts without asking. It hides keys. `make-drafts.ps1` saves replies to Drafts and must never gain a way to send. Write both scripts' files outside the project and delete them afterward. Check the record's Log for how far the mail has been read.
+- **Read the mail before telling Ken something is undone.** The first page listed two questions as unanswered that he had already answered by email.
 - **Next steps are in [TODO.md](TODO.md)**, "Beta record: connect the inputs and run it every Monday".
 
 ## Reading the beta Sheet — trigger phrase "evaluate beta" (Ken, August 21 2026), BUILT
