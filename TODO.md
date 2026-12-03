@@ -42,7 +42,7 @@ the one that quietly waits forever.
 - **What is wanted, in order:**
   1. DONE 2026-12-03: the beta and grant mail for ken@volksswitch.org is read through Outlook on Ken's computer, and replies are left as drafts.
   2. DONE 2026-12-03: the beta Sheet is read through the Google Sheets connection. Reading only; nothing in it is moved or changed.
-  3. First run together on Monday, December 7, 2026.
+  3. First run together on Monday, December 7, 2026: Ken says "beta review" (steps in CLAUDE.md, "The beta record").
   4. After two good runs, a scheduled task every Monday. It runs only while that computer is on with the Claude app open, so set it up on one of the two computers only.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
 - **Why not now:** steps 3 to 5 have dates.

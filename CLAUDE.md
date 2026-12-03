@@ -3943,6 +3943,12 @@ Durations feed all three: conversation length, time-to-first-response after a pa
 
 Ken felt the beta and the USSAAC grant were out of control: the tester list, the grant plan, the reports and the mail were separate and disagreed. Now `Other/Beta Testing/Beta Record.xlsx` holds the testers, grant tasks and dates, decisions, payments, contacts and a log, and **"update the beta page"** -> `python scripts/beta-desk/make-page.py` makes `Beta at a Glance.html` beside it. Read `How the beta record works.md` in that folder before changing the record.
 
+- **Trigger phrase "beta review"** (Ken, December 3 2026; every Monday, first one December 7) -> the weekly review, in this order:
+  1. Read `How the beta record works.md` and the record's Log, which says how far the mail and the Sheet have been read.
+  2. Read the new mail (`read-mail.py --since` that day) and the new rows in the beta Sheet. Check whether the drafts already in Outlook were sent.
+  3. Update the record: testers, grant tasks, decisions, payments, what's done. Add to the Log, including how far the reading went.
+  4. Leave drafts for whatever needs an answer, and look into any problem a report shows. One question or check-in per tester at most.
+  5. Make the page again and show it, then say what changed and take Ken through "Needs you" one item at a time, recording each answer as he gives it.
 - **No public file names a tester** (this repo is public). Their notes go in `Other/Beta Testing/Tester notes/`; `TODO.md` gets only the engineering, with no name. `USSAAC Mini Grant/` is git-ignored for the same reason.
 - **No keys or passwords in the record.** It says only whether one was issued or canceled.
 - **The record replaces the old tester list and the grant plan's checklists.** A new tester, date, reply or decision goes in the record, then the page is made again. The grant plan stays for the reasons, risks and letters.
