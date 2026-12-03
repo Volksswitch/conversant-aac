@@ -10,16 +10,18 @@ person may be written in this script; every name on the page comes from the reco
 The page is never edited by hand, and it has no facts of its own, so a wrong line is
 fixed in the record and the page is made again.
 
+Ken opens it with "Open Beta at a Glance.cmd" (serve-page.py), where each item has a
+"Done" box and a place for notes. The plain file this script writes is a copy to look at:
+it shows what he wrote but cannot save.
+
 It STOPS on anything it cannot read (a missing sheet or column, a date typed as text)
 instead of leaving the line out: a page that quietly drops an overdue task is worse
 than no page.
 """
 import argparse, datetime as dt, html, os, sys
-from openpyxl import load_workbook
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from answers import DESK, item_id, load, open_items, read_record
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-DESK = os.path.join(ROOT, 'Other', 'Beta Testing')
-SRC = os.path.join(DESK, 'Beta Record.xlsx')
 OUT = os.path.join(DESK, 'Beta at a Glance.html')
 
 MAX_NEEDS = 5        # Ken's page shows five at most; the rest are counted
@@ -78,8 +80,8 @@ def due(d, today):
     return s
 
 
-def rows(cells, cls=''):
-    return f'<tr class="{cls}">' + ''.join(f'<td>{c}</td>' for c in cells) + '</tr>'
+def rows(cells, data=''):
+    return f'<tr {data}>' + ''.join(f'<td>{c}</td>' for c in cells) + '</tr>'
 
 
 def grid(head, body, empty):
@@ -89,7 +91,50 @@ def grid(head, body, empty):
             + '</tr></thead><tbody>' + ''.join(body) + '</tbody></table></div>')
 
 
-def build(wb, today):
+def when(iso):
+    d = dt.datetime.fromisoformat(iso)
+    return f'{d:%b} {d.day}, {d.hour % 12 or 12}:{d:%M} {"AM" if d.hour < 12 else "PM"}'
+
+
+def thread(entry, live):
+    """What Ken and Claude have written about one item."""
+    out = []
+    for n in (entry or {}).get('notes', []):
+        mine = n['who'] == 'Ken'
+        state = '' if not mine else ('Claude has read this' if 'read' in n else 'Claude hasn\u2019t read this yet')
+        take = (f' <button type="button" class="link" data-remove="{e(n["at"])}">Remove</button>'
+                if mine and live and 'read' not in n else '')
+        out.append(f'<li class="{"ken" if mine else "claude"}"><span class="by">{"You" if mine else "Claude"}, {when(n["at"])}'
+                   f'{" &middot; " + state if state else ""}{take}</span><span class="said">{e(n["text"])}</span></li>')
+    return ''.join(out)
+
+
+def act(sheet, row, title, answers, live, done=True, word='Add a note'):
+    """The Done box, the notes, and the place to write one, for one item."""
+    i = item_id(sheet, row)
+    entry = answers.get(i) or {}
+    notes = f'<ul class="thread">{thread(entry, live)}</ul>'
+    if not live:
+        return notes
+    box = (f'<label class="donebox"><input type="checkbox" data-done{" checked" if entry.get("done") else ""}> Done</label>'
+           if done else '')
+    return (f'<div class="act" data-id="{e(i)}" data-title="{e(title)}">{notes}'
+            f'<div class="bar">{box}<button type="button" class="small" data-open>{word}</button>'
+            f'<span class="state" role="status"></span></div>'
+            f'<form hidden><label>Note or question for Claude<textarea rows="3" maxlength="4000"></textarea></label>'
+            f'<div class="bar"><button type="submit" class="small main">Save</button>'
+            f'<button type="button" class="small" data-cancel>Cancel</button></div></form></div>')
+
+
+def trouble(message):
+    return (f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Beta at a Glance</title><style>{CSS}</style>'
+            f'<main><h1>Beta at a Glance</h1><section><h2>The page couldn\u2019t be made</h2><p>{e(message)}</p>'
+            f'<p>Nothing you saved is lost. Fix the spreadsheet and refresh, or tell Claude what this says.</p></section></main></html>')
+
+
+def build(wb, today, answers=None, live=False):
+    answers = answers or {}
+    marked = lambda sheet, r: bool((answers.get(item_id(sheet, r)) or {}).get('done'))
     needs = [r for r in table(wb, 'Needs Ken', ['What', 'Why', 'By', 'Status', 'Who can help'])
              if r['Status'] not in ('Done', 'Dropped')]
     testers = table(wb, 'Testers', ['Name', 'Status', 'Device', 'Next step', 'Last heard from',
@@ -101,16 +146,18 @@ def build(wb, today):
 
     far = dt.date.max
     needs.sort(key=lambda r: r['By'] or far)
-    items = ''.join(
-        f'<li><div class="what">{e(r["What"])}</div><div class="why">{e(r["Why"])}</div>'
-        f'<div class="meta">By {due(r["By"], today)}'
-        + (f' &middot; {e(r["Who can help"])}' if r['Who can help'] else '') + '</div></li>'
-        for r in needs[:MAX_NEEDS])
+    finished = [('Needs Ken', r, r['What']) for r in needs if marked('Needs Ken', r)]
+    needs = [r for r in needs if not marked('Needs Ken', r)]
+    def need(r):
+        return (f'<li data-item><div class="what">{e(r["What"])}</div><div class="why">{e(r["Why"])}</div>'
+                f'<div class="meta">By {due(r["By"], today)}'
+                + (f' &middot; {e(r["Who can help"])}' if r['Who can help'] else '') + '</div>'
+                + act('Needs Ken', r, r['What'], answers, live) + '</li>')
+    needs_html = f'<ol>{"".join(map(need, needs[:MAX_NEEDS]))}</ol>' if needs else '<p>Nothing needs you right now.</p>'
     more = len(needs) - MAX_NEEDS
     if more > 0:
-        rest = '; '.join(e(r['What']) for r in needs[MAX_NEEDS:])
-        items += f'<li class="more">After these: {rest}.</li>'
-    needs_html = f'<ol>{items}</ol>' if needs else '<p>Nothing needs you right now.</p>'
+        needs_html += (f'<details><summary>{more} more, not as soon</summary>'
+                       f'<ol start="{MAX_NEEDS + 1}">{"".join(map(need, needs[MAX_NEEDS:]))}</ol></details>')
 
     order = ['Active', 'Quiet', 'Signed up', 'Interested', 'Not signed up', 'Waiting list', 'Finished', 'Left']
     testers.sort(key=lambda r: (order.index(r['Status']) if r['Status'] in order else 99, r['Name']))
@@ -120,15 +167,18 @@ def build(wb, today):
                    e(r['Device']),
                    day(r['Last weekly report'], today) or '<span class="muted">none</span>',
                    day(r['Last heard from'], today) or '<span class="muted">not recorded</span>',
-                   e(r['Next step']) or '<span class="muted">none</span>'])
+                   (e(r['Next step']) or '<span class="muted">none</span>')
+                   + act('Testers', r, r['Name'], answers, live, done=False)])
              for r in testers]
     active = sum(r['Status'] == 'Active' for r in testers)
 
     open_tasks = [r for r in tasks if r['Status'] not in ('Done', 'Dropped')]
     open_tasks.sort(key=lambda r: r['Due'] or far)
+    finished += [('Grant tasks', r, r['Task']) for r in open_tasks if marked('Grant tasks', r)]
+    open_tasks = [r for r in open_tasks if not marked('Grant tasks', r)]
     soon = [r for r in open_tasks if not r['Due'] or (r['Due'] - today).days <= SOON_DAYS]
-    sbody = [rows([due(r['Due'], today), e(r['Task']), e(r['Who']),
-                   e(r['Waiting on']) or '<span class="muted">nothing</span>']) for r in soon]
+    sbody = [rows([due(r['Due'], today), e(r['Task']) + act('Grant tasks', r, r['Task'], answers, live), e(r['Who']),
+                   e(r['Waiting on']) or '<span class="muted">nothing</span>'], data='data-item') for r in soon]
     later = len(open_tasks) - len(soon)
     late = sum(1 for r in open_tasks if r['Due'] and r['Due'] < today)
 
@@ -138,7 +188,8 @@ def build(wb, today):
         done = sum(r['Status'] == 'Done' for r in mine)
         phases.append(f'<li><span>{e(p.split(" ", 1)[-1])}</span><span class="num">{done} of {len(mine)} done</span></li>')
 
-    dbody = [rows([due(r['Needed by'], today), e(r['Question'])])
+    dbody = [rows([due(r['Needed by'], today), e(r['Question'])
+                   + act('Decisions', r, r['Question'], answers, live, done=False, word='Answer or ask')])
              for r in sorted(decisions, key=lambda r: r['Needed by'] or far)]
 
     total = lambda who, col: sum(r['Amount'] or 0 for r in pays if r['Funded by'] == who and r[col])
@@ -155,6 +206,18 @@ def build(wb, today):
                f'{active} active {"tester" if active == 1 else "testers"}. '
                f'{late or "No"} grant {"task is" if late == 1 else "tasks are"} late.')
 
+    done_html = ''
+    if finished:
+        done_html = ('<section><h2>You marked these done</h2><p class="muted">Claude puts them in the record at the next review. '
+                     'Clear the box if one isn\u2019t done after all.</p><ul class="plain">'
+                     + ''.join(f'<li data-item><div class="what">{e(t)}</div>{act(sh, r, t, answers, live)}</li>' for sh, r, t in finished)
+                     + '</ul></section>')
+    how = ('<p class="how">Check <strong>Done</strong> when you\u2019ve dealt with something. Use <strong>Add a note</strong> to say what '
+           'you did or to ask a question. It saves right away. Claude reads it at the next review, or whenever you say '
+           '\u201cread my notes\u201d.</p>' if live else
+           '<p class="how warn">This copy can\u2019t save anything. To check things off or write notes, use '
+           '\u201cOpen Beta at a Glance\u201d in the same folder.</p>')
+
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -162,8 +225,9 @@ def build(wb, today):
 <style>{CSS}</style></head><body><main>
 <header><h1>Beta at a Glance</h1>
 <p class="sum">{summary}</p>
-<p class="muted">Made {today:%A}, {today:%B} {today.day}, {today.year}, from Beta Record.xlsx. Private: it names testers.</p></header>
+<p class="muted">Made {today:%A}, {today:%B} {today.day}, {today.year}, from Beta Record.xlsx. Private: it names testers.</p>{how}</header>
 <section class="needs"><h2>Needs you</h2>{needs_html}</section>
+{done_html}
 <section><h2>Testers</h2>{grid(['Name', 'Status', 'Device', 'Last weekly report', 'Last heard from', 'Next step'], tbody, 'No testers in the record.')}</section>
 <section><h2>Grant: late or due in the next {SOON_DAYS} days</h2>{grid(['Due', 'Task', 'Who', 'Waiting on'], sbody, 'Nothing due.')}
 <p class="muted">{later} more grant {"task is" if later == 1 else "tasks are"} due after that. They are in the record.</p></section>
@@ -172,7 +236,7 @@ def build(wb, today):
 <div><section><h2>Grant progress</h2><ul class="kv">{''.join(phases)}</ul></section>
 <section><h2>Money</h2><ul class="kv">{money}</ul></section></div></div>
 <section><h2>What was done lately</h2>{grid(['Date', 'Who', 'What'], lbody, 'Nothing logged yet.')}</section>
-</main></body></html>'''
+</main>{'<script>' + JS + '</script>' if live else ''}</body></html>'''
 
 
 CSS = '''
@@ -196,14 +260,87 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top
 .pair{display:grid;grid-template-columns:3fr 2fr;gap:0 18px}@media (max-width:760px){.pair{grid-template-columns:1fr}}
 .kv{list-style:none;margin:0;padding:0}.kv li{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid var(--line)}.kv li:last-child{border:0}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-@media print{body{background:#fff;font-size:12px}section{break-inside:avoid}}
+.how{margin:14px 0 0;max-width:85ch}.warn{border-left:4px solid var(--near);padding-left:12px}
+.act{margin-top:6px;font-size:15px;white-space:normal}.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.donebox{display:inline-flex;align-items:center;gap:7px;min-height:32px;cursor:pointer}.donebox input{width:19px;height:19px;margin:0;accent-color:var(--head)}
+.small{font:inherit;font-size:14px;min-height:32px;padding:3px 12px;border:1px solid var(--mute);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+.small:hover{background:var(--off)}.main{background:var(--head);border-color:var(--head);color:var(--card)}.main:hover{background:var(--head)}
+.link{font:inherit;background:none;border:0;padding:0;color:var(--head);text-decoration:underline;cursor:pointer}
+:focus-visible{outline:3px solid var(--near);outline-offset:2px}
+.act form{margin-top:8px;max-width:640px}.act form label{display:block;font-size:14px;color:var(--mute)}
+textarea{display:block;width:100%;margin:4px 0 8px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:6px}
+.thread{list-style:none;margin:6px 0 0;padding:0;max-width:640px}.thread li{padding:6px 10px;margin-bottom:6px;border-radius:6px;background:var(--off);font-size:15px}
+.thread .claude{background:var(--on)}.by{display:block;font-size:13px;color:var(--mute)}.claude .by{color:var(--onk)}.said{white-space:pre-wrap;overflow-wrap:anywhere}
+.state{font-size:14px;color:var(--mute)}.state.bad{color:var(--late);font-weight:700}.isdone .what,.isdone .why{opacity:.55}.isdone .what{text-decoration:line-through}
+.plain{list-style:none;margin:0;padding:0}.plain li{padding:8px 0}.plain li+li{border-top:1px solid var(--line)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--head);padding:6px 0}
+@media print{.bar,.act form{display:none}body{background:#fff;font-size:12px}section{break-inside:avoid}}
+'''
+
+JS = r'''
+const say = (act, text, bad) => { const s = act.querySelector('.state'); s.textContent = text; s.classList.toggle('bad', !!bad); };
+async function send(act, body) {
+  let r, j;
+  try {
+    r = await fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Beta-Desk': '1' },
+      body: JSON.stringify({ id: act.dataset.id, title: act.dataset.title, ...body }) });
+    j = await r.json();
+  } catch { throw new Error('Not saved. Open the page again with \u201cOpen Beta at a Glance\u201d, then try once more.'); }
+  if (!r.ok) throw new Error('Not saved. ' + j.error);
+  act.querySelector('.thread').innerHTML = j.thread;
+  return j;
+}
+const draftKey = act => 'draft:' + act.dataset.id;
+for (const act of document.querySelectorAll('.act')) {
+  const form = act.querySelector('form'), box = act.querySelector('textarea'), open = act.querySelector('[data-open]');
+  // What was being typed is kept in the browser until it is saved, in case the page is closed.
+  box.value = localStorage.getItem(draftKey(act)) || '';
+  if (box.value) { form.hidden = false; say(act, 'This note isn\u2019t saved yet.', true); }
+  box.oninput = () => localStorage.setItem(draftKey(act), box.value);
+  open.onclick = () => { form.hidden = false; box.focus(); };
+  act.querySelector('[data-cancel]').onclick = () => {
+    box.value = ''; localStorage.removeItem(draftKey(act)); form.hidden = true; say(act, ''); open.focus(); };
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    if (!box.value.trim()) { box.focus(); return; }
+    const b = form.querySelector('[type=submit]'); b.disabled = true; say(act, 'Saving\u2026');
+    try {
+      await send(act, { action: 'note', text: box.value });
+      box.value = ''; localStorage.removeItem(draftKey(act)); form.hidden = true; say(act, 'Note saved.'); open.focus();
+    } catch (err) { say(act, err.message, true); }
+    b.disabled = false;
+  };
+  const done = act.querySelector('[data-done]');
+  if (done) done.onchange = async () => {
+    const want = done.checked; done.disabled = true; say(act, 'Saving\u2026');
+    try {
+      await send(act, { action: 'done', value: want });
+      act.closest('[data-item]').classList.toggle('isdone', want);
+      say(act, want ? 'Saved. Marked done.' : 'Saved. Not done.');
+    } catch (err) { done.checked = !want; say(act, err.message, true); }
+    done.disabled = false;
+  };
+  act.addEventListener('click', async ev => {
+    const at = ev.target.dataset && ev.target.dataset.remove;
+    if (!at) return;
+    const li = ev.target.closest('li'), text = li.querySelector('.said').textContent;
+    try {
+      await send(act, { action: 'remove', at });
+      // Taking a note back puts its words in the box, so nothing is lost by accident.
+      box.value = [box.value.trim(), text].filter(Boolean).join('\n\n'); localStorage.setItem(draftKey(act), box.value); form.hidden = false; box.focus(); say(act, 'Removed. Change it and save, or cancel.');
+    } catch (err) { say(act, err.message, true); }
+  });
+}
 '''
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--today', type=dt.date.fromisoformat, default=dt.date.today())
     a = ap.parse_args()
-    page = build(load_workbook(SRC, data_only=True), a.today)
+    said = load()
+    page = build(read_record(), a.today, said)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(page)
     print('Wrote', OUT)
+    if open_items(said):
+        print('Ken has marked or written things Claude has not dealt with: run answers.py')

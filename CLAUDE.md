@@ -3945,10 +3945,12 @@ Ken felt the beta and the USSAAC grant were out of control: the tester list, the
 
 - **Trigger phrase "beta review"** (Ken, December 3 2026; every Monday, first one December 7) -> the weekly review, in this order:
   1. Read `How the beta record works.md` and the record's Log, which says how far the mail and the Sheet have been read.
-  2. Read the new mail (`read-mail.py --since` that day) and the new rows in the beta Sheet. Check whether the drafts already in Outlook were sent.
+  2. Run `python scripts/beta-desk/answers.py` first: it lists what Ken marked done or wrote on the page. Then read the new mail (`read-mail.py --since` that day) and the new rows in the beta Sheet. Check whether the drafts already in Outlook were sent.
   3. Update the record: testers, grant tasks, decisions, payments, what's done. Add to the Log, including how far the reading went.
   4. Leave drafts for whatever needs an answer, and look into any problem a report shows. One question or check-in per tester at most.
   5. Make the page again and show it, then say what changed and take Ken through "Needs you" one item at a time, recording each answer as he gives it.
+- **"read my notes"** -> `python scripts/beta-desk/answers.py`. Act on each: put a done item in the record (also in the matching grant task) and then `answers.py clear <ID>`; put a decision's answer in the Decisions sheet; answer every question with `answers.py reply <ID> "..."`, which shows on the page, and say it in chat too. `answers.py read <ID>` when no reply is needed.
+- **The page Ken uses is served by `serve-page.py` at 127.0.0.1:8471** (he opens `Open Beta at a Glance.cmd`), because a page opened as a file cannot save. His marks go to `Beta answers.json`, never straight into the spreadsheet, which he may have open in Excel. **Every row in Needs Ken, Grant tasks, Decisions and Testers has an ID that his notes hang on: after adding rows run `answers.py ids`, and never reuse or change an ID.**
 - **No public file names a tester** (this repo is public). Their notes go in `Other/Beta Testing/Tester notes/`; `TODO.md` gets only the engineering, with no name. `USSAAC Mini Grant/` is git-ignored for the same reason.
 - **No keys or passwords in the record.** It says only whether one was issued or canceled.
 - **The record replaces the old tester list and the grant plan's checklists.** A new tester, date, reply or decision goes in the record, then the page is made again. The grant plan stays for the reasons, risks and letters.

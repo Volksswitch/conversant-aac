@@ -10,16 +10,16 @@ messages, and this repo is PUBLIC.
 Needs classic Outlook on this computer.
 """
 import argparse, datetime as dt, json, os, re, subprocess, sys, tempfile
-from openpyxl import load_workbook
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SRC = os.path.join(ROOT, 'Other', 'Beta Testing', 'Beta Record.xlsx')
+sys.path.insert(0, HERE)
+from answers import read_record
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 
 
 def addresses():
-    wb = load_workbook(SRC, read_only=True, data_only=True)
+    wb = read_record()
     out = set()
     for sheet, cols in (('Testers', ('Email', 'Helper email')), ('Contacts', ('Email',))):
         it = wb[sheet].iter_rows(values_only=True)
