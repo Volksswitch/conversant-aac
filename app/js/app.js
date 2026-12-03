@@ -1562,7 +1562,7 @@ function keyFieldValue(input) {
     // A key that could not be saved is still the one the user entered: hand it
     // back, or Test would report an empty box beside a box showing a key.
     if (input.dataset.redacted) return input._unsavedKey || null;
-    return input.value.trim();
+    return storage.cleanKey(input.value);
 }
 
 // ⚠ A KEY IN THE BOX IS NOT NECESSARILY A SAVED KEY (Ken, October 28 2026). Paste
@@ -1590,6 +1590,7 @@ function checkKeySaved(input, value, where) {
 // Put a real value into a key field programmatically (a paste), leaving it in the
 // un-redacted state so it is saved and readable.
 function setKeyFieldValue(input, value) {
+    value = storage.cleanKey(value);
     delete input._unsavedKey;
     input.value = value;
     delete input.dataset.redacted;
@@ -1643,7 +1644,7 @@ function wireKeyField(input, { load, save, onChange }) {
             // (CR-283). Never saves the short form itself.
             const { load: ld, save: sv, onChange: ch } = cb();
             if (!input.dataset.redacted) {
-                const v = input.value.trim();
+                const v = storage.cleanKey(input.value);
                 if (v !== (ld() || '').trim()) { sv(v); if (ch) ch(v); if (v) checkKeySaved(input, v, 'typed'); }
             }
             showRedactedKey(input, input._unsavedKey || ld());
@@ -1653,8 +1654,9 @@ function wireKeyField(input, { load, save, onChange }) {
             if (input.dataset.redacted) return;
             const { save: sv, onChange: ch } = cb();
             delete input._unsavedKey;
-            sv(input.value.trim());
-            if (ch) ch(input.value.trim());
+            const v = storage.cleanKey(input.value);
+            sv(v);
+            if (ch) ch(v);
         });
     }
     showRedactedKey(input, load());

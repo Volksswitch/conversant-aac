@@ -1206,6 +1206,21 @@ test('a key save is read back, and an unsaved key still reaches Test', () => {
     assert.doesNotMatch(chk.slice(0, 1200), /\$\{value\}/);   // never the key itself
 });
 
+// A key copied out of an email can carry a line break (a tester's iPad, November 28
+// 2026: "entered 107 chars, saved copy 106"). It was saved right, reported as not
+// saved, and tested with the break still in it.
+test('a key is cleaned before it is saved, compared or tested', async () => {
+    const { cleanKey } = await import('../app/js/storage.js');
+    const key = 'sk-ant-usr-1-Ab3_x-9';
+    for (const t of [key, ` ${key}\n`, key.slice(0, 9) + '\n' + key.slice(9), key.slice(0, 9) + '  ' + key.slice(9),
+        key.slice(0, 9) + '\u200B' + key.slice(9), key.slice(0, 9) + '\u00A0' + key.slice(9)]) assert.equal(cleanKey(t), key);
+    assert.equal(cleanKey(null), '');
+    const part = (name, n) => appSource.slice(appSource.indexOf(`function ${name}(`)).slice(0, n);
+    assert.match(part('setKeyFieldValue', 120), /value = storage\.cleanKey\(value\);/);
+    assert.match(part('keyFieldValue', 500), /return storage\.cleanKey\(input\.value\);/);
+    assert.equal((part('wireKeyField', 2400).match(/storage\.cleanKey\(input\.value\)/g) || []).length, 2);
+});
+
 // CR-287. Help is disarmed explicitly wherever Settings closes and when it opens.
 test('spoken help is reset on every Settings close path and on open', () => {
     assert.match(appSource, /spokenHelp = helpMode\.init\(\{/);

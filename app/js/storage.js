@@ -1669,6 +1669,19 @@ export async function writeReview(id, review) {
     }
 }
 
+/*
+ * A key as the service gave it. No service puts a space, a line break or a hidden
+ * character in a key, but mail programs add them when they wrap a long one.
+ *
+ * ⚠ THE BOX DROPS A LINE BREAK AND NOTHING ELSE (a tester's iPad, November 28 2026).
+ * So a key copied with a line break in it was SAVED correctly and then compared with
+ * the uncleaned text: the app said it could not be saved and handed Test the broken
+ * copy, which failed. Clean a key before it is saved, shown, compared or tested.
+ */
+export function cleanKey(text) {
+    return String(text || '').replace(/[\s\u00AD\u200B-\u200D\u2060]+/g, '');
+}
+
 export function loadApiKey() {
     return loadSettings().apiKey || null;
 }

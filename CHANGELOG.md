@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- Fixed: pasting a key that had a line break or a space in the middle, which can happen when you copy it from an email, could say "The key could not be saved on this device", and Test would then fail. Conversant now takes those out of a pasted key.
+
 ## Version 0.15.38
 
 - **You can ask about a choice before you make it.** When the other person offers choices and you tap one of the choice buttons in the Express Panel, three of the new options choose it and the fourth asks about it, such as "Can you tell me more about the risotto?" Tap "New 4" for a different question.
