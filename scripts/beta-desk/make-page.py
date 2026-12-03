@@ -118,7 +118,7 @@ def build(wb, today):
     tbody = [rows([f'<strong>{e(r["Name"])}</strong>',
                    f'<span class="chip {slug(r["Status"])}">{e(r["Status"])}</span>',
                    e(r['Device']),
-                   day(r['Last weekly report'], today) or '<span class="muted">not read yet</span>',
+                   day(r['Last weekly report'], today) or '<span class="muted">none</span>',
                    day(r['Last heard from'], today) or '<span class="muted">not recorded</span>',
                    e(r['Next step']) or '<span class="muted">none</span>'])
              for r in testers]
