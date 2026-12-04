@@ -23,7 +23,7 @@ export default {
     { speaker: 'narrator',
       say: "This video is for an iPad or an Android device. If you use a Windows computer, a Chromebook, or a Mac, you can skip it." },
     { speaker: 'narrator',
-      say: "On an iPad or an Android device, Conversant needs a speech service to hear the other person. During the beta, we'll give you a key for a service called Deepgram. It's in your welcome email." },
+      say: "On an iPad or an Android device, Conversant needs a speech service to hear the other person. During the beta, we'll give you a key for a service called Deepgram. It's in the email we sent you with your keys." },
     { speaker: 'narrator', highlight: '#settingsBtn', press: true,
       say: "Open Settings," },
     { speaker: 'narrator', waitFor: '#settingsDialog[open]', highlight: settingsTab('speech'), press: true,

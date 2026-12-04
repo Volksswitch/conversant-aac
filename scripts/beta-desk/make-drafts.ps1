@@ -9,6 +9,7 @@
 #
 # To start a new conversation instead, leave replyTo out and give a subject. A new
 # message gets no signature from Outlook, so end the paragraphs with the sign-off.
+# draft-email.py uses html (a whole formatted message) and attach in place of paragraphs.
 #
 # (!) IT NEVER SENDS, and there must be no call here that could. Ken sends (December 3 2026).
 # Every draft is From ken@volksswitch.org: three welcome emails once went out from another
@@ -48,6 +49,14 @@ foreach ($it in $items) {
         [void][System.__ComObject].InvokeMember('SendUsingAccount',
             [System.Reflection.BindingFlags]::SetProperty, $null, $m, [object[]]@($acct.PSObject.BaseObject))
         if ($m.SendUsingAccount.SmtpAddress -ne $Account) { throw "Outlook would not send this from $Account." }
+    }
+    if ($it.html) {
+        $m.BodyFormat = 2                      # olFormatHTML
+        $m.HTMLBody = $it.html
+        if ($it.attach) { [void]$m.Attachments.Add($it.attach) }
+        $m.Save()
+        "Draft saved in $($drafts.FolderPath): $($m.To) | $($m.Subject)"
+        continue
     }
     $p = 'margin:0 0 10.0pt 0;font-family:Arial,sans-serif;font-size:11.0pt;line-height:115%'
     $html = -join ($it.paragraphs | ForEach-Object {

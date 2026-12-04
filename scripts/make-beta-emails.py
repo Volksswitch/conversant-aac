@@ -175,4 +175,5 @@ def main():
         os.remove(manifest)
 
 
-main()
+if __name__ == '__main__':
+    main()

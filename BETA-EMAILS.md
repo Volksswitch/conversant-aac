@@ -9,23 +9,65 @@ made from it by `python scripts/make-beta-emails.py`, so change the wording here
 and re-run that. Open a message, fill in the [brackets], add the address, and send.
 The welcome emails come with the Beta Tester Responsibilities PDF attached.
 
+The order for every new tester is email 0, then their welcome (1a to 1e), then their
+keys (6a or 6b). The steps around them are in "How the beta record works", in
+`Other/Beta Testing`. **Keys go only in email 6**, so they aren't copied into every reply
+and forward of the welcome (Ken, December 4 2026).
+
 There is one welcome email per kind of device. The script makes two copies
 of each: one for a tester who asked for their helper to be copied, and one for a
 tester who did not. In this file, {helper} marks the paragraph that appears only
 in the helper version, and {to-helper} marks where the address note differs.
 
+## 0. First answer to a sign-up
+
+**When:** a sign-up says 18 or older. Send it within two business days. If it says
+"Not sure yet" for the device, add a third question: "Which device will you use: an
+iPad, an Android tablet or phone, a Windows computer or tablet, a Chromebook, or a Mac?"
+and change "two questions" to "three questions".
+**To:** the tester{to-helper}.
+
+> Subject: Thanks for signing up for the Conversant beta
+>
+> Hi [first name],
+>
+> Thanks for signing up to test Conversant. I'm glad you're interested.
+>
+> {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
+> to stop copying them, just tell me.
+>
+> Before I get you set up, I have two questions:
+>
+> 1. **Will you use Conversant at a school, workplace or care program that has rules
+>    against recording people, or against turning what they say into text?** To suggest
+>    replies, Conversant listens to the other person through the microphone and sends
+>    what they say over the internet to be turned into text. It doesn't keep the sound,
+>    but it saves the text on your device unless you tell it not to. A place that
+>    doesn't allow recording may not allow this either.
+> 2. **How do you choose things on a screen?** Touch, a mouse, a head pointer, and eye
+>    gaze that moves the pointer all work. Switches don't work well enough yet.
+>
+> Just reply with your answers. If you're not sure about one of them, tell me what you
+> know and we'll work it out together. Then I'll send you the setup steps and the keys
+> you'll need.
+>
+> In the meantime, this one-minute video explains what Conversant does:
+> [What Conversant Is For](https://volksswitch.org/index.php/conversant-videos/video-1-1/).
+>
+> Thanks,
+> Ken
+
 ## 1a. Welcome - Windows computer or tablet
 
-**When:** a sign-up says 18 or older and names a Windows computer or tablet. Also when an invited person
-answers yes with a Windows computer or tablet.
+**When:** they're a fit and will use a Windows computer or tablet. Send it first, then the keys (email 6).
 **To:** the tester{to-helper}.
 
 > Subject: Welcome to the Conversant AAC beta
 >
 > Hi [first name],
 >
-> Thanks for signing up. I'm glad you'll be trying Conversant. I've attached a copy of
-> the Beta Tester Responsibilities overview.
+> Thanks for your answers. You're all set to start testing Conversant. I've attached a
+> copy of the Beta Tester Responsibilities overview.
 >
 > {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
 > to stop copying them, just tell me.
@@ -45,10 +87,7 @@ answers yes with a Windows computer or tablet.
 > 2. **Open Conversant** at [conversant.volksswitch.org](https://conversant.volksswitch.org/).
 >    You don't have to install anything from an app store.
 > 3. **Add your AI key.** During the beta, we pay for the AI that writes the
->    suggestions. Here is your key. Copy all of it, from "sk-ant" to the end:
->
->    **[AI key]**
->
+>    suggestions. Your key is in a separate email called "Your Conversant keys".
 >    The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
 > 4. **Add your tester name.** This name tells us which weekly reports from the
 >    app are yours. In Conversant, open Settings, then the Troubleshooting tab,
@@ -61,14 +100,6 @@ answers yes with a Windows computer or tablet.
 >    so you don't need a speech service.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
->
-> I also have a question. **Will you use Conversant at a school, workplace or care
-> program that has rules against recording people, or against turning what they say
-> into text?** To suggest replies, Conversant listens to the other person through the
-> microphone and sends what they say over the internet to be turned into text. It
-> doesn't keep the sound, but it saves the text on your device unless you tell it not
-> to. A place that doesn't allow recording may not allow this either. If that could
-> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -83,16 +114,15 @@ answers yes with a Windows computer or tablet.
 
 ## 1b. Welcome - Chromebook
 
-**When:** a sign-up says 18 or older and names a Chromebook. Also when an invited person
-answers yes with a Chromebook.
+**When:** they're a fit and will use a Chromebook. Send it first, then the keys (email 6).
 **To:** the tester{to-helper}.
 
 > Subject: Welcome to the Conversant AAC beta
 >
 > Hi [first name],
 >
-> Thanks for signing up. I'm glad you'll be trying Conversant. I've attached a copy of
-> the Beta Tester Responsibilities overview.
+> Thanks for your answers. You're all set to start testing Conversant. I've attached a
+> copy of the Beta Tester Responsibilities overview.
 >
 > {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
 > to stop copying them, just tell me.
@@ -112,10 +142,7 @@ answers yes with a Chromebook.
 > 2. **Open Conversant** at [conversant.volksswitch.org](https://conversant.volksswitch.org/).
 >    You don't have to install anything from an app store.
 > 3. **Add your AI key.** During the beta, we pay for the AI that writes the
->    suggestions. Here is your key. Copy all of it, from "sk-ant" to the end:
->
->    **[AI key]**
->
+>    suggestions. Your key is in a separate email called "Your Conversant keys".
 >    The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
 > 4. **Add your tester name.** This name tells us which weekly reports from the
 >    app are yours. In Conversant, open Settings, then the Troubleshooting tab,
@@ -128,14 +155,6 @@ answers yes with a Chromebook.
 >    so you don't need a speech service.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
->
-> I also have a question. **Will you use Conversant at a school, workplace or care
-> program that has rules against recording people, or against turning what they say
-> into text?** To suggest replies, Conversant listens to the other person through the
-> microphone and sends what they say over the internet to be turned into text. It
-> doesn't keep the sound, but it saves the text on your device unless you tell it not
-> to. A place that doesn't allow recording may not allow this either. If that could
-> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -150,16 +169,15 @@ answers yes with a Chromebook.
 
 ## 1c. Welcome - Mac
 
-**When:** a sign-up says 18 or older and names a Mac. Also when an invited person
-answers yes with a Mac.
+**When:** they're a fit and will use a Mac. Send it first, then the keys (email 6).
 **To:** the tester{to-helper}.
 
 > Subject: Welcome to the Conversant AAC beta
 >
 > Hi [first name],
 >
-> Thanks for signing up. I'm glad you'll be trying Conversant. I've attached a copy of
-> the Beta Tester Responsibilities overview.
+> Thanks for your answers. You're all set to start testing Conversant. I've attached a
+> copy of the Beta Tester Responsibilities overview.
 >
 > {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
 > to stop copying them, just tell me.
@@ -179,10 +197,7 @@ answers yes with a Mac.
 > 2. **Open Conversant** at [conversant.volksswitch.org](https://conversant.volksswitch.org/).
 >    You don't have to install anything from an app store.
 > 3. **Add your AI key.** During the beta, we pay for the AI that writes the
->    suggestions. Here is your key. Copy all of it, from "sk-ant" to the end:
->
->    **[AI key]**
->
+>    suggestions. Your key is in a separate email called "Your Conversant keys".
 >    The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
 > 4. **Add your tester name.** This name tells us which weekly reports from the
 >    app are yours. In Conversant, open Settings, then the Troubleshooting tab,
@@ -195,14 +210,6 @@ answers yes with a Mac.
 >    so you don't need a speech service.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
->
-> I also have a question. **Will you use Conversant at a school, workplace or care
-> program that has rules against recording people, or against turning what they say
-> into text?** To suggest replies, Conversant listens to the other person through the
-> microphone and sends what they say over the internet to be turned into text. It
-> doesn't keep the sound, but it saves the text on your device unless you tell it not
-> to. A place that doesn't allow recording may not allow this either. If that could
-> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -217,16 +224,15 @@ answers yes with a Mac.
 
 ## 1d. Welcome - iPad
 
-**When:** a sign-up says 18 or older and names an iPad, or an invited person
-answers yes with an iPad.
+**When:** they're a fit and will use an iPad. Send it first, then the keys (email 6).
 **To:** the tester{to-helper}.
 
 > Subject: Welcome to the Conversant AAC beta
 >
 > Hi [first name],
 >
-> Thanks for signing up. I'm glad you'll be trying Conversant. I've attached a copy of
-> the Beta Tester Responsibilities overview.
+> Thanks for your answers. You're all set to start testing Conversant. I've attached a
+> copy of the Beta Tester Responsibilities overview.
 >
 > {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
 > to stop copying them, just tell me.
@@ -248,10 +254,7 @@ answers yes with an iPad.
 >    then add it to your Home Screen. The [Installing Conversant](https://volksswitch.org/index.php/conversant-videos/video-1-2-ipad/) video shows how.
 >    You don't have to install anything from the App Store.
 > 3. **Add your AI key.** During the beta, we pay for the AI that writes the
->    suggestions. Here is your key. Copy all of it, from "sk-ant" to the end:
->
->    **[AI key]**
->
+>    suggestions. Your key is in a separate email called "Your Conversant keys".
 >    The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
 > 4. **Add your tester name.** This name tells us which weekly reports from the
 >    app are yours. In Conversant, open Settings, then the Troubleshooting tab,
@@ -262,10 +265,7 @@ answers yes with an iPad.
 >    The [Adding Your Tester Name](https://volksswitch.org/index.php/conversant-videos/video-1-7/) video shows where to type it.
 > 5. **Add your Deepgram key.** On an iPad, Conversant needs a speech service to
 >    hear the person you're talking with. During the beta, we'll provide one
->    called Deepgram. Here is your key. Copy all of it:
->
->    **[Deepgram key]**
->
+>    called Deepgram. This key is in the same email as your AI key.
 >    The [Adding Your Deepgram Key](https://volksswitch.org/index.php/conversant-videos/video-1-6/) video shows where to paste it, and how to
 >    choose Deepgram to hear the other person. Both steps are needed.
 >
@@ -273,14 +273,6 @@ answers yes with an iPad.
 >    listen to. The same video shows how to choose it.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
->
-> I also have a question. **Will you use Conversant at a school, workplace or care
-> program that has rules against recording people, or against turning what they say
-> into text?** To suggest replies, Conversant listens to the other person through the
-> microphone and sends what they say over the internet to be turned into text. It
-> doesn't keep the sound, but it saves the text on your device unless you tell it not
-> to. A place that doesn't allow recording may not allow this either. If that could
-> affect you, tell me and we'll talk about what will work there.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -295,16 +287,15 @@ answers yes with an iPad.
 
 ## 1e. Welcome - Android
 
-**When:** a sign-up says 18 or older and names an Android tablet or phone, or an
-invited person answers yes with one.
+**When:** they're a fit and will use an Android tablet or phone. Send it first, then the keys (email 6).
 **To:** the tester{to-helper}.
 
 > Subject: Welcome to the Conversant AAC beta
 >
 > Hi [first name],
 >
-> Thanks for signing up. I'm glad you'll be trying Conversant. I've attached a copy of
-> the Beta Tester Responsibilities overview.
+> Thanks for your answers. You're all set to start testing Conversant. I've attached a
+> copy of the Beta Tester Responsibilities overview.
 >
 > {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
 > to stop copying them, just tell me.
@@ -326,10 +317,7 @@ invited person answers yes with one.
 >    then install it. The [Installing Conversant](https://volksswitch.org/index.php/conversant-videos/video-1-2-android/) video shows how. You don't have
 >    to install anything from the Play Store.
 > 3. **Add your AI key.** During the beta, we pay for the AI that writes the
->    suggestions. Here is your key. Copy all of it, from "sk-ant" to the end:
->
->    **[AI key]**
->
+>    suggestions. Your key is in a separate email called "Your Conversant keys".
 >    The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
 > 4. **Add your tester name.** This name tells us which weekly reports from the
 >    app are yours. In Conversant, open Settings, then the Troubleshooting tab,
@@ -340,69 +328,16 @@ invited person answers yes with one.
 >    The [Adding Your Tester Name](https://volksswitch.org/index.php/conversant-videos/video-1-7/) video shows where to type it.
 > 5. **Add your Deepgram key.** On an Android device, Conversant needs a speech service to
 >    hear the person you're talking with. During the beta, we'll provide one
->    called Deepgram. Here is your key. Copy all of it:
->
->    **[Deepgram key]**
->
+>    called Deepgram. This key is in the same email as your AI key.
 >    The [Adding Your Deepgram Key](https://volksswitch.org/index.php/conversant-videos/video-1-6/) video shows where to paste it, and how to
 >    choose Deepgram to hear the other person. Both steps are needed.
 > 6. **Setup help.** I'm happy to go through setup with you. What days and times
 >    work for you?
 >
-> I also have a question. **Will you use Conversant at a school, workplace or care
-> program that has rules against recording people, or against turning what they say
-> into text?** To suggest replies, Conversant listens to the other person through the
-> microphone and sends what they say over the internet to be turned into text. It
-> doesn't keep the sound, but it saves the text on your device unless you tell it not
-> to. A place that doesn't allow recording may not allow this either. If that could
-> affect you, tell me and we'll talk about what will work there.
->
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
 > known issues, how to tell us about a problem, and my email. The
 > [Beta Test Plan](https://volksswitch.org/index.php/beta-test-plan/) explains
-> what we'll ask of you and what the app sends back to us.
->
-> Let me know if you have **any** questions.
->
-> Thanks again,
-> Ken
-
-## 1f. Welcome - device not known yet
-
-**When:** a sign-up says 18 or older and answers "Not sure yet" for the device.
-**To:** the tester{to-helper}.
-
-> Subject: Welcome to the Conversant AAC beta
->
-> Hi [first name],
->
-> Thanks for signing up. I'm glad you'll be trying Conversant. I've attached a copy of
-> the Beta Tester Responsibilities overview.
->
-> {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
-> to stop copying them, just tell me.
->
-> Before we start, which device will you use: an iPad, an Android tablet or phone,
-> a Windows computer or tablet, a Chromebook, or a Mac? A couple of the setup
-> steps depend on it. Once I know, I'll send your AI key, your tester name and the
-> setup steps for that device.
->
-> In the meantime, this one-minute video explains what Conversant does:
-> [What Conversant Is For](https://volksswitch.org/index.php/conversant-videos/video-1-1/).
->
-> I also have a question. **Will you use Conversant at a school, workplace or care
-> program that has rules against recording people, or against turning what they say
-> into text?** To suggest replies, Conversant listens to the other person through the
-> microphone and sends what they say over the internet to be turned into text. It
-> doesn't keep the sound, but it saves the text on your device unless you tell it not
-> to. A place that doesn't allow recording may not allow this either. If that could
-> affect you, tell me and we'll talk about what will work there.
->
-> Keep [this page](https://volksswitch.org/index.php/conversant/) handy too. It
-> has everything in one place: the how-to videos, the known issues, how to tell us
-> about a problem, and my email.
-> The [Beta Test Plan](https://volksswitch.org/index.php/beta-test-plan/) explains
 > what we'll ask of you and what the app sends back to us.
 >
 > Let me know if you have **any** questions.
@@ -476,14 +411,16 @@ invited person answers yes with one.
 > [beta page](https://volksswitch.org/index.php/conversant-beta/).
 >
 > If you'd like to join, you can fill in the "Sign up yourself" form on that page.
-> Or just reply to this email with your answers to these four questions:
+> Or just reply to this email with your answers to these five questions:
 >
 > 1. Are you 18 or older and making your own decisions?
 > 2. What device would you use: an iPad, an Android tablet or phone, a Windows
 >    computer or tablet, a Chromebook, or a Mac?
 > 3. Would you like someone to help you during the beta? If so, who, and should I
 >    copy them on our emails?
-> 4. Will you use Conversant at a school, workplace or care program that has rules
+> 4. How do you choose things on a screen? Touch, a mouse, a head pointer, and eye gaze
+>    that moves the pointer all work. Switches don't work well enough yet.
+> 5. Will you use Conversant at a school, workplace or care program that has rules
 >    against recording people, or against turning what they say into text? Conversant
 >    listens to the other person through the microphone and sends what they say over
 >    the internet to be turned into text. It doesn't keep the sound, but it saves the
@@ -498,7 +435,68 @@ invited person answers yes with one.
 
 ## 5. When the invited person answers
 
-**Yes, 18 or older:** send the welcome for their device (1a to 1f), with their answers.
-If they already answered the question about places that restrict recording, take that
-paragraph out of the welcome.
+**Yes, 18 or older:** if they answered every question, they're ready for step 3 of the
+onboarding steps. If they filled in the sign-up form instead, send email 0.
 **No on the age question:** send email 2.
+
+## 6a. Your Conversant keys - computer
+
+**When:** right after the welcome, for a Windows computer or tablet, a Chromebook or a Mac.
+Only Ken fills in the key, and only here. Copy it from the password manager.
+**To:** the tester, and their helper if the tester asked for the helper to be copied.
+
+> Subject: Your Conversant keys
+>
+> Hi [first name],
+>
+> Here's the AI key you'll need to set up Conversant. Please keep this email in case you
+> need the key again. It's only for you, so please don't forward it or share it.
+>
+> **Your AI key.** Copy all of it, from "sk-ant" to the end:
+>
+> **[AI key]**
+>
+> The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
+>
+> The key has a monthly limit that should be more than enough. If Conversant stops
+> suggesting replies, tell me and I'll look into it.
+>
+> If you ever lose your device, or think someone else has your key, tell me. I'll turn
+> it off and send you a new one.
+>
+> Thanks,
+> Ken
+
+## 6b. Your Conversant keys - iPad or Android
+
+**When:** right after the welcome, for an iPad or an Android tablet or phone.
+Only Ken fills in the keys, and only here. Copy them from the password manager.
+**To:** the tester, and their helper if the tester asked for the helper to be copied.
+
+> Subject: Your Conversant keys
+>
+> Hi [first name],
+>
+> Here are the two keys you'll need to set up Conversant. Please keep this email in case
+> you need them again. They're only for you, so please don't forward or share them.
+>
+> **Your AI key.** Copy all of it, from "sk-ant" to the end:
+>
+> **[AI key]**
+>
+> The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
+>
+> **Your Deepgram key.** Copy all of it:
+>
+> **[Deepgram key]**
+>
+> The [Adding Your Deepgram Key](https://volksswitch.org/index.php/conversant-videos/video-1-6/) video shows where to paste it.
+>
+> The AI key has a monthly limit that should be more than enough. If Conversant stops
+> suggesting replies, tell me and I'll look into it.
+>
+> If you ever lose your device, or think someone else has your keys, tell me. I'll turn
+> them off and send you new ones.
+>
+> Thanks,
+> Ken
