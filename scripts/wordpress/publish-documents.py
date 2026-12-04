@@ -24,9 +24,19 @@ file the list still uses or any page or post still links to. Deleting media is
 permanent (the library has no bin), which is why it runs only after everything else
 has succeeded, and only with --apply. --keep-old leaves the old copies in place.
 
+FIXED ADDRESSES (Ken, December 4 2026). Every publish gives a PDF a new address, so
+nothing outside the documents page may link straight to one: the Beta Test Plan page
+the welcome emails link to was still the August text in December, and Known Issues was
+still opening October's Guardrails. A document with "fixedPage" in user-documents.json
+gets its own short page at that address, with a button that opens the current PDF, and
+this script rewrites it whenever the PDF changes. LINK TO THAT PAGE, NEVER TO THE PDF.
+To link to another document, add "fixedPage" and "fixedIntro" to its entry and run
+this. Never change a fixedPage once something links to it. "check site links" reports
+any link straight to a PDF.
+
 ORDER MATTERS, and it is chosen so a failure can never leave the page half-updated:
-every upload happens first; the page is written once, at the end; the local list is
-saved only after the page write succeeded.
+every upload happens first; the pages are written at the end; the local list is
+saved only after the page writes succeeded.
 
 Credentials: .wordpress-credentials at the project root (git-ignored).
 """
@@ -61,6 +71,40 @@ def build_table(docs):
             '<!-- wp:paragraph -->\n<p>These Conversant AAC documents are available as downloadable PDF files:</p>\n<!-- /wp:paragraph -->\n\n'
             '<!-- wp:table -->\n<figure class="wp-block-table"><table><thead><tr><th>Document</th><th>Last updated</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></figure>\n<!-- /wp:table -->')
+
+
+def build_fixed_page(d):
+    title = html.escape(d['title'])
+    return (f'<!-- wp:paragraph -->\n<p>{html.escape(d["fixedIntro"])}</p>\n<!-- /wp:paragraph -->\n\n'
+            '<!-- wp:buttons -->\n<div class="wp-block-buttons"><!-- wp:button -->\n'
+            '<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" '
+            f'href="{html.escape(d["url"])}">Open the {title} (PDF)</a></div>\n'
+            '<!-- /wp:button --></div>\n<!-- /wp:buttons -->\n\n'
+            f'<!-- wp:paragraph -->\n<p>Last updated {long_date(datetime.date.fromisoformat(d["date"]))}. '
+            'This page always has the current version.</p>\n<!-- /wp:paragraph -->\n\n'
+            '<!-- wp:paragraph -->\n<p>The manuals and other guides are on the '
+            '<a href="https://volksswitch.org/index.php/conversant-documents/">Conversant Documents</a> page.</p>\n'
+            '<!-- /wp:paragraph -->')
+
+
+def update_fixed_pages(docs, apply):
+    for d in docs:
+        slug = d.get('fixedPage')
+        if not slug or not d.get('url'):
+            continue
+        content = build_fixed_page(d)
+        found = call('GET', f'/wp/v2/pages?slug={slug}&context=edit&status=publish,draft,private,pending,future')
+        if found and found[0]['status'] == 'publish' and found[0]['content']['raw'].strip() == content.strip():
+            print(f'  {slug}: already up to date.')
+        elif not apply:
+            print(f'  {slug}: would be {"rewritten" if found else "created"}. Run with --apply.')
+        else:
+            where = f'/wp/v2/pages/{found[0]["id"]}' if found else '/wp/v2/pages'
+            p = call('POST', where, {'title': d['title'], 'slug': slug, 'status': 'publish', 'content': content})
+            if p['slug'] != slug:
+                raise SystemExit(f'WordPress gave the page the address "{p["slug"]}", not "{slug}". '
+                                 'Something else has that address; fix it before anything links there.')
+            print(f'  FIXED PAGE {"UPDATED" if found else "CREATED"} {p["link"]}')
 
 
 def main():
@@ -131,6 +175,8 @@ def main():
         print(f'  PAGE UPDATED {page["link"]}')
     else:
         print('Page table would be rewritten. Run with --apply.')
+    if content is not None:
+        update_fixed_pages(docs, apply)
 
     if apply:
         with open(LIST, 'w', encoding='utf-8', newline='\n') as f:

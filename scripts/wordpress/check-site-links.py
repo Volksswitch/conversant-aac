@@ -15,6 +15,12 @@ A link counts as working when the address answers with a page or a file (any sta
 below 400). Addresses on other sites that refuse automated checks (401, 403, 405, 429)
 are listed separately, because the link may well work in a browser. Mail and phone
 links, and links within a page (#...), are not fetched.
+
+It also reports any link straight to one of our published document PDFs, from a page,
+a post, a document or the beta emails (Ken, December 4 2026). A PDF gets a new address
+at every publish, so such a link goes stale with nothing broken to find. Only the
+documents page and the fixed pages may link to a PDF, because publish-documents.py
+rewrites those. The fix is to link to the document's fixed page; see "fixedPage" there.
 """
 import concurrent.futures as cf
 import html
@@ -59,6 +65,21 @@ def doc_links():
         for r in rels:
             if r.reltype.endswith('/hyperlink') and r.is_external:
                 found.append((d['title'], r.target_ref))
+    return found
+
+
+def direct_pdf_links(where):
+    """Links straight to a published document's PDF, any copy of it, from anywhere that
+    publish-documents.py does not rewrite."""
+    cfg = json.load(open(os.path.join(HERE, 'user-documents.json'), encoding='utf-8'))
+    allowed = {f'{SITE}/index.php/{s}' for s in [cfg['page'], *(d['fixedPage'] for d in cfg['documents'] if d.get('fixedPage'))]}
+    stems = {re.sub(r'-+', '-', re.sub(r'[^A-Za-z0-9]+', '-', os.path.splitext(d['file'])[0])).strip('-'): d['title']
+             for d in cfg['documents']}
+    found = []
+    for url, places in where.items():
+        m = re.search(r'/([^/?#]+?)(?:-\d+)?\.pdf(?:[?#]|$)', url, re.I)
+        if m and 'volksswitch.org/wp-content/' in url and m.group(1) in stems:
+            found += [(stems[m.group(1)], w, url) for w in sorted(places) if w.rstrip('/') not in allowed]
     return found
 
 
@@ -114,6 +135,8 @@ def main():
         url = normalize(raw)
         if url and url.startswith(('http://', 'https://')):
             where.setdefault(url, set()).add(f'document: {title}')
+    for raw in re.findall(r'\]\((https?://[^)\s]+)\)', open(os.path.join(ROOT, 'BETA-EMAILS.md'), encoding='utf-8').read()):
+        where.setdefault(raw, set()).add('the beta emails (BETA-EMAILS.md)')
     print(f'{len(pages)} pages and posts, {len(where)} distinct links.')
 
     with cf.ThreadPoolExecutor(6) as pool:
@@ -135,7 +158,13 @@ def main():
             print(f'  {s}  {u}   (on {", ".join(sorted(where[u]))})')
     if not broken:
         print('\nEvery link works.' + (' (Apart from the sites listed above.)' if robots else ''))
-    sys.exit(1 if broken else 0)
+    direct = direct_pdf_links(where)
+    if direct:
+        print(f'\nLINKS STRAIGHT TO A DOCUMENT PDF, which will fall behind ({len(direct)}):')
+        for title, w, url in direct:
+            print(f'  {title}: on {w}\n        {url}')
+        print('  Link to the document\'s fixed page instead (see "fixedPage" in publish-documents.py).')
+    sys.exit(1 if broken or direct else 0)
 
 
 if __name__ == '__main__':

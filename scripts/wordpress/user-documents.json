@@ -1,11 +1,13 @@
 {
-  "_about": "The user-facing documents published on https://volksswitch.org/index.php/conversant-documents/ - in the order they appear there. Maintained by scripts/wordpress/publish-documents.py; add or remove an entry to change what is published. 'date', 'mediaId' and 'url' record what is live now and are written by the script. Do not edit those three by hand.",
+  "_about": "The user-facing documents published on https://volksswitch.org/index.php/conversant-documents/ - in the order they appear there. Maintained by scripts/wordpress/publish-documents.py; add or remove an entry to change what is published. 'date', 'mediaId' and 'url' record what is live now and are written by the script. Do not edit those three by hand. 'fixedPage' gives a document its own short web page that always opens the current PDF; link to that page, never to the PDF, and never change its address.",
   "page": "conversant-documents",
   "mediaFolder": 103,
   "documents": [
     {
       "file": "Conversant AAC Beta Test Plan.docx",
       "title": "Beta Test Plan",
+      "fixedPage": "beta-test-plan",
+      "fixedIntro": "The Beta Test Plan explains what we ask of beta testers, what we’re trying to learn, and how to tell us when something goes wrong.",
       "date": "2026-12-02",
       "mediaId": 25807,
       "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Beta-Test-Plan-1.pdf"
@@ -133,6 +135,8 @@
     {
       "file": "Conversant AAC Response Option Guardrails.docx",
       "title": "Response Option Guardrails",
+      "fixedPage": "response-option-guardrails",
+      "fixedIntro": "Response Option Guardrails explains what the AI isn’t allowed to put in a response option, why, and how the user can still say anything they want.",
       "date": "2026-12-02",
       "mediaId": 25816,
       "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Response-Option-Guardrails-1.pdf"
