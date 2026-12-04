@@ -139,7 +139,8 @@ def build(wb, today, answers=None, live=False):
              if r['Status'] not in ('Done', 'Dropped')]
     testers = table(wb, 'Testers', ['Name', 'Status', 'Device', 'Next step', 'Last heard from',
                                     'Last weekly report', 'Paid group', 'Funded by',
-                                    'Welcomed on', 'Milestone', 'Reached on', 'Paused since'])
+                                    'Welcomed on', 'Milestone', 'Reached on', 'Paused since',
+                                    'Helper', 'Helper email', 'Copy helper'])
     tasks = table(wb, 'Grant tasks', ['Task', 'Phase', 'Who', 'Due', 'Status', 'Waiting on'])
     decisions = [r for r in table(wb, 'Decisions', ['Question', 'Needed by', 'Answer']) if not r['Answer']]
     pays = table(wb, 'Payments', ['Person', 'Funded by', 'Amount', 'Paid on', 'Claimed on', 'Repaid on'])
@@ -170,7 +171,12 @@ def build(wb, today, answers=None, live=False):
                  else f'since {day(r["Reached on"], today)}' if r['Reached on'] else '')
         return (f'<span class="one">{e(r["Milestone"])}</span>'
                 + (f'<br><span class="muted one">{since}</span>' if since else ''))
-    tbody = [rows([f'<strong>{e(r["Name"])}</strong><div class="muted device">{e(r["Device"])}</div>',
+    def helper(r):
+        if not r['Helper'] or str(r['Helper']).lower().startswith('none'):
+            return ''
+        copied = 'copied on email' if str(r['Copy helper'] or '').lower() == 'yes' else 'not copied on email'
+        return f'<div class="muted device">Helper: {e(r["Helper"])}, {copied}</div>'
+    tbody = [rows([f'<strong>{e(r["Name"])}</strong><div class="muted device">{e(r["Device"])}</div>{helper(r)}',
                    f'<span class="chip {slug(r["Status"])}">{e(r["Status"])}</span>',
                    milestone(r),
                    day(r['Last weekly report'], today) or '<span class="muted">none</span>',

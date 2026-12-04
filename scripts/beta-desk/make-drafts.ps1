@@ -2,7 +2,7 @@
 #
 #   powershell -File scripts/beta-desk/make-drafts.ps1 -Manifest <file.json>
 #
-# The manifest is a list of { replyTo, to, cc, paragraphs }. replyTo is the "id" that
+# The manifest is a list of { replyTo, to, cc, noCopy, paragraphs }. replyTo is the "id" that
 # read-mail.py gives for a message; the draft goes in that conversation, with the
 # message quoted under it. Keep the manifest outside the project: it names people.
 # End with the last sentence, not a sign-off: Outlook adds Ken's "Thanks, Ken" itself.
@@ -40,7 +40,15 @@ foreach ($it in $items) {
     # Replying to a message Ken sent would address it to Ken, so always set the address.
     while ($m.Recipients.Count) { $m.Recipients.Remove(1) }
     $m.To = $it.to
-    if ($it.cc) { $m.CC = $it.cc }
+    # A tester's helper is copied whenever the tester asked for that. noCopy is for an email
+    # that is only for the person it goes to, such as a decline.
+    $cc = @($it.cc | Where-Object { $_ })
+    if (-not $it.noCopy) {
+        $helper = & python (Join-Path $PSScriptRoot 'helper_of.py') $it.to
+        if ($LASTEXITCODE) { throw "Could not tell whether to copy a helper: $($it.to)" }
+        if ($helper -and ("$($it.to);$($it.cc)" -notlike "*$helper*")) { $cc += $helper }
+    }
+    if ($cc) { $m.CC = $cc -join '; ' }
     $already = @($drafts.Items | Where-Object { $_.Class -eq 43 -and $_.Subject -eq $m.Subject -and $_.To -like "*$($it.to)*" })
     if ($already.Count) { "Skipped, a draft is already there: $($it.to)"; $m.Close(1); continue }
     # A reply to a message in this account normally already goes out from it. Where it does

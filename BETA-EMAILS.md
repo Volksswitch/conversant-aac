@@ -36,16 +36,19 @@ and change "two questions" to "three questions".
 > {helper}I've copied [helper's name] on this email, as you asked. If you'd ever like me
 > to stop copying them, just tell me.
 >
-> Before I get you set up, I have two questions:
+> Before I get you set up, I have two questions. Neither answer rules you out. They help
+> me plan what will work best for you.
 >
 > 1. **Will you use Conversant at a school, workplace or care program that has rules
 >    against recording people, or against turning what they say into text?** To suggest
 >    replies, Conversant listens to the other person through the microphone and sends
 >    what they say over the internet to be turned into text. It doesn't keep the sound,
 >    but it saves the text on your device unless you tell it not to. A place that
->    doesn't allow recording may not allow this either.
+>    doesn't allow recording may not allow this either. If that's so, you can still use
+>    Conversant everywhere else.
 > 2. **How do you choose things on a screen?** Touch, a mouse, a head pointer, and eye
->    gaze that moves the pointer all work. Switches don't work well enough yet.
+>    gaze that moves the pointer all work. If you use switches, tell me. We're still
+>    working on those, and I'll explain what works today.
 >
 > Just reply with your answers. If you're not sure about one of them, tell me what you
 > know and we'll work it out together. Then I'll send you the setup steps and the keys
@@ -419,7 +422,8 @@ and change "two questions" to "three questions".
 > 3. Would you like someone to help you during the beta? If so, who, and should I
 >    copy them on our emails?
 > 4. How do you choose things on a screen? Touch, a mouse, a head pointer, and eye gaze
->    that moves the pointer all work. Switches don't work well enough yet.
+>    that moves the pointer all work. If you use switches, tell me. We're still working
+>    on those, and I'll explain what works today.
 > 5. Will you use Conversant at a school, workplace or care program that has rules
 >    against recording people, or against turning what they say into text? Conversant
 >    listens to the other person through the microphone and sends what they say over
@@ -450,7 +454,8 @@ Only Ken fills in the key, and only here. Copy it from the password manager.
 > Hi [first name],
 >
 > Here's the AI key you'll need to set up Conversant. Please keep this email in case you
-> need the key again. It's only for you, so please don't forward it or share it.
+> need the key again. It's only for setting up your device, so please don't share it with
+> anyone else.
 >
 > **Your AI key.** Copy all of it, from "sk-ant" to the end:
 >
@@ -478,7 +483,7 @@ Only Ken fills in the keys, and only here. Copy them from the password manager.
 > Hi [first name],
 >
 > Here are the two keys you'll need to set up Conversant. Please keep this email in case
-> you need them again. They're only for you, so please don't forward or share them.
+> you need them again. They're only for setting up your device, so please don't share them with anyone else.
 >
 > **Your AI key.** Copy all of it, from "sk-ant" to the end:
 >
