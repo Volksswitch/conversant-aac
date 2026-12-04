@@ -36,7 +36,8 @@ any link straight to a PDF.
 
 ORDER MATTERS, and it is chosen so a failure can never leave the page half-updated:
 every upload happens first; the pages are written at the end; the local list is
-saved only after the page writes succeeded.
+saved only after the page writes succeeded. The link check runs last of all, and ends
+the run with an error if it finds a broken link or a link straight to a PDF.
 
 Credentials: .wordpress-credentials at the project root (git-ignored).
 """
@@ -189,6 +190,13 @@ def main():
             print(f'  OLD COPY LEFT IN MEDIA LIBRARY: {title} (id {mid}) {url}')
     if not plan:
         print('No documents changed.')
+    if apply:
+        # Part of publishing, not a step somebody has to remember (Ken, December 4 2026):
+        # this is the moment PDF addresses change and old copies go.
+        print('\nChecking the links on the Conversant pages, in the documents and in the beta emails...', flush=True)
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check-site-links.py'), '--conversant'])
+        if r.returncode:
+            raise SystemExit('\nThe documents are published, but the link check above found something to fix.')
 
 
 main()

@@ -3,7 +3,9 @@
 Trigger phrase: "check site links".
 
     python scripts/wordpress/check-site-links.py              # every published page and post
-    python scripts/wordpress/check-site-links.py --conversant # only pages whose address says conversant
+    python scripts/wordpress/check-site-links.py --conversant # only the Conversant pages
+
+"sync docs" runs the second form by itself: publish-documents.py ends with it.
 
 Reads every published page and post through the WordPress API and every hyperlink in
 the documents listed in user-documents.json (the .docx files in Documents/), then
@@ -40,11 +42,14 @@ REFUSES_ROBOTS = {401, 403, 405, 429}
 
 
 def published(kind, conversant_only):
+    # The documents' fixed pages are Conversant pages without the word in their address.
+    docs = json.load(open(os.path.join(HERE, 'user-documents.json'), encoding='utf-8'))['documents']
+    fixed = {d['fixedPage'] for d in docs if d.get('fixedPage')}
     out, page = [], 1
     while True:
         items = call('GET', f'/wp/v2/{kind}?per_page=100&page={page}&status=publish')
         for i in items:
-            if conversant_only and 'conversant' not in i['link'].lower():
+            if conversant_only and 'conversant' not in i['link'].lower() and i['slug'] not in fixed:
                 continue
             out.append((i['link'], i['content']['rendered']))
         if len(items) < 100:
