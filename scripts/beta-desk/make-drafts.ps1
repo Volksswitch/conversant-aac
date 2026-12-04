@@ -7,6 +7,9 @@
 # message quoted under it. Keep the manifest outside the project: it names people.
 # End with the last sentence, not a sign-off: Outlook adds Ken's "Thanks, Ken" itself.
 #
+# To start a new conversation instead, leave replyTo out and give a subject. A new
+# message gets no signature from Outlook, so end the paragraphs with the sign-off.
+#
 # (!) IT NEVER SENDS, and there must be no call here that could. Ken sends (December 3 2026).
 # Every draft is From ken@volksswitch.org: three welcome emails once went out from another
 # of Ken's accounts, so testers' replies went to the wrong place.
@@ -24,8 +27,15 @@ $store = $acct.DeliveryStore
 $drafts = $store.GetDefaultFolder(16)          # olFolderDrafts
 
 foreach ($it in $items) {
-    $src = $ns.GetItemFromID($it.replyTo, $store.StoreID)
-    $m = $src.Reply()
+    if ($it.replyTo) {
+        $m = $ns.GetItemFromID($it.replyTo, $store.StoreID).Reply()
+    } else {
+        if (-not $it.subject) { throw "A new message needs a subject: $($it.to)" }
+        # Made inside this account's Drafts, so it belongs to this account. One made with
+        # CreateItem belongs to the default account and refuses to be changed afterward.
+        $m = $drafts.Items.Add(0)              # olMailItem
+        $m.Subject = $it.subject
+    }
     # Replying to a message Ken sent would address it to Ken, so always set the address.
     while ($m.Recipients.Count) { $m.Recipients.Remove(1) }
     $m.To = $it.to
@@ -36,7 +46,8 @@ foreach ($it in $items) {
     # not, set it, and stop if that fails: a draft from the wrong account is worse than none.
     if (-not $m.SendUsingAccount -or $m.SendUsingAccount.SmtpAddress -ne $Account) {
         [void][System.__ComObject].InvokeMember('SendUsingAccount',
-            [System.Reflection.BindingFlags]::SetProperty, $null, $m, @($acct))
+            [System.Reflection.BindingFlags]::SetProperty, $null, $m, [object[]]@($acct.PSObject.BaseObject))
+        if ($m.SendUsingAccount.SmtpAddress -ne $Account) { throw "Outlook would not send this from $Account." }
     }
     $p = 'margin:0 0 10.0pt 0;font-family:Arial,sans-serif;font-size:11.0pt;line-height:115%'
     $html = -join ($it.paragraphs | ForEach-Object {
