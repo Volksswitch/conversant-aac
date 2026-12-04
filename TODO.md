@@ -47,11 +47,6 @@ the one that quietly waits forever.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
 - **Why not now:** steps 3 to 5 have dates.
 
-### Video 1.6 (Adding Your Deepgram Key): publish the corrected one
-- **Raised 2026-12-04.** The keys moved out of the welcome email into their own. The video on the website still says the key is in the welcome email; the corrected one is made and waiting.
-- **To do:** `node scripts/video/sync-videos.mjs --only 1.6 --no-render --publish`, or the next "sync videos". Do it before the first new iPad or Android tester gets their keys.
-- **Why not now:** Ken was asked and hasn't said. It is true for the current testers, whose keys were in the welcome email.
-
 ### Schools and workplaces that don't allow a device to listen: tell testers and users
 - **Raised 2026-12-02 (Ken, after a therapist asked about a 14-year-old student).** Conversant has to hear the other person to suggest replies, and some schools, perhaps many, prohibit that. It affects adults too, wherever the place has such a rule. Partner Privacy (section 8) says a school's or workplace's own policy can be stricter than the law; the User Manuals, the Product Overview and the beta emails say nothing about it.
 - **To do:**
