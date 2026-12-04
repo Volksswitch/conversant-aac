@@ -138,7 +138,8 @@ def build(wb, today, answers=None, live=False):
     needs = [r for r in table(wb, 'Needs Ken', ['What', 'Why', 'By', 'Status', 'Who can help'])
              if r['Status'] not in ('Done', 'Dropped')]
     testers = table(wb, 'Testers', ['Name', 'Status', 'Device', 'Next step', 'Last heard from',
-                                    'Last weekly report', 'Paid group', 'Funded by'])
+                                    'Last weekly report', 'Paid group', 'Funded by',
+                                    'Welcomed on', 'Milestone', 'Reached on', 'Paused since'])
     tasks = table(wb, 'Grant tasks', ['Task', 'Phase', 'Who', 'Due', 'Status', 'Waiting on'])
     decisions = [r for r in table(wb, 'Decisions', ['Question', 'Needed by', 'Answer']) if not r['Answer']]
     pays = table(wb, 'Payments', ['Person', 'Funded by', 'Amount', 'Paid on', 'Claimed on', 'Repaid on'])
@@ -162,9 +163,15 @@ def build(wb, today, answers=None, live=False):
     order = ['Active', 'Quiet', 'Signed up', 'Interested', 'Not signed up', 'Waiting list', 'Finished', 'Left']
     testers.sort(key=lambda r: (order.index(r['Status']) if r['Status'] in order else 99, r['Name']))
     slug = lambda s: 'st-' + str(s or '').lower().replace(' ', '-')
-    tbody = [rows([f'<strong>{e(r["Name"])}</strong>',
+    def milestone(r):
+        if not r['Milestone']:
+            return '<span class="muted">not started</span>'
+        since = (f'paused since {day(r["Paused since"], today)}' if r['Paused since']
+                 else f'since {day(r["Reached on"], today)}' if r['Reached on'] else '')
+        return e(r['Milestone']) + (f'<br><span class="muted">{since}</span>' if since else '')
+    tbody = [rows([f'<strong>{e(r["Name"])}</strong><br><span class="muted">{e(r["Device"])}</span>',
                    f'<span class="chip {slug(r["Status"])}">{e(r["Status"])}</span>',
-                   e(r['Device']),
+                   milestone(r),
                    day(r['Last weekly report'], today) or '<span class="muted">none</span>',
                    day(r['Last heard from'], today) or '<span class="muted">not recorded</span>',
                    (e(r['Next step']) or '<span class="muted">none</span>')
@@ -228,7 +235,7 @@ def build(wb, today, answers=None, live=False):
 <p class="muted">Made {today:%A}, {today:%B} {today.day}, {today.year}, from Beta Record.xlsx. Private: it names testers.</p>{how}</header>
 <section class="needs"><h2>Needs you</h2>{needs_html}</section>
 {done_html}
-<section><h2>Testers</h2>{grid(['Name', 'Status', 'Device', 'Last weekly report', 'Last heard from', 'Next step'], tbody, 'No testers in the record.')}</section>
+<section><h2>Testers</h2>{grid(['Name', 'Status', 'Milestone', 'Last weekly report', 'Last heard from', 'Next step'], tbody, 'No testers in the record.')}</section>
 <section><h2>Grant: late or due in the next {SOON_DAYS} days</h2>{grid(['Due', 'Task', 'Who', 'Waiting on'], sbody, 'Nothing due.')}
 <p class="muted">{later} more grant {"task is" if later == 1 else "tasks are"} due after that. They are in the record.</p></section>
 <div class="pair">
