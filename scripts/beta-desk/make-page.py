@@ -168,8 +168,9 @@ def build(wb, today, answers=None, live=False):
             return '<span class="muted">not started</span>'
         since = (f'paused since {day(r["Paused since"], today)}' if r['Paused since']
                  else f'since {day(r["Reached on"], today)}' if r['Reached on'] else '')
-        return e(r['Milestone']) + (f'<br><span class="muted">{since}</span>' if since else '')
-    tbody = [rows([f'<strong>{e(r["Name"])}</strong><br><span class="muted">{e(r["Device"])}</span>',
+        return (f'<span class="one">{e(r["Milestone"])}</span>'
+                + (f'<br><span class="muted one">{since}</span>' if since else ''))
+    tbody = [rows([f'<strong>{e(r["Name"])}</strong><div class="muted device">{e(r["Device"])}</div>',
                    f'<span class="chip {slug(r["Status"])}">{e(r["Status"])}</span>',
                    milestone(r),
                    day(r['Last weekly report'], today) or '<span class="muted">none</span>',
@@ -262,6 +263,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:4px 12px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td:first-child{white-space:nowrap}
+.one{white-space:nowrap}.device{white-space:normal;max-width:170px;font-size:13px}
 .chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;white-space:nowrap;background:var(--off);color:var(--offk)}
 .st-active{background:var(--on);color:var(--onk)}.st-quiet,.st-signed-up,.st-not-signed-up,.st-interested{background:var(--wait);color:var(--waitk)}
 .pair{display:grid;grid-template-columns:3fr 2fr;gap:0 18px}@media (max-width:760px){.pair{grid-template-columns:1fr}}
