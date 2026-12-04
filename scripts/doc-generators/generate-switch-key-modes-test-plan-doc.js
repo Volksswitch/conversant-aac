@@ -154,7 +154,7 @@ const doc = new Document({
             gap(),
             para("If Switch Control already uses other keys on your iPad, keep those in place of A and B. They must not be 1 or 2, which are Conversant’s."),
             num("board", "Open the configurator ", "at loretod.github.io/TRRS-Configurator and pick your splitter."),
-            num("board", "Make Select the Mode Switch. ", "With the splitter that has a white and a red socket, the white one is always the Mode Switch, so plug Select in there and Move in the red one."),
+            num("board", "Make Select the Mode Switch. ", "Plug Move into the red socket and Select into the other one, which is black or white. With this kind of splitter, the configurator calls that one Switch 1 and always makes it the Mode Switch."),
             num("board", "Set the hold duration to 2 seconds. ", "That’s longer than an ordinary press."),
             num("board", "Fill in the four modes ", "from the table, with “Keyboard key(s)” as the action type. Remove any key that’s already there."),
             num("board", "Download config.py ", "and copy it to the board’s CIRCUITPY drive. The light turns blue."),
@@ -176,7 +176,7 @@ const doc = new Document({
             steps("A", [
                 ["Open Conversant and tap “Start”. Tap “Settings”, then the Switch Access (in progress) tab. Make sure “Use switches” is unchecked, and open “Your switches”.", "“Last press: none yet”."],
                 ["With the light blue, press Move, then Select.", "“Last press” shows “B: not one of your switches”, then the same for A."],
-                ["Hold Select until the light changes.", "“Last press” shows A at once, and the light turns green about 2 seconds later."],
+                ["Hold Select until the light changes.", "“Last press” shows A at once, and the light turns green about 2 seconds later. If holding Move is what changes the light, swap the two plugs and start this part again."],
                 ["Press Move, then Select.", "“1: switch 1”, then “2: switch 2”."],
                 ["Hold Select again.", "The light turns magenta."],
             ]),
