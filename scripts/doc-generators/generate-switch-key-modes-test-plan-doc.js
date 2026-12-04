@@ -160,7 +160,7 @@ const doc = new Document({
             num("board", "Download config.py ", "and copy it to the board’s CIRCUITPY drive. The light turns blue."),
 
             h1("4. Set Up the iPad"),
-            num("ipad", "Turn off Full Keyboard Access: ", "Settings > Accessibility > Keyboards. It takes key presses too."),
+            num("ipad", "Check that Full Keyboard Access is off: ", "Settings > Accessibility > Keyboards. It’s off unless you turned it on. It uses keys such as Tab and Space, not the ones in this plan, but with it off only Switch Control can be taking the keys."),
             num("ipad", "Set the shortcut: ", "Settings > Accessibility > Accessibility Shortcut, with only Switch Control checked. A triple-click of the top button (the Home button on older iPads) then turns Switch Control on and off."),
             num("ipad", "Plug in the board. ", "The light should be blue."),
             num("ipad", "Add the two switches: ", "Settings > Accessibility > Switch Control > Switches > Add New Switch > External. Press Select and give it “Select Item”. Do it again with Move and “Move to Next Item”. If the iPad refuses a key, write that down and try another letter."),
