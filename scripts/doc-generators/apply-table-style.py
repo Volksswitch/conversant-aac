@@ -100,6 +100,18 @@ def fix_style(doc):
     for sp in style.findall(W + 'tblStylePr'):
         if sp.get(W + 'type') != 'firstCol':
             continue
+        # The style names its first-column font through the document's THEME, and a
+        # generated document has no theme, so that column came out in a fallback font
+        # (Times New Roman in Word) beside Arial everywhere else. Name Arial outright.
+        # Found December 4 2026; documents styled before then still carry the old form.
+        fonts = sp.find(W + 'rPr/' + W + 'rFonts')
+        if fonts is not None and fonts.get(W + 'asciiTheme') and not any(
+                r.reltype.endswith('/theme') for r in doc.part.rels.values()):
+            for a in list(fonts.attrib):
+                del fonts.attrib[a]
+            for a in ('ascii', 'hAnsi', 'cs'):
+                fonts.set(W + a, 'Arial')
+            changed.append('first-column font -> Arial (no theme in this document)')
         shd = sp.find(W + 'tcPr/' + W + 'shd') if sp.find(W + 'tcPr') is not None else None
         if shd is not None and shd.get(W + 'fill') != FIRST_COL_FILL:
             changed.append('shading %s -> %s' % (shd.get(W + 'fill'), FIRST_COL_FILL))
