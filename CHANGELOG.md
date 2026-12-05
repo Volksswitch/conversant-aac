@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Fixed: with "Use switches" turned on, Conversant could stop answering to touch**, even on the start screen after closing and reopening it. It was taking taps for mouse clicks used as switches. Touch now works alongside the switches, as it should.
+
 ## Version 0.15.39
 
 - Fixed: pasting a key that had a line break or a space in the middle, which can happen when you copy it from an email, could say "The key could not be saved on this device", and Test would then fail. Conversant now takes those out of a pasted key.

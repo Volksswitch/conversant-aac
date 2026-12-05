@@ -220,6 +220,32 @@ try {
     if (settingsByTouch) { await tapEl(page, '#closeSettingsBtn'); await pace(600); }
     check(settingsByTouch && !(await page.$eval('#settingsDialog', (d) => d.open)),
         'touching Settings opens it and touching its close button closes it, with switch access on');
+    // A TAP THE BROWSER DESCRIBES BADLY IS STILL A TAP (Ken's iPad 10 on iPadOS 27, December
+    // 4 2026: the whole app dead to touch, the start screen included, with "Use switches"
+    // on). Whether a click is a mouse's is decided by the press before it, never by what
+    // the click says about itself or by how long the finger stayed down.
+    const oddTap = async (how) => {
+        await page.evaluate(async (kind) => {
+            const el = document.getElementById('settingsBtn');
+            const o = { bubbles: true, cancelable: true, composed: true, button: 0 };
+            const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+            if (kind !== 'no press') {
+                el.dispatchEvent(new PointerEvent('pointerdown', { ...o, pointerType: 'touch', pointerId: 5, isPrimary: true, buttons: 1 }));
+                await wait(kind === 'slow' ? 1100 : 40);
+                el.dispatchEvent(new PointerEvent('pointerup', { ...o, pointerType: 'touch', pointerId: 5, isPrimary: true }));
+            }
+            if (kind === 'click says mouse') el.dispatchEvent(new PointerEvent('click', { ...o, pointerType: 'mouse', pointerId: 1 }));
+            else el.dispatchEvent(new MouseEvent('click', o));
+        }, how);
+        await pace(500);
+        const opened = await page.$eval('#settingsDialog', (d) => d.open);
+        if (opened) { await tapEl(page, '#closeSettingsBtn'); await pace(600); }
+        return opened;
+    };
+    check(await oddTap('click says mouse'), 'a finger tap whose click is labeled as a mouse click still works');
+    check(await oddTap('slow'), 'a finger held down for a second still works as a tap');
+    await pace(1200);
+    check(await oddTap('no press'), 'a click with no press before it (how a device\'s own switch feature can choose) still works');
     const beforeMouse = await hl();
     await page.mouse.click(5, 5, { button: 'left' });
     await pace(200);

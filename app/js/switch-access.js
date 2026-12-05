@@ -185,7 +185,6 @@ const blockTouch = BLOCK_TOUCH_WITH_SWITCHES || (() => {
  */
 const TOUCH_ESCAPES = '#startReportBtn, #startupErrorReportBtn, #switchOffBtn';
 let touchDepth = 0;
-let lastTouchAt = -1e12;
 function escapesBlock(t) {
     if (!(t instanceof Element)) return false;
     if (t.closest(TOUCH_ESCAPES)) return true;
@@ -217,12 +216,38 @@ function showTouchNote() {
         touchNoteTimer = setTimeout(() => { if (touchNoteEl) touchNoteEl.hidden = true; }, 5000);
     } catch { /* a note must never be what breaks the switches */ }
 }
-// Did this event come from a mouse? A tap also produces mouse events, after the touch.
+/*
+ * DID THIS EVENT COME FROM A MOUSE? Decided by the PRESS, never by what the later events
+ * say about themselves. One tap makes a whole run of events (a press, mouse events, a
+ * click), and only the press names its source reliably.
+ *
+ * Until December 4 2026 each event was judged on its own: a click was a mouse's if it said
+ * so, or if it came more than 0.8 seconds after the finger went down. A mouse's clicks are
+ * switch presses and are stopped, so a tap judged wrongly did NOTHING. On Ken's iPad 10
+ * (iPadOS 27) that was every tap, the start screen included, with "Use switches" on: the
+ * app looked frozen and reopening it did not help. A click with no press at all, which is
+ * how a device's own switch feature or a screen reader can choose a button, was stopped
+ * for the same reason.
+ */
+let lastMouseAt = -1e12;
+let lastFingerAt = -1e12;
+let mouseHeld = false;
+const MOUSE_TAIL_MS = 1000;   // how long after a mouse press its click and menu can follow
+function followPress(e) {
+    if (e.type !== 'pointerdown' && e.type !== 'pointerup') return;
+    if (e.pointerType === 'mouse') {
+        mouseHeld = e.type === 'pointerdown';
+        lastMouseAt = performance.now();
+    } else {
+        mouseHeld = false;
+        lastFingerAt = performance.now();
+    }
+}
 function fromMouse(e) {
     if (e.type.startsWith('touch')) return false;
-    if (e.pointerType) return e.pointerType === 'mouse';
-    if (e.sourceCapabilities) return !e.sourceCapabilities.firesTouchEvents;
-    return performance.now() - lastTouchAt > 800;
+    if (e.type === 'pointerdown' || e.type === 'pointerup') return e.pointerType === 'mouse';
+    if (lastFingerAt >= lastMouseAt) return false;
+    return mouseHeld || performance.now() - lastMouseAt < MOUSE_TAIL_MS;
 }
 /** Run a problem report with touch allowed on the cards it opens. */
 export async function withTouch(run) {
@@ -1130,10 +1155,11 @@ function install() {
     // and - once the rule comes back (blockTouch) - touch does nothing.
     const block = (e) => {
         if (synthetic) return;
+        followPress(e);
         if (!on) { whileOff(e); return; }
         const mouse = fromMouse(e);
-        const pressStart = e.type === 'pointerdown' || e.type === 'touchstart';
-        if (!mouse && pressStart) lastTouchAt = performance.now();
+        // So a report shows whether a finger's taps are arriving at all.
+        if (!mouse && !blockTouch && e.type === 'pointerdown') note('touch', { did: 'left to the app' });
         if (mouse && mouseOn) {
             // Every press is a switch press, never a click - even over the report link.
             guarded('a mouse switch', () => {
@@ -1176,6 +1202,7 @@ function install() {
     }
     // A mouse press the browser canceled never sends its release.
     window.addEventListener('pointercancel', (e) => {
+        if (e.pointerType === 'mouse') mouseHeld = false;
         if (!on || e.pointerType !== 'mouse') return;
         for (const n of [1, 2, 3]) if (sw[n].down && sw[n].src.startsWith('mouse')) release(n, 'the browser canceled the press');
     }, true);
