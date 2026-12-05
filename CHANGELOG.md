@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.40
+
 - **Fixed: with "Use switches" turned on, Conversant could stop answering to touch**, even on the start screen after closing and reopening it. It was taking taps for mouse clicks used as switches. Touch now works alongside the switches, as it should.
 
 ## Version 0.15.39

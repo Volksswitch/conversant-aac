@@ -435,6 +435,11 @@ the phone's own hearing and voice both worked.
   work, so it is an existing flaky test, likely timing or random choice. Not
   investigated yet: a flaky test teaches people to ignore failures, so it should be
   fixed, but it was out of scope for the audio work.
+- **December 5 2026, a second one:** `tests/storage-transcript.test.mjs`, "the last
+  write is the newest one", failed once in a full `npm test` (outcome read as null) and
+  passed in the next full run and in 8 runs on its own. It waits a fixed 60 ms for
+  delayed writes to finish, which is likely too short when the whole suite is running.
+  Fix: wait for the writes to finish rather than for a fixed time.
 - **Candidate fix, not built (proposed to Ken):** when a paid listening run gets no sound
   (the 0.15.27 check), throw away all three audio contexts (listening, paid voice, tone)
   and make new ones on the next tap. Only runs when audio is already broken. Unknown
