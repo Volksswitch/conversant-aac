@@ -5,10 +5,12 @@
 # The manifest is a list of { replyTo, to, cc, noCopy, paragraphs }. replyTo is the "id" that
 # read-mail.py gives for a message; the draft goes in that conversation, with the
 # message quoted under it. Keep the manifest outside the project: it names people.
-# End with the last sentence, not a sign-off: Outlook adds Ken's "Thanks, Ken" itself.
+# End the paragraphs with the last sentence, not a sign-off: this script adds Ken's
+# "Thanks, Ken" itself. Outlook on this computer has no signature set up, so a draft made
+# here got none (Ken, December 5 2026). If Outlook ever does insert one, it is left alone,
+# and a list that already ends with "Thanks" is not signed twice.
 #
-# To start a new conversation instead, leave replyTo out and give a subject. A new
-# message gets no signature from Outlook, so end the paragraphs with the sign-off.
+# To start a new conversation instead, leave replyTo out and give a subject.
 # draft-email.py uses html (a whole formatted message) and attach in place of paragraphs.
 #
 # (!) IT NEVER SENDS, and there must be no call here that could. Ken sends (December 3 2026).
@@ -70,6 +72,11 @@ foreach ($it in $items) {
     $html = -join ($it.paragraphs | ForEach-Object {
         "<p style=`"$p`">" + ([Net.WebUtility]::HtmlEncode($_) -replace "`n", '<br>') + '</p>' })
     $body = $m.HTMLBody
+    $lastPara = "$(@($it.paragraphs)[-1])".Trim()
+    $outlookSigned = $body -match '_MailAutoSig|id="?Signature'
+    if (-not $outlookSigned -and $lastPara -notmatch '^Thanks') {
+        $html += "<p style=`"$p`">Thanks,<br>Ken</p>"
+    }
     $at = [regex]::Match($body, '(?i)<body[^>]*>')
     $m.HTMLBody = if ($at.Success) { $body.Insert($at.Index + $at.Length, $html) } else { $html + $body }
     $m.Save()
