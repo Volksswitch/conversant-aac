@@ -115,7 +115,7 @@ const doc = new Document({
                 ["Can Switch Control carry on from the item just chosen, rather than start over?", "Part F"],
             ], [6960, 2400]),
             gap(),
-            para("This plan doesn’t cover a user with only one switch. We haven’t worked out that arrangement yet."),
+            para("This plan doesn’t cover a user with one switch or with three. We haven’t worked out either yet. Three switches need a third mouse button, and so far the board avoids the left one."),
 
             h1("2. What You Need"),
             bullet("An iPad with Conversant on its Home Screen. ", "Conversant 0.15.40 or later; Settings > About shows the version. If it shows 0.15.39, close Conversant and open it again."),
