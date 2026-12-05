@@ -222,6 +222,7 @@ the one that quietly waits forever.
 - **Raised:** 2026-11-13. The whole history (measurements, reports, decisions, next steps) is in the private tester notes, `Other/Beta Testing/Tester notes/`, because this file is public (moved 2026-12-03).
 - **What is wanted:** read the tester's first report from their other iPad, then decide whether to lower the speech gate's 0.004 minimum in a very quiet room. Ken said "not yet" on 2026-11-23.
 - **Why not now:** waiting for that report.
+- **Also untried (2026-12-05, the tester asked):** an external microphone, such as a wireless clip-on whose receiver plugs into the iPad's USB-C port. Conversant asks for no particular microphone, so it should hear through whatever the iPad is using. Check two things when someone tries it: that Conversant's voice still comes out of the iPad's speaker (some receivers also take the iPad's sound), and what the problem report's `levels:` line shows.
 
 ### iPad listening: check the November 13 fixes on a real iPad
 - **Raised:** 2026-11-13 - the bug hunt of 0.15.2 to 0.15.8 found eight problems in how the microphone closes and reopens around the app's own speech (iPad, paid hearing), plus smaller items. **All were fixed the same day in the 0.15.9 dev build (Ken: "fix all eight")**, with tests in `tests/ipad-listening.test.mjs` and `tests/vad.test.mjs`, each checked to fail on the code from before the fixes. The old entry "iPad listening: fix the problems found in the November 13 changes" and its findings folder are deleted because the work is done. The tests use a pretend microphone, so these questions about the real device remain.
@@ -878,6 +879,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
   most useful thing is the meeting's own live transcript with speakers' names, not
   raising a hand. Speaking out loud into the room's microphone already works with every meeting
   app today; what is missing is timing.
+- **Also asked by a tester (2026-12-05):** phone calls and FaceTime on the same iPad, which his native AAC app can do. A web app has no way to put its voice into a call. The untried answer is two devices: the call on a phone on speaker, set beside the iPad.
 - **Why not now:** Ken's condition - revisit once face-to-face conversation is reliable.
 
 ### Explore: an Express Panel button that plays a stored video for the other person
