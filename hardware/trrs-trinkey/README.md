@@ -14,10 +14,12 @@ left on the whole time. A two-second hold of Select changes modes.
 - **A hold that changes mode sends nothing.** Select now acts when you let go of it, and
   only after a short press. So the hold doesn't also choose something in the mode you're
   leaving.
-- **Entering Conversant mode moves the pointer.** The iPad puts the pointer in the
-  top-left corner, where a click opens Notification Center. On turning green, the board
-  pushes the pointer into that corner and then moves it to about the middle of the screen,
-  so its clicks land on Conversant. It presses nothing while the pointer moves.
+- **The first time it turns green, the board moves the pointer.** The iPad puts the
+  pointer in the top-left corner, where a click opens Notification Center. The board
+  moves it from there to about the middle of the screen, so its clicks land on
+  Conversant, and presses nothing while it moves. After that the pointer stays where it
+  is, because nothing else moves it. If it ever ends up somewhere else, unplug the board
+  and plug it back in.
 - **Conversant mode never sends a left click.** A right or middle click can't press a
   button by accident, even if Conversant's switch access is off.
 

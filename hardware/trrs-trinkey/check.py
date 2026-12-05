@@ -219,8 +219,8 @@ check(not any(x[0] in ('key down', 'mouse down', 'consumer') for x in k), 'a lon
 lights = [e[2] for e in log if e[1] == 'light']
 check(lights[-1] == (0, 255, 0), 'a long hold turns the light green (Conversant mode)')
 check(not any(e[1] == 'MOVED WITH A BUTTON DOWN' for e in log), 'no button is down while the pointer moves')
-check(m.x == -3000 + 600 and m.y == -3000 + 420, 'pointer pushed 3000 up-left then moved 600 right, 420 down')
-check(m.biggest <= 20, 'the pointer moves in small steps')
+check(m.x == 600 and m.y == 420, 'pointer moved 600 right and 420 down, and never pushed up or left')
+check(m.biggest <= 4, 'the pointer moves in small steps')
 
 # 4. In Conversant mode: Select gives a right click, Move holds the middle button.
 log, m = run([('tip', 1.0, 3.5), ('tip', 9.0, 9.1), ('ring_1', 10.0, 11.0)], 12.0)
@@ -238,6 +238,11 @@ k = kinds(log)
 lights = [e[2] for e in log if e[1] == 'light']
 check(lights[-1] == (0, 0, 255), 'a second long hold turns the light blue again')
 check(k == [('key down', ('A',)), ('key up', ('A',))], 'only the final short press sends anything (A)')
+
+# 5b. Entering Conversant mode a second time leaves the pointer where it is.
+log, m = run([('tip', 1.0, 3.5), ('tip', 9.0, 11.5), ('tip', 13.0, 15.5)], 20.0)
+lights = [e[2] for e in log if e[1] == 'light']
+check(lights[-1] == (0, 255, 0) and m.x == 600 and m.y == 420, 'the pointer moves only the first time Conversant mode is entered')
 
 # 6. A press released just before the hold time is an ordinary press.
 log, m = run([('tip', 1.0, 2.9)], 4.0)

@@ -4,8 +4,8 @@
 # Changes, for an iPad running Switch Control:
 # 1. The mode switch acts when let go, and only after a short press, so a long hold that
 #    changes mode sends nothing. (The original sent it the moment the switch went down.)
-# 2. A mode with a "pointer" entry in config.py parks the pointer on entry: pushed into
-#    the top-left corner, then moved right and down. The iPad puts the pointer in that
+# 2. A mode with a "pointer" entry in config.py moves the pointer right and down the
+#    first time it is entered after power-on. The iPad puts the pointer in the top-left
 #    corner, where a click opens Notification Center; the board cannot see the screen.
 #    No button is down while it moves.
 # 3. An unknown mouse button name presses nothing (the original fell back to LEFT).
@@ -84,15 +84,20 @@ def press(a):
             mouse.press(getattr(Mouse, b))
 
 
+moved = False
+
+
 def enter(m):
+    global moved
     pixel.fill(COLORS[m % 4])
     spec = modes.get(str(m), {}).get("pointer")
-    if not spec:
+    if not spec or moved:
         return
+    # Moved once per power-on. The iPad starts the pointer in the top-left corner, and
+    # nothing else moves it, so after that it stays where it was put. No push into the
+    # corner: pushing the pointer up there opened Notification Center (December 5 2026).
+    moved = True
     release()
-    for _ in range(150):                 # push into the top-left corner
-        mouse.move(x=-20, y=-20)
-        time.sleep(0.008)
     r = int(spec.get("right", 0))
     d = int(spec.get("down", 0))
     while r > 0 or d > 0:               # small, even steps, so the iPad doesn't speed it up
