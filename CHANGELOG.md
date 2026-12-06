@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.41
+
 - **My Topics now describes everything topics are for**, not only taking questions after a talk. A Brief topic is just as useful at a doctor's visit, with your medicine list or test results.
 
 ## Version 0.15.40
