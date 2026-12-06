@@ -47,6 +47,14 @@ the one that quietly waits forever.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
 - **Why not now:** steps 3 to 5 have dates.
 
+### Topics: the documents still describe them as only for taking questions
+- **Raised 2026-12-05 (Ken), when Kenny asked how to use a topic at his doctor's office and the only video was "Taking Questions After a Talk".** The app's own wording and a new video, 3.12 "Using Topics", were done the same day.
+- **What is still wanted, at the next "sync docs":**
+  1. **User Manuals (all three):** rename section 4.8 "Taking Questions on a Topic" and section 5.8 "Adding Topics You Take Questions On" so they cover Brief topics too, and update `scripts/video/add-manual-links.py` to the new names in the same pass, or its links stop landing.
+  2. **User Manuals:** the Express Panel table describes Context buttons as saying "what topic you're taking questions on". Reword.
+  3. **The guide "Taking Questions After a Talk"**, named at the end of video 3.11: check its wording still fits now that 3.12 covers the everyday use.
+- **Why not now:** they are manual edits best done in the next document sync, not one by one.
+
 ### Table first columns in about 35 documents use the wrong font
 - **Raised:** 2026-12-04, while making the Switch Control key modes test plan.
 - **What is wrong:** the house table style names its first-column font in a way that only works in documents made in Word. In documents made by our generators that column comes out in a fallback font beside Arial everywhere else. The Switch Control Comparison draft sent to the SLPs is one of them.

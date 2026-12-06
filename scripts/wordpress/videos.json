@@ -281,12 +281,12 @@
       "signature": "5c5b3e0570562ac5fc39194e91e6fc256ead05183e4202dbe4a80ab047d8583f",
       "seconds": 71,
       "video": {
-        "id": 25280,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/11/Conversant-3-4-Your-Goals-1.mp4"
+        "id": 25872,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-3-4-Your-Goals.mp4"
       },
       "guide": {
-        "id": 25281,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/11/Conversant-3-4-Your-Goals-Guide-1.pdf"
+        "id": 25873,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-3-4-Your-Goals-Guide.pdf"
       },
       "page": {
         "id": 24340,
@@ -614,15 +614,15 @@
       }
     },
     "3.11-taking-questions": {
-      "signature": "fa02f91fb3ce7630448cb430b24b5a6bdf4d9b6f41116e29ab74ba664fca82e5",
-      "seconds": 166,
+      "signature": "4145abbde3e47f1de3811d702311122299679e4e8548af818bb578a6d6adc0bd",
+      "seconds": 165,
       "video": {
-        "id": 25589,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/11/Conversant-3-11-Taking-Questions-After-a-Talk.mp4"
+        "id": 25874,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-3-11-Taking-Questions-After-a-Talk.mp4"
       },
       "guide": {
-        "id": 25590,
-        "url": "https://volksswitch.org/wp-content/uploads/2026/11/Conversant-3-11-Taking-Questions-After-a-Talk-Guide.pdf"
+        "id": 25875,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-3-11-Taking-Questions-After-a-Talk-Guide.pdf"
       },
       "page": {
         "id": 24988,
@@ -644,12 +644,28 @@
         "id": 25050,
         "url": "https://volksswitch.org/index.php/conversant-videos/video-2-8/"
       }
+    },
+    "3.12-using-topics": {
+      "signature": "ddb13a4a336a79b267c6e20eb903104740e723c4f2a27489c4496a663314f889",
+      "seconds": 109,
+      "video": {
+        "id": 25876,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-3-12-Using-Topics.mp4"
+      },
+      "guide": {
+        "id": 25877,
+        "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-3-12-Using-Topics-Guide.pdf"
+      },
+      "page": {
+        "id": 25881,
+        "url": "https://volksswitch.org/index.php/conversant-videos/video-3-12/"
+      }
     }
   },
   "courseMap": {
-    "signature": "d2fe5b56f8d27628e56ea28eb1d2aff0baf342d04377a0b9ff9b558528d3f4ff",
-    "id": 25048,
-    "url": "https://volksswitch.org/wp-content/uploads/2026/11/Learning-Conversant-1.pdf"
+    "signature": "1b74f7af95b8832c8d162eccffac72ec84052ab639e5107d5d6561f03cdf7ed2",
+    "id": 25878,
+    "url": "https://volksswitch.org/wp-content/uploads/2026/12/Learning-Conversant.pdf"
   },
   "choosers": {
     "1.2": {
