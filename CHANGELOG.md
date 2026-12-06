@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **My Topics now describes everything topics are for**, not only taking questions after a talk. A Brief topic is just as useful at a doctor's visit, with your medicine list or test results.
+
 ## Version 0.15.40
 
 - **Fixed: with "Use switches" turned on, Conversant could stop answering to touch**, even on the start screen after closing and reopening it. It was taking taps for mouse clicks used as switches. Touch now works alongside the switches, as it should.

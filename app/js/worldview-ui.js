@@ -437,7 +437,7 @@ function renderHome() {
         el('div', { class: 'wv-chevron', text: '›' })
     ]));
 
-    // My Topics - subjects the user takes questions on (Ken, November 9 2026). Its own
+    // My Topics - subjects with documents behind them (Ken, November 9 2026). Its own
     // row, because a topic is independent of where the user is and who they are with.
     contentEl.append(el('h3', { class: 'wv-section-title', text: 'Topics' }));
     const nt = topics.count();
@@ -445,8 +445,8 @@ function renderHome() {
         el('div', { class: 'wv-module-main' }, [
             el('div', { class: 'wv-module-title', text: 'My Topics' }),
             el('div', { class: 'wv-module-meta', text: nt
-                ? `${nt} ${nt === 1 ? 'topic' : 'topics'} you can take questions on`
-                : 'Subjects you take questions on, with the documents the answers come from' })
+                ? `${nt} ${nt === 1 ? 'topic' : 'topics'}`
+                : 'Subjects you talk about, with the documents behind them' })
         ]),
         el('div', { class: 'wv-chevron', text: '›' })
     ]));
@@ -1775,9 +1775,11 @@ function renderTopics(editingId = null) {
     contentEl.append(el('button', { class: 'wv-back', text: '‹ About Me', onclick: renderHome }));
     contentEl.append(el('h3', { class: 'wv-page-title', text: 'My Topics' }));
     contentEl.append(el('p', { class: 'wv-intro', text:
-        'Add the subjects you take questions on, such as a talk you give, and check the documents '
-        + 'your answers should come from. Documents are added in My Documents. Put the topic\'s button on the Express Panel. When '
-        + 'you tap it, each question you hear gets four answers drawn from those documents.' }));
+        'A topic lets the AI use your own documents, such as test results at a doctor\'s visit '
+        + 'or notes for a talk you give. Add the documents in My Documents, then add a topic and '
+        + 'check the ones it uses. Put the topic\'s button on the Express Panel and tap it when '
+        + 'the subject comes up. Brief topics give your usual options; in-depth topics give four '
+        + 'answers to each question.' }));
     // My Documents sits at the top of My Topics (Ken, November 26 2026): documents belong
     // to the topics concept, so they are administered inside it, not beside it.
     const docsMeta = el('div', { class: 'wv-module-meta',

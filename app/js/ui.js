@@ -640,16 +640,17 @@ export function renderExpressPanel(layoutRows, items, opts = {}) {
             return b;
         }
         if (item.type === 'topic') {
-            // A subject the user takes questions on (November 9 2026). Switched on, each
-            // question heard gets four answers drawn from the topic's documents.
+            // A topic and its documents (November 9 2026). Switched on, a brief topic lends
+            // its documents to the ordinary options and an in-depth one answers questions.
+            // The name says neither, since this renderer does not know which it is.
             const label = item.name || 'Topic';
             const ic = influencerColors.topic || {};
             const on = !!item.id && item.id === activeTopicId;
             setColor(b, ic.color, ic.tint);
             b.classList.add('ep-topic');
             if (on) b.classList.add('ep-on');
-            b.title = `Taking questions on ${label}`;
-            b.setAttribute('aria-label', `Taking questions on ${label}${on ? ' (on)' : ''}`);
+            b.title = `Topic: ${label}`;
+            b.setAttribute('aria-label', `Topic: ${label}${on ? ' (on)' : ''}`);
             b.setAttribute('aria-pressed', String(on));
             b.innerHTML = `<span class="ep-text">${escapeHtml(label)}</span>`;
             b.addEventListener('click', () => onToggleTopic && onToggleTopic(item));
