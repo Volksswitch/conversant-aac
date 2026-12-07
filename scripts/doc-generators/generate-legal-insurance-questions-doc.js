@@ -89,7 +89,8 @@ const doc = new Document({
             bullet("Conversant AAC is free, open-source software (Apache License 2.0) for people who can’t speak. It listens to the other person, uses AI to suggest replies, and speaks the one the user picks. Anyone can use it from a public website, and Volksswitch doesn’t control who does."),
             bullet("Conversant sends the other person’s speech to a speech-to-text company and the conversation text to an AI company (Anthropic). It keeps no sound. Conversations are saved as text on the user’s own device."),
             bullet("A beta test runs now with a few unpaid testers, and from about February to August 2027 with up to 15 paid testers. A USSAAC mini grant pays them: $250 each, at least $100 for one who stops early, and $150 each to up to three who help write the report. The grant pays only these stipends, not legal or insurance costs."),
-            bullet("Testers are adults who make their own legal decisions, in several states. Volksswitch gives each one an AI account and, if needed, a speech account, which Volksswitch owns and pays for. About once a week the app sends Volksswitch a report of counts and timings with the tester’s name, never words. An AI assistant helps Volksswitch read testers’ reports and messages."),
+            bullet("Testers must be adults who make their own legal decisions, and they live in several states. Volksswitch takes each tester’s word that they meet these requirements and makes no effort to check. It knows nothing about members of the public who use Conversant. Anyone who downloads and runs it is invisible to Volksswitch, so it can’t know their age, whether they have a guardian, or anything else about them."),
+            bullet("Volksswitch gives each one an AI account and, if needed, a speech account, which Volksswitch owns and pays for. About once a week the app sends Volksswitch a report of counts and timings with the tester’s name, never words. An AI assistant helps Volksswitch read testers’ reports and messages."),
             bullet("A care organization in Illinois, where one tester gets therapy, sent ten privacy and legal questions. Volksswitch answered them, declined to sign a business associate agreement (BAA), and promised to delete the weekly reports when the beta ends."),
             bullet("Two drafts are attached: “Before You Use It”, notes for every user that nobody signs, and the “Beta Tester Agreement”, which covers only what is different about the beta."),
 
@@ -119,6 +120,8 @@ const doc = new Document({
             q("The app will show the notes once at start-up, until the user taps “I understand”. Is that wording useful, and does showing it add any protection?"),
             h2("Who accepts"),
             q("Testers must be 18 or older and make their own legal decisions. Can someone who uses supported decision-making accept the agreement themselves? What if a tester has a guardian or conservator?"),
+            q("Volksswitch takes testers at their word that they’re adults who make their own legal decisions, and doesn’t check. Is that enough? What is Volksswitch’s exposure if a tester turns out not to meet the requirements?"),
+            q("Volksswitch has no way to know who in the public uses Conversant. What is its exposure if a minor, or someone with a guardian, downloads and uses it? Should the notes for every user say anything about it?"),
             q("What may a helper do? Read the agreement with the tester, type the reply for them?"),
             q("Does anyone else need to sign alongside the tester?"),
             h2("Liability"),
