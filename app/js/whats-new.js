@@ -22,6 +22,10 @@ import * as platform from './platform.js';
 // (major.minor.patch). Versions with no user-visible change simply have no key.
 // @@RELEASE_NOTES_START@@
 const RELEASE_NOTES = {
+  "0.15.42": [
+    "New, to try: a \"Just listening\" button. For when other people are talking with each other and you might want to join in. While it's on, Conversant keeps listening but says no holding phrases, and its options are ways to join in. Each set stays on screen long enough to read (8 seconds; you can change this in Settings > Conversation > Listening). Saying anything turns it off. Add the button in Settings > Express Panel and Keyboard, in the Context section.",
+    "Turning Listen off now stops the holding phrases. Conversant could still say \"I'm working on that\" several seconds after you had stopped listening. A phrase already playing finishes, and nothing more is said until you turn Listen back on."
+  ],
   "0.15.41": [
     "My Topics now describes everything topics are for, not only taking questions after a talk. A Brief topic is just as useful at a doctor's visit, with your medicine list or test results."
   ],

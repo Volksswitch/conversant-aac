@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.42
+
 - **New, to try: a "Just listening" button.** For when other people are talking with each other and you might want to join in. While it's on, Conversant keeps listening but says no holding phrases, and its options are ways to join in. Each set stays on screen long enough to read (8 seconds; you can change this in Settings > Conversation > Listening). Saying anything turns it off. Add the button in Settings > Express Panel and Keyboard, in the Context section.
 
 - **Turning Listen off now stops the holding phrases.** Conversant could still say "I'm working on that" several seconds after you had stopped listening. A phrase already playing finishes, and nothing more is said until you turn Listen back on.
