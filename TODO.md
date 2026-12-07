@@ -444,13 +444,14 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Priority: high.**
 - **Raised:** 2026-11-03 - while checking the FAQ against the documents. Ken asked for these to stay on the list. The FAQ already avoids each of them, but the published pages still say them.
 - **What is wanted:**
-  1. **Known Issues page:** still lists OpenAI as a speech service, says one-copy-at-a-time is being worked on (built October 9 2026), and was last updated September 14 2026.
+  1. *(Done: OpenAI and the one-copy item were gone by November 23 2026. On December 7 2026 the page was checked against the app and updated: "Backup settings" in place of Export, "New 4", the iPad microphone being off while the app speaks, "Just listening", iPadOS 26 for saving, Bluetooth speakers, and no more "the beta has only just started".)*
   2. *(Done November 8 2026: Private by Design now names the speech services.)*
   3. **Keeping Costs Down:** lists only Deepgram and Azure for speech, and quotes a holding phrase the app no longer uses.
   4. **Cost wording:** the home page, At a Glance and the Product Overview say a fraction of a cent per reply. The September 30 2026 measurement was about half a cent per set of options, and one turn can write several sets. The FAQ uses the measured figure.
   5. **Staying with text is now a hypothesis (Ken, November 3 2026):** the Product Overview roadmap promises symbol support, and the Staying With Text draft says we plan to get there without symbols. Both should say the question is open and will be tested.
   6. **"No license" wording:** the home page and Product Overview say "no license", meaning no fee. Now that the code has an Apache 2.0 license, that should read "no license fee". The home page's "anyone is welcome to take it and build on it" could also mention the credit requirement.
   7. **Product Overview, "In your own words":** the heading, the paragraph under it, the feature list and the glossary still say "In your own words"; the app's button says "In my own words". (Items for the connection-drop sentence, picked replies, "first option" and not-ranked options were made November 8 2026; see DOC-SYNC.)
+- **Checked December 7 2026:** items 4 to 7 are still in the Product Overview ("a small fraction of a cent per exchange", "No license", symbol support on the roadmap, "In Your Own Words"). Item 3 is the Keeping Costs Down web page, not checked.
 - **Why not now:** Ken asked for them to be listed. Each changes a published page, and they fit the next "sync docs" pass.
 
 ### Question sessions after a talk: open items from the November 8-9 2026 tests
