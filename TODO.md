@@ -225,9 +225,9 @@ the one that quietly waits forever.
 - **Still to do:**
   1. **Hear from the tester whether it helps**, and whether 8 seconds is right in a lively conversation (the setting offers 4 to 15).
   2. **Not checked with the real AI:** whether the join-in wording gives good options for an overheard conversation. Only a stand-in AI was used. Worth a live run with the tester's speakerphone transcript before anyone else is offered it.
-  3. **Both User Manuals and the Express Panel Design document**, at a "sync docs" once it is settled. Not now: the feature is a trial and may change.
+  3. **Done 2026-12-07 ("sync docs"):** the three User Manuals and six design documents describe it.
   4. **Not built: the AI noting whether the user seems to be addressed**, recorded only, to learn whether it could ever switch the holding phrases by itself.
-- **Why not now:** items 1 and 2 wait on the tester; 3 waits until the design stops moving; 4 waits on 1.
+- **Why not now:** items 1 and 2 wait on the tester; 4 waits on 1.
 
 ### A tester's iPad heard the other person only up close
 - **Raised:** 2026-11-13. The whole history (measurements, reports, decisions, next steps) is in the private tester notes, `Other/Beta Testing/Tester notes/`, because this file is public (moved 2026-12-03).
