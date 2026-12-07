@@ -79,6 +79,10 @@ Ken stopped reading the Conversation Review document a few pages in. His words: 
 
 Ken's two requirements: meet the license terms of every open source module Conversant uses, and require anyone building on it to acknowledge that the work is based on Conversant by Volksswitch. **Apache 2.0 does the second through its standard NOTICE mechanism (section 4(d)), so no custom clause was needed.** A custom clause would have stopped it being a recognized open source license. The license does not cover the Volksswitch or Conversant names (section 6). **The deployed app contains no third-party code**; the third-party packages are development and document tools, all under licenses that permit this. `tests/license.test.mjs` fails if a package arrives under a license not on its list, or if the app starts loading scripts from elsewhere. **Adding third-party code to `app/` means checking its license and carrying its notice in `NOTICE`.**
 
+## Beta tester agreement: ONE for every tester, paid or not (Ken, December 7 2026)
+
+Draft: `Documents/Conversant AAC Beta Tester Agreement (draft).docx` (generator `generate-beta-tester-agreement-doc.js`), awaiting a lawyer's review and not in use; next steps in [TODO.md](TODO.md). **The grant's planned "paid-tester agreement and consent" (grant task T11) is merged into it** (Ken: "Merge the two agreements"), so a tester accepts one document and a lawyer reviews one. Its payment section, income notice and AI-assistant line come from T11 and were already decided; add any new tester terms to this one document, never a second.
+
 ## Product Name
 The product is named **Conversant AAC** (decided June 18 2026). The name captures the product's core mission: transforming communication into conversation. "Conversant" carries both meanings simultaneously — fluent in conversation, and *in* conversation. The project/working directory continues to be called "AI-driven AAC" for continuity; the product-facing name in the app and documents is Conversant AAC. The product is free and open source.
 

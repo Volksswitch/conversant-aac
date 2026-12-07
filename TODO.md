@@ -119,12 +119,13 @@ the high and medium entries; update it whenever a priority changes or an entry c
 ### Beta tester agreement: review, then have every tester accept it
 - **Priority: high.** Before more testers join.
 - **Raised 2026-12-07 (Ken), after a care organization asked privacy and legal questions about a tester.** Volksswitch has no lawyers on staff, and nothing a tester receives says what the beta is, what Volksswitch can't promise, or that they should keep another way to communicate. Draft: `Documents/Conversant AAC Beta Tester Agreement (draft).docx`.
+- **One agreement for every tester, paid or not (Ken, 2026-12-07).** The grant's planned "paid-tester agreement and consent" (grant task T11) is merged into this draft: section 8 (Payment, with the income notice) and the line that an AI assistant helps read what testers send. Beta record decision D8.
 - **What is wanted, in order:**
-  1. A lawyer reviews it once (a volunteer lawyer program or a law school clinic would do). Also ask whether any Volksswitch insurance covers the beta.
+  1. A lawyer reviews it once (a volunteer lawyer program or a law school clinic would do). Also ask whether any Volksswitch insurance covers the beta. Ask too whether anyone else needs to sign with the tester (from grant task T11).
   2. Confirm one fact before it goes out: that the Anthropic console doesn't show the text of API requests to the account holder. The agreement only says Conversant never *sends* conversations to Volksswitch, which is true either way, but a tester or care organization may ask whether Volksswitch can see them.
   3. Send it to every current tester, not only new sign-ups, and record each "I agree" reply in the beta record.
   4. Add it to the sign-up steps ("Bringing in a new tester" in `How the beta record works.md`) and to the welcome emails, before keys are sent.
-  5. Send it to the care organization that asked, as the reply to them promised.
+  5. Send it to the care organization that asked, as the reply to them promised. (That reply was sent 2026-12-07 and passed on to the organization's management, so the promise is made.)
 - **Why not now:** it waits on the lawyer's review.
 
 ### Delete the weekly reports when the beta ends (promised in writing)
