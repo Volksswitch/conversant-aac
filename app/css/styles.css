@@ -3724,6 +3724,7 @@ dialog select {
 /* Pre-start "no API key" prompt — a visible card above Start. The status bar is
    hidden (v0.5.2), so this is how the user is told a key is missing. Amber
    "action needed" accent; informational (they can still Start without a key). */
+#beforeUsePrompt,
 #apiKeyPrompt,
 #savePrompt,
 #folderPrompt {
@@ -3736,9 +3737,52 @@ dialog select {
     padding: 1rem 1.25rem;
     text-align: center;
 }
+#beforeUsePrompt[hidden],
+#beforeUseNotes[hidden],
+#beforeUseContact[hidden],
 #apiKeyPrompt[hidden],
 #savePrompt[hidden],
 #folderPrompt[hidden] { display: none; }
+/* This card has more to say than the others, and the transcript region it sits in is
+   short (about 210px on a 1280x800 tablet). So it is wider than its siblings and puts
+   its buttons BESIDE the notes, so all of it fits without scrolling. On a narrow screen
+   the buttons wrap below. */
+#beforeUsePrompt { max-width: min(62rem, 100%); padding: 0.75rem 1.1rem; }
+#beforeUsePrompt .apikey-prompt-title { margin-bottom: 0.4rem; text-align: left; }
+.before-use-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    justify-content: center;
+}
+.before-use-body[hidden] { display: none; }
+.before-use-text { flex: 1 1 22rem; }
+/* "I understand" (or "Continue for now") across the top, the other two under it. */
+.before-use-actions {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+}
+.before-use-actions > :first-child { grid-column: 1 / -1; }
+/* The four notes read as a list, so they line up on the left inside the centered card. */
+.before-use-list {
+    text-align: left;
+    margin: 0;
+    padding-left: 1.4rem;
+    color: var(--ink);
+    line-height: 1.35;
+}
+.before-use-list li { margin-bottom: 0.2rem; }
+.before-use-contact { text-align: left; margin: 0; color: var(--ink); line-height: 1.4; }
+#beforeUseQuestionBtn,
+#beforeUseMoreBtn,
+#beforeUseEmailBtn,
+#beforeUseBackBtn {
+    background: var(--surface-raised); color: var(--warn-ink); border: 2px solid var(--slot-dispreferred);
+    padding: 0.7rem 1.4rem; border-radius: 8px; font-size: 1rem; cursor: pointer;
+}
 
 /* Shares the API-key notice's card so the pre-start screens look like one thing
    shown two ways, but in red: unlike the other notice this one is not

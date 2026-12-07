@@ -86,6 +86,7 @@ import { makeTag } from './press-again.js';
 import { SWITCH_APP_SETTINGS, changedFromStart, methodsFor } from './switch-settings.js';
 import * as audioSession from './audio-session.js';
 import * as screenMeasure from './screen-measure.js';
+import * as beforeYouUse from './before-you-use.js';
 
 // The platform verdict on partner capture (see platform.js), or null when capture
 // is expected to work. Non-null drives the pre-start warning; it does NOT by
@@ -867,6 +868,19 @@ function initApp() {
     });
     document.getElementById('folderSkipBtn').addEventListener('click', dismissFolderNotice);
     document.getElementById('saveContinueBtn').addEventListener('click', dismissSaveNotice);
+    // "Before you use Conversant" (before-you-use.js). The links open in a new tab, as the
+    // known-issues page does, so the app is never navigated away from.
+    document.getElementById('beforeUseOkBtn').addEventListener('click', () => leaveBeforeYouUse(true));
+    document.getElementById('beforeUseLaterBtn').addEventListener('click', () => leaveBeforeYouUse(false));
+    document.getElementById('beforeUseQuestionBtn').addEventListener('click', () => showBeforeUsePart(true));
+    document.getElementById('beforeUseBackBtn').addEventListener('click', () => showBeforeUsePart(false));
+    document.getElementById('beforeUseMoreBtn').addEventListener('click', () => {
+        window.open(beforeYouUse.READ_MORE_URL, '_blank', 'noopener');
+    });
+    document.getElementById('beforeUseEmailBtn').addEventListener('click', () => {
+        const subject = encodeURIComponent('A question about Conversant');
+        window.open('mailto:' + beforeYouUse.CONTACT_EMAIL + '?subject=' + subject, '_blank', 'noopener');
+    });
     ui.onListenClick(whileComposerClosed(toggleListening));
     ui.onRegenerateClick(handleRegenerate);
     ui.onSpeakClick(handleSpeakComposed);
@@ -2524,6 +2538,51 @@ async function handleStart() {
     // the user opened the app, and its remedy ("open it in Safari instead") is
     // something they may want to act on before anything else — whereas the API key
     // can be added at any time from Settings.
+    //
+    // Step 1b, ahead of all of them: "Before you use Conversant" (Ken, December 7 2026),
+    // shown until this device has answered "I understand". It goes first because it is
+    // about using the app at all, where every later step is about this session.
+    beforeYouUseStep();
+}
+
+function beforeYouUseStep() {
+    const prompt = document.getElementById('beforeUsePrompt');
+    let understood = null;
+    try { understood = storage.loadBeforeYouUseUnderstood(); } catch { /* show it */ }
+    const show = beforeYouUse.shouldShow({
+        forced: beforeYouUse.forcedByAddress(location.search), understood,
+    });
+    if (!show || !prompt) return whatsNewStep();
+    document.getElementById('beforeUseNotes').hidden = false;
+    document.getElementById('beforeUseContact').hidden = true;
+    document.getElementById('startBtn').hidden = true;   // the card carries its own controls
+    setStartScreenFooter(false);   // as for "What's new": the card needs the whole region
+    prompt.hidden = false;
+    keepStartFocus(prompt);
+}
+
+// "I understand" remembers it; "Continue for now" does not, so the notes come back next
+// launch. Either way the start sequence carries on: this is a notice, never a gate.
+function leaveBeforeYouUse(understood) {
+    if (understood) {
+        try { storage.saveBeforeYouUseUnderstood(beforeYouUse.NOTES_VERSION); }
+        catch { /* best-effort: worst case the notes show again */ }
+    }
+    document.getElementById('beforeUsePrompt').hidden = true;
+    document.getElementById('startBtn').hidden = false;
+    setStartScreenFooter(true);
+    whatsNewStep();
+}
+
+function showBeforeUsePart(contact) {
+    document.getElementById('beforeUseNotes').hidden = contact;
+    document.getElementById('beforeUseContact').hidden = !contact;
+    const a = document.activeElement;
+    if (a && a.offsetParent === null) try { a.blur(); } catch { /* gone */ }
+    keepStartFocus(document.getElementById(contact ? 'beforeUseContact' : 'beforeUseNotes'));
+}
+
+function whatsNewStep() {
     const whatsNewNotes = whatsNew.pending(APP_VERSION);
     if (whatsNewNotes.length) {
         // Step 2 — upgrade screen. The app has already re-rendered post-update, so
@@ -2700,6 +2759,7 @@ function finishStart() {
     document.getElementById('apiKeyPrompt').hidden = true;
     document.getElementById('folderPrompt').hidden = true;
     document.getElementById('savePrompt').hidden = true;
+    document.getElementById('beforeUsePrompt').hidden = true;
     // Focus left behind on the page itself counts too: closing "What's new" removes
     // the button that had it (CR-122).
     const focusInStart = !document.activeElement || document.activeElement === document.body
@@ -10307,6 +10367,16 @@ function openSettings() {
     const knownIssuesBtn = document.getElementById('knownIssuesBtn');
     if (knownIssuesBtn) knownIssuesBtn.onclick = () => {
         window.open(KNOWN_ISSUES_URL, '_blank', 'noopener');
+    };
+    // The notes for every user, readable again any time. Shown only once the notice
+    // itself is switched on, since "Before You Use It" isn't on the website before then.
+    const beforeYouUseGroup = document.getElementById('beforeYouUseGroup');
+    if (beforeYouUseGroup) {
+        beforeYouUseGroup.hidden = !(beforeYouUse.SHOW_NOTICE || beforeYouUse.forcedByAddress(location.search));
+    }
+    const beforeYouUseBtn = document.getElementById('beforeYouUseBtn');
+    if (beforeYouUseBtn) beforeYouUseBtn.onclick = () => {
+        window.open(beforeYouUse.READ_MORE_URL, '_blank', 'noopener');
     };
     copyFrom('copyUsageSummaryBtn', () => document.getElementById('usageSummaryView').value);
     copyFrom('copySystemInfoBtn', () => document.getElementById('systemInfoView').value);

@@ -738,6 +738,9 @@ const PROFILE_EXCLUDE = [...SECRET_KEYS, 'usageInputTokens', 'usageOutputTokens'
     // This device's user's consent to automatic reports (CR-075). A profile or a backup
     // must never turn it back on.
     'weeklySendEnabled',
+    // That this device's user has read the "Before you use Conversant" notes. A profile or
+    // backup given to somebody else must not skip the notes for them.
+    'beforeYouUseUnderstood',
     // The switch keys and whether the mouse buttons act as switches describe the switch
     // interface plugged into THIS device (Switch Access Design, issue 9): how the user
     // likes scanning to behave travels, the keys stay. The touch settings remembered
@@ -3115,6 +3118,18 @@ export function saveFullscreen(v) {
 // user has already seen. null until first recorded (a brand-new install, or an
 // app old enough to predate this feature) — that first run just sets a baseline
 // silently. See whats-new.js.
+// Which version of the "Before you use Conversant" notes this device answered "I
+// understand" to (before-you-use.js). null until then. Kept out of profiles and backups:
+// a backup handed to somebody else must not tell their device they have read the notes.
+export function loadBeforeYouUseUnderstood() {
+    return loadSettings().beforeYouUseUnderstood ?? null;
+}
+export function saveBeforeYouUseUnderstood(version) {
+    const settings = loadSettings();
+    settings.beforeYouUseUnderstood = version;
+    saveSettings(settings);
+}
+
 export function loadLastSeenVersion() {
     return loadSettings().lastSeenVersion ?? null;
 }

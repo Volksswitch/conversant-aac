@@ -114,6 +114,7 @@ const SHELL = [
   './js/keyguard-design.js',
   './js/keyguard-defaults.js',
   './js/screen-measure.js',
+  './js/before-you-use.js',
   './js/tablets.js',
   './js/express-editor.js',
   './js/control-phrases.js',

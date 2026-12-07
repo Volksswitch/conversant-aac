@@ -79,6 +79,39 @@
                          is a standing property of the device, identical every
                          launch, so it belongs in the user documentation rather than
                          in front of the user forever. Ken, July 30 2026.) -->
+                    <!-- "Before you use Conversant" (Ken, December 7 2026): shown once per
+                         device until the user taps "I understand", ahead of every other
+                         notice. A notice, not a gate: "I have a question" shows how to
+                         reach Volksswitch and lets them carry on. See before-you-use.js. -->
+                    <div id="beforeUsePrompt" hidden>
+                        <div id="beforeUseNotes" class="before-use-body">
+                            <div class="before-use-text">
+                                <p class="apikey-prompt-title">Before you use Conversant</p>
+                                <ul class="before-use-list">
+                                    <li>Keep your usual way to communicate nearby. Conversant can stop working.</li>
+                                    <li>Nothing is said until you tap it. Check each suggestion first.</li>
+                                    <li>Conversant listens to the people you talk with. Tell them, and follow the rules where you are.</li>
+                                    <li>Conversant is free and comes as is.</li>
+                                </ul>
+                            </div>
+                            <div class="before-use-actions">
+                                    <button id="beforeUseOkBtn" type="button" class="apikey-continue">I understand</button>
+                                    <button id="beforeUseQuestionBtn" type="button">I have a question</button>
+                                    <button id="beforeUseMoreBtn" type="button">Read more</button>
+                            </div>
+                        </div>
+                        <div id="beforeUseContact" class="before-use-body" hidden>
+                            <div class="before-use-text">
+                                <p class="apikey-prompt-title">We're glad to help.</p>
+                                <p class="before-use-contact">Email us at <span id="beforeUseEmail">ken@volksswitch.org</span>. You can carry on using Conversant meanwhile. These notes will show again next time, until you tap "I understand".</p>
+                            </div>
+                            <div class="before-use-actions">
+                                <button id="beforeUseLaterBtn" type="button" class="apikey-continue">Continue for now</button>
+                                <button id="beforeUseEmailBtn" type="button">Email us</button>
+                                <button id="beforeUseBackBtn" type="button">Back to the notes</button>
+                            </div>
+                        </div>
+                    </div>
                     <div id="whatsNewPanel" hidden></div>
                     <!-- Shown when a data folder is remembered but the browser has
                          not let the app back into it yet. The button matters: asking
@@ -1560,6 +1593,11 @@
                     <h3>Conversant AAC</h3>
                     <p class="about-version">Version <span id="aboutVersion">0.2</span> — Phase 1 Proof of Concept</p>
                     <p class="about-description">Conversant AAC gives non-speaking individuals access to real-time conversation. Generative AI presents response options within seconds of a communication partner's utterance.</p>
+                    <!-- Hidden while the notice is switched off (before-you-use.js). -->
+                    <div class="setting-group" data-help="beforeYouUse" id="beforeYouUseGroup" hidden>
+                        <label>Before you use Conversant</label>
+                        <button id="beforeYouUseBtn" type="button">Read the notes for every user</button>
+                    </div>
                     <div class="setting-group" data-help="appUpdates">
                         <label>App updates</label>
                         <button id="reloadAppBtn" type="button">Reload the app</button>
