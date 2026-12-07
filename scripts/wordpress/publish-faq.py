@@ -216,7 +216,9 @@ FAQ = [
             p('The sound isn’t saved. An online service turns it into text, and the app keeps those words with the saved conversation on the user’s device. The words also go to the AI.'),
             p('The other person doesn’t need an app, training or any special knowledge. The app can’t ask for their agreement, so telling them is up to the user. '
               'An Express Panel button says “My device listens and speaks for me” with one tap, and a short chime plays when listening starts. The Partner Card, on the documents page, is a card to print and keep on the back of the device.'),
-            p(f'Recording laws differ from place to place, and we can’t give legal advice. Partner Privacy, on the {a("docs", "documents page")}, covers what we’ve decided and why.'),
+            # A pointer to Partner Privacy was removed from the live page December 7 2026,
+            # when that document came off the documents page (it is an internal record).
+            p('Recording laws differ from place to place, and we can’t give legal advice.'),
         ]),
         ('How is the user’s information backed up?', 'backup', [
             p('“Backup settings”, in Settings, writes one file holding About Me, people, places, the Express Panel, conversations, sounds and settings. “Import settings…” puts it back or moves it to another device. '

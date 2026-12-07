@@ -47,6 +47,14 @@ the one that quietly waits forever.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
 - **Why not now:** steps 3 to 5 have dates.
 
+### Partner Privacy: decide what replaces it publicly, and fix the internal record
+- **Priority: high** (Ken, December 7 2026: "I suspect that this document would sit near the top").
+- **Raised 2026-12-07 (Ken), while answering a care organization's privacy questions.** Partner Privacy was on the public documents page but is an internal decision record: the decisions taken and rejected, open questions, and our own unchecked reading of recording and medical privacy law. It was also out of date. The same day it came off the documents page, its PDF was deleted, and the pointers to it in the FAQ and in "Your Security and Privacy" were removed. The Word file stays as the internal record.
+- **What is wanted:**
+  1. Decide whether to write a short public document for the person on the other side of the conversation, and for organizations like the one that asked: what happens to their words, in plain terms, with no design history and no legal reading. Today only the FAQ's "Is the other person being recorded?" entry and the Partner Card cover it.
+  2. Fix the internal record at its next sync: section 7.1 (an iPad closes the microphone while the app speaks, since November 13 2026), sections 6 and 12 (the diagnostic tool was rebuilt), and section 12 (the FAQ now has a partner entry).
+- **Why not now:** item 1 is Ken's decision; item 2 waits for a sync.
+
 ### Beta tester agreement: review, then have every tester accept it
 - **Raised 2026-12-07 (Ken), after a care organization asked privacy and legal questions about a tester.** Volksswitch has no lawyers on staff, and nothing a tester receives says what the beta is, what Volksswitch can't promise, or that they should keep another way to communicate. Draft: `Documents/Conversant AAC Beta Tester Agreement (draft).docx`.
 - **What is wanted, in order:**
