@@ -26,7 +26,7 @@ OUT = os.path.join(DESK, 'Beta at a Glance.html')
 
 MAX_NEEDS = 5        # Ken's page shows five at most; the rest are counted
 SOON_DAYS = 45       # how far ahead "Coming up" looks
-DATES = {'By', 'Due', 'Needed by', 'Decided on', 'Date', 'Last heard from', 'Last weekly report',
+DATES = {'By', 'Shelved until', 'Due', 'Needed by', 'Decided on', 'Date', 'Last heard from', 'Last weekly report',
          'Paid on', 'Claimed on', 'Repaid on', 'Receipt filed'}
 
 e = lambda v: html.escape('' if v is None else str(v))
@@ -147,6 +147,11 @@ def build(wb, today, answers=None, live=False):
     log = table(wb, 'Log', ['What happened', 'Date', 'Who'])
 
     far = dt.date.max
+    # On the shelf (Ken, December 7 2026): a far-off item with a "Shelved until" date stays
+    # off the page until that day, so the list holds only what is live. It is counted, never
+    # silently dropped, and it comes back on its own: nobody has to remember to take it down.
+    shelf = [r for r in needs if r.get('Shelved until') and r['Shelved until'] > today]
+    needs = [r for r in needs if r not in shelf]
     needs.sort(key=lambda r: r['By'] or far)
     finished = [('Needs Ken', r, r['What']) for r in needs if marked('Needs Ken', r)]
     needs = [r for r in needs if not marked('Needs Ken', r)]
@@ -156,6 +161,10 @@ def build(wb, today, answers=None, live=False):
                 + (f' &middot; {e(r["Who can help"])}' if r['Who can help'] else '') + '</div>'
                 + act('Needs Ken', r, r['What'], answers, live) + '</li>')
     needs_html = f'<ol>{"".join(map(need, needs[:MAX_NEEDS]))}</ol>' if needs else '<p>Nothing needs you right now.</p>'
+    if shelf:
+        back = min(r['Shelved until'] for r in shelf)
+        needs_html += (f'<p class="muted">{len(shelf)} on the shelf until nearer '
+                       f'{"its" if len(shelf) == 1 else "their"} date. The next comes back {day(back, today)}.</p>')
     more = len(needs) - MAX_NEEDS
     if more > 0:
         needs_html += (f'<details><summary>{more} more, not as soon</summary>'
