@@ -3609,11 +3609,11 @@ on is neither), when a new partner turn starts (`endTurn` in `startFreshListenin
 when the conversation ends. **Do not reset the count in `arm()` or `stop()`**: both run
 inside a turn, and that is exactly the bug.
 
-**FOUR THINGS SILENCE THEM, and each exists for its own reason:**
+**FIVE THINGS SILENCE THEM, and each exists for its own reason:**
 
 **⚠ A PHRASE ALREADY PLAYING ALWAYS FINISHES (Ken, October 9 2026), superseding the
 July 2026 rule that a speaking button cuts it off.** Ken: *"one phrase stepped on by
-another makes both difficult to understand."* The four things below end the LADDER (no
+another makes both difficult to understand."* The five things below end the LADDER (no
 further phrase starts); none of them cuts off the phrase in progress. The user's own
 statement waits for it (`placeholders.whenDone`, capped at 4 seconds, read in
 `speakUserStatement`) and then a further half second, or it sounds like the end of the
@@ -3627,10 +3627,15 @@ Only End conversation and pausing practice silence speech at once (`tts.cancel()
 3. **The partner resuming** (`handlePartnerResumed`) aborts it, so nothing is spoken
    over them; the next pause re-arms it, keeping the turn's count (see above).
 4. **A repair-initiator turn** ("What?") — the one turn that warrants none.
+5. **Turning Listen off** (Ken, December 7 2026: "Yes, stop them"). A tester's two
+   reports each had a holding phrase play about 10 seconds after he turned Listen off;
+   the app should not keep talking for someone who has stopped listening. Listen on and
+   a later pause start them again, with the turn's count kept, because a Listen stop is
+   still a pause in the partner's turn (August 5 2026), not its end.
 
-**⚠ THERE IS DELIBERATELY NO FIFTH — "In my own words" DOES NOT SILENCE THEM
-(Ken, August 25 2026, REVERSING his own August 20 2026 instruction).** A fifth silencer
-was added then and removed now, and the reversal is the entry worth keeping because the
+**⚠ "In my own words" DOES NOT SILENCE THEM
+(Ken, August 25 2026, REVERSING his own August 20 2026 instruction).** A silencer for it
+was added then and removed, and the reversal is the entry worth keeping because the
 reasoning generalizes. **Ken's rule: COMPOSING IS THE EQUIVALENT OF READING THE OFFERED
 CARDS, so it follows the same placeholder rules.** Both are the user deciding what to
 say while the other person waits, and filling exactly that gap is the whole purpose of a

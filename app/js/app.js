@@ -2721,6 +2721,13 @@ function toggleListening() {
     if (isListening) {
         // Manual stop: disarm auto-resume until the user starts again.
         manualListenArmed = false;
+        // TURNING LISTEN OFF ENDS THE HOLDING PHRASES (Ken, December 7 2026: "Yes, stop
+        // them"). A tester's two reports each had a holding phrase play about 10 seconds
+        // after he turned Listen off: the app should not keep talking for someone who has
+        // stopped listening. A phrase already playing still finishes (stop() leaves it),
+        // and the epoch keeps an AI answer still on its way from starting the ladder again.
+        // Listen on and a later pause start them again, with the turn's count kept.
+        abortPlaceholders();
         // A HOLDING PHRASE ALWAYS FINISHES (Ken, October 9 2026). On an iPad, closing
         // the microphone changes the device's sound setup and cut off whatever was
         // playing, so the phrase stopped mid-word. The button goes off at once and

@@ -161,6 +161,19 @@ test('"New N" with nothing to answer asks for things to say, never silently retu
     assert.match(body, /if \(tour\) return;/, 'the button tour never calls the AI');
 });
 
+// Ken, December 7 2026: a manual Listen off ends the holding phrases for that turn. A
+// tester's reports each had one play about 10 seconds after he turned Listen off.
+test('turning Listen off ends the holding phrases, before any wait for one to finish', () => {
+    const code = appSource.replace(/\/\*[\s\S]*?\*\//g, ' ').split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
+    const start = code.indexOf('function toggleListening');
+    const body = code.slice(start, code.indexOf('\n}\n', start));
+    const stopBranch = body.slice(body.indexOf('if (isListening)'));
+    const abort = stopBranch.indexOf('abortPlaceholders()');
+    assert.ok(abort > -1, 'the stop branch must call abortPlaceholders()');
+    assert.ok(abort < stopBranch.indexOf('placeholders.isPlaying()'),
+        'it must run before the early return that waits for a playing phrase, or that path keeps the ladder going');
+});
+
 test('the placeholder gate covers speech only, never an open composer', () => {
     // To the end of the LINE, not to the first ')': the argument is an arrow function,
     // so a lazy paren match stops at its own empty parameter list and captures nothing.

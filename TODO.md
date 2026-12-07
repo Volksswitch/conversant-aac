@@ -221,8 +221,8 @@ the one that quietly waits forever.
 ### Overhearing a conversation between others: the app acts as if it is being spoken to
 - **Raised 2026-12-05, from a tester's problem report.** His wife was on a speakerphone call with their daughter; he wanted to join in. "Conversant is picking up both of them into one long sentence. Can't really jump into the conversation using the app." In 52 seconds: one partner turn holding everything both of them said, 13 pauses, 13 requests to the AI, and 6 sets of suggestions replaced before he could use one. The app also spoke a holding phrase ("I'm working on that.") into their call, because holding phrases assume the user owes a reply.
 - **What it might be:** a way to say "I'm only listening for now", in which the transcript still fills but no holding phrases play (and perhaps no suggestions are asked for) until the user asks for options or taps something. Related: no speaker separation yet, so nothing can tell "talking to me" from "talking near me".
-- **Separate, smaller question, seen in both of that day's reports:** a holding phrase played about 10 seconds AFTER the user turned Listen off. Turning Listen off does not stop the holding phrases (since August 5 2026 a Listen stop is a pause, not the end of the partner's turn). Claude's recommendation: a manual Listen off ends the holding phrases for that turn, since the app should not keep talking for someone who has stopped listening.
-- **Why not now:** both need Ken's decision; the first is a new kind of use, not a fault in the current one.
+- **Done 2026-12-07 (Ken: "Yes, stop them"):** a holding phrase played about 10 seconds after the user turned Listen off, in both of that day's reports. Turning Listen off now ends the holding phrases for that turn.
+- **Why not now:** it needs Ken's decision, and it is a new kind of use, not a fault in the current one.
 
 ### A tester's iPad heard the other person only up close
 - **Raised:** 2026-11-13. The whole history (measurements, reports, decisions, next steps) is in the private tester notes, `Other/Beta Testing/Tester notes/`, because this file is public (moved 2026-12-03).

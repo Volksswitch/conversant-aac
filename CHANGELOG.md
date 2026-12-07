@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Turning Listen off now stops the holding phrases.** Conversant could still say "I'm working on that" several seconds after you had stopped listening. A phrase already playing finishes, and nothing more is said until you turn Listen back on.
+
 ## Version 0.15.41
 
 - **My Topics now describes everything topics are for**, not only taking questions after a talk. A Brief topic is just as useful at a doctor's visit, with your medicine list or test results.
