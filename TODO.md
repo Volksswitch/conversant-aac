@@ -47,6 +47,16 @@ the one that quietly waits forever.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
 - **Why not now:** steps 3 to 5 have dates.
 
+### Beta tester agreement: review, then have every tester accept it
+- **Raised 2026-12-07 (Ken), after a care organization asked privacy and legal questions about a tester.** Volksswitch has no lawyers on staff, and nothing a tester receives says what the beta is, what Volksswitch can't promise, or that they should keep another way to communicate. Draft: `Documents/Conversant AAC Beta Tester Agreement (draft).docx`.
+- **What is wanted, in order:**
+  1. A lawyer reviews it once (a volunteer lawyer program or a law school clinic would do). Also ask whether any Volksswitch insurance covers the beta.
+  2. Confirm one fact before it goes out: that the Anthropic console doesn't show the text of API requests to the account holder. The agreement only says Conversant never *sends* conversations to Volksswitch, which is true either way, but a tester or care organization may ask whether Volksswitch can see them.
+  3. Send it to every current tester, not only new sign-ups, and record each "I agree" reply in the beta record.
+  4. Add it to the sign-up steps ("Bringing in a new tester" in `How the beta record works.md`) and to the welcome emails, before keys are sent.
+  5. Send it to the care organization that asked, as the reply to them promised.
+- **Why not now:** it waits on the lawyer's review.
+
 ### Delete the weekly reports when the beta ends (promised in writing)
 - **Raised 2026-12-07 (Ken), in the reply to a care organization's privacy questions about a tester.** The reply says Volksswitch keeps the weekly reports until the beta ends, then deletes them. That covers the beta Google Sheet (all tabs) and any exported copies of it (Downloads, `Reports/`).
 - **The same reply also stated:** Volksswitch won't sign a BAA, and the beta's Anthropic and Deepgram accounts aren't enrolled in any program that shares data for training. Keep both true, or tell that organization if either changes.
