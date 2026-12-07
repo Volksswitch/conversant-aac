@@ -533,6 +533,7 @@ export function renderExpressPanel(layoutRows, items, opts = {}) {
     const {
         categories = {}, influencerColors = {},
         activePartnerId = null, activeFeelingId = null, activePlaceId = null, activeTopicId = null,
+        justListening = false, onToggleListening,
         onSpeak, onTogglePartner, onToggleFeeling, onTogglePlace, onToggleTopic, onInMyOwnWords,
         // Choice chips take the leading cells for exactly as long as the partner has
         // a closed set on the table, and only as many cells as there are choices
@@ -654,6 +655,19 @@ export function renderExpressPanel(layoutRows, items, opts = {}) {
             b.setAttribute('aria-pressed', String(on));
             b.innerHTML = `<span class="ep-text">${escapeHtml(label)}</span>`;
             b.addEventListener('click', () => onToggleTopic && onToggleTopic(item));
+            return b;
+        }
+        if (item.type === 'listening') {
+            // "Just listening" (December 7 2026): the user is overhearing, not being
+            // spoken to. A switch, like the other Context buttons; it never speaks.
+            setColor(b);
+            b.classList.add('ep-listening');
+            if (justListening) b.classList.add('ep-on');
+            b.title = 'Just listening: no holding phrases, and options for joining in';
+            b.setAttribute('aria-label', `Just listening${justListening ? ' (on)' : ''}`);
+            b.setAttribute('aria-pressed', String(justListening));
+            b.innerHTML = '<span class="ep-text">Just listening</span>';
+            b.addEventListener('click', () => onToggleListening && onToggleListening(item));
             return b;
         }
         if (item.type === 'feeling') {

@@ -190,6 +190,18 @@ function addAudio(band) {
 
 function addContext(type) {
     const list = bandList('context').slice();
+    // One "Just listening" button is all anybody needs: a second would only be a
+    // second place for the same switch, so adding again selects the one there is.
+    if (type === 'listening') {
+        const there = list.find((x) => x && x.type === 'listening');
+        if (there) { pickedId = there.id; render(); revealPicked(); return; }
+        list.push({ id: makeId(), type: 'listening' });
+        pickedId = list[list.length - 1].id;
+        saveBand('context', list);
+        render();
+        revealPicked();
+        return;
+    }
     const item = type === 'partner' ? { id: makeId(), type: 'partner', name: '' }
         : type === 'place' ? { id: makeId(), type: 'place', name: '' }
             : type === 'topic' ? { id: makeId(), type: 'topic', name: '' }
@@ -286,6 +298,7 @@ function labelOf(item) {
         const t = item.topicId ? topics.getTopic(item.topicId) : null;
         return String((t && t.name) || item.name || '').trim();
     }
+    if (item.type === 'listening') return 'Just listening';
     return String(item.text || item.label || item.name || '').trim();
 }
 
@@ -534,7 +547,13 @@ function contextRow(item) {
     // the last row that was TAPPED (CR-112).
     row.addEventListener('focusin', () => markPicked(row, item.id));
     row.appendChild(el('span', 'ee-kind', item.type === 'partner' ? 'Partner'
-        : item.type === 'place' ? 'Place' : item.type === 'topic' ? 'Topic' : 'Feeling'));
+        : item.type === 'place' ? 'Place' : item.type === 'topic' ? 'Topic'
+            : item.type === 'listening' ? 'Switch' : 'Feeling'));
+    // "Just listening" has nothing to set: its face and what it does are fixed.
+    if (item.type === 'listening') {
+        row.appendChild(el('span', 'ee-fixed-label', 'Just listening'));
+        return row;
+    }
 
     const save = (patch) => {
         const list = bandList('context').slice();
@@ -791,12 +810,13 @@ function situationName(partnerId, placeId) {
 function contextSection(composed) {
     return section('context', 'Context — describing the conversation context', (body) => {
         body.appendChild(el('p', 'ee-note',
-            'Partners, places, topics and feelings, always in that order. This is also where the choices the other person offers appear, at the far end, for one exchange.'));
+            'Partners, places, topics, Just listening and feelings, always in that order. This is also where the choices the other person offers appear, at the far end, for one exchange.'));
         body.appendChild(toolbar('context', [
             mkBtn('Add a partner', 'ee-add', () => addContext('partner')),
             mkBtn('Add a place', 'ee-add', () => addContext('place')),
             mkBtn('Add a topic', 'ee-add', () => addContext('topic')),
             mkBtn('Add a feeling', 'ee-add', () => addContext('feeling')),
+            mkBtn('Add Just listening', 'ee-add', () => addContext('listening')),
         ]));
         const list = el('div', 'ee-list');
         const items = bandList('context');

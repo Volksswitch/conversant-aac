@@ -246,6 +246,18 @@ let manualListenArmed = false;
 let activePartner = null;
 let activeFeeling = null;
 let activePlace = null;
+// "JUST LISTENING" (Ken, December 7 2026). The user is overhearing other people, not
+// being spoken to, and may want to join in. While it is on: no holding phrases
+// (placeholders.setQuiet), the options are ways to join in (buildSituationBlock), and
+// a new set replaces the one on screen no faster than the "keep options up" setting
+// (requestOptions). Saying anything turns it off (speakUserStatement), and so does End
+// conversation. Without telling speakers apart the app cannot know who is being
+// addressed, so the user says so.
+let justListening = false;
+let jlTimer = null;      // a request waiting for the set on screen to have been up long enough
+let jlBusy = false;      // a request is on its way
+let jlAgain = false;     // the other people said more while it was on its way
+let jlShownAt = 0;       // when the set on screen arrived
 // The TOPIC switched on (November 9 2026): while one is, each question gets four
 // answers drawn from its documents. Cleared at End conversation, like a partner.
 let activeTopic = null;
@@ -333,6 +345,8 @@ let azureRefetchTimer = null;
 // goodbye cards back, or turn the microphone on after End. Every caller stops on false.
 let conversationEpoch = 0;
 async function speakUserStatement(text, { announce = false, display = null } = {}) {
+    // Saying anything means the user has joined the conversation (Just listening).
+    if (justListening) setJustListening(false);
     const epoch = conversationEpoch;
     const mine = ++statementSeq;
     speakingUserStatement = true;
@@ -2124,8 +2138,72 @@ async function handleSilencePeriod(text) {
     // the AI). The first of a turn comes the initial delay after a pause; later pauses
     // in the same turn wait the subsequent delay and count toward "Maximum per turn"
     // (Ken, November 13 2026). generateOptions only confirms or cancels it.
+    // While Just listening, arm() does nothing (placeholders.setQuiet).
     placeholders.arm();
+    if (justListening) { requestOptionsWhileListening(); return; }
     await generateOptions(text);
+}
+
+/*
+ * Just listening: ask for a new set only once the set on screen has been up for the
+ * "keep options up" time (Ken, December 7 2026). A pause that comes sooner is held, not
+ * dropped: when the time is up the app asks once, with everything heard by then. The
+ * decision itself is convLogic.justListeningWait, which is unit-tested.
+ */
+function requestOptionsWhileListening() {
+    if (!justListening || jlTimer) return;   // one already waiting will use the newest words
+    const wait = convLogic.justListeningWait({
+        now: Date.now(), shownAt: jlShownAt,
+        holdMs: storage.loadJustListeningHold() * 1000, busy: jlBusy,
+    });
+    if (wait === null) { jlAgain = true; return; }
+    jlTimer = setTimeout(async () => {
+        jlTimer = null;
+        if (!justListening || !currentPartnerText) return;
+        jlBusy = true;
+        try { await generateOptions(currentPartnerText); }
+        finally {
+            jlBusy = false;
+            jlShownAt = Date.now();
+        }
+        if (jlAgain) { jlAgain = false; requestOptionsWhileListening(); }
+    }, wait);
+}
+
+// The panel's "Just listening" button, so a lit one is kept in view like any lit button.
+function listeningButtonId() {
+    const it = (expressPanel.getModel().context || []).find((x) => x && x.type === 'listening');
+    return it ? it.id : null;
+}
+
+function resetJustListeningTiming() {
+    if (jlTimer) { clearTimeout(jlTimer); jlTimer = null; }
+    jlAgain = false;
+    jlShownAt = 0;
+}
+
+function setJustListening(on) {
+    if (justListening === !!on) return;
+    justListening = !!on;
+    placeholders.setQuiet(justListening);
+    resetJustListeningTiming();
+    storage.logEvent(justListening ? 'just listening on' : 'just listening off');
+    renderExpressPanel();
+}
+
+/*
+ * The "Just listening" button. Switching it ON re-asks the AI, so the options on screen
+ * become ways to join in; switching it OFF does not, the same rule as the rest of the
+ * Context band. A pause after it is off gets ordinary options and holding phrases again.
+ */
+async function handleToggleListening(item) {
+    if (editedInSettings(item)) return;
+    setJustListening(!justListening);
+    // Switching on re-asks the AI below; a pause meanwhile waits for that set rather
+    // than overtaking it.
+    if (justListening && currentPartnerText) jlShownAt = Date.now();
+    ui.setStatus(justListening ? 'Just listening' : 'Listening normally');
+    await noteContextSet('listening', justListening);
 }
 
 // Audio uploaded to the paid transcription service, in seconds. Reported per
@@ -4745,6 +4823,9 @@ function showPalette(cards, kind = 'ai') {
     // only way to know what was on screen without every caller reporting it. Used by
     // the Wrap up toggle to put back exactly what it covered.
     shownCards = { cards, kind };
+    // Just listening times each set from when it appeared, whatever brought it (a
+    // pause, New 4, Reframe, a Context tap), so none is replaced before it can be read.
+    if (justListening) jlShownAt = Date.now();
     // ⚠ ANY palette that is not the wind-down statements ends the wrap-up, so the latch
     // is cleared HERE rather than at each of the paths that can do it - speaking a
     // wind-down (which moves on to the goodbyes), the other person talking again, a
@@ -5550,6 +5631,12 @@ async function handleEndConversation() {
 function clearInfluencers() {
     activePartner = null;
     activeFeeling = null;
+    // Just listening ends with the conversation, like a partner. Set directly rather
+    // than through setJustListening: the render below covers the panel, and logging an
+    // event here would start a conversation record for one that has just ended.
+    justListening = false;
+    placeholders.setQuiet(false);
+    resetJustListeningTiming();
     activeTopic = null;   // like a partner (Ken, November 9 2026)
     llm.setTopicDocs([]); topicDocsKey = '';   // and its documents with it
     // EVERY goal goes, whichever list it came from. A conversation goal is a property
@@ -6078,6 +6165,7 @@ function composedPanel(ctx = null) {
             place && place.id,
             !ctx && activeTopic && activeTopic.id,
             feeling && feeling.id,
+            !ctx && justListening && listeningButtonId(),
             ...goalKeys,
         ].filter(Boolean),
         paging: expressPaging ? { ...expressPaging, scope: storage.loadExpressMoreScope() } : null,
@@ -6284,6 +6372,8 @@ function drawExpressPanel() {
         activeFeelingId: activeFeeling ? activeFeeling.id : null,
         activePlaceId: activePlace ? activePlace.id : null,
         activeTopicId: activeTopic ? activeTopic.id : null,
+        justListening,
+        onToggleListening: handleToggleListening,
         onSpeak: handleSpeakExpressItem,
         onTogglePartner: handleTogglePartner,
         onToggleFeeling: handleToggleFeeling,
@@ -6393,6 +6483,11 @@ function buildSituationBlock() {
         lines.push(`Right now the user is trying to ${many
             ? `achieve these things in this conversation, most important first: ${list}. Let the earlier ones win where they pull against a later one.`
             : `achieve this in this conversation: ${list}.`} Let ${many ? 'them' : 'it'} shape WHICH of several possible responses you suggest and how they are worded - ${many ? 'none of them is' : 'it is not'} a topic to raise, so never state ${many ? 'any of them' : 'it'} and never suggest a response that is ABOUT ${many ? 'one of them' : 'it'} unless the partner raises it first.`);
+    }
+    // JUST LISTENING (Ken, December 7 2026): the user is overhearing, not being spoken
+    // to, so nothing is owed. Offer ways to JOIN IN rather than answers.
+    if (justListening) {
+        lines.push('The user is NOT being spoken to: they are overhearing other people talk with each other and may want to join in. What you see as the partner\'s turn may mix several speakers. Do not answer questions that were asked of someone else. Keep the four kinds of reply, but make every one a natural way for the user to join in about what is being discussed: a short comment, a reaction, a different view, or a question to the group.');
     }
     if (activeFeeling && activeFeeling.text) {
         lines.push(`The user is currently feeling ${activeFeeling.text.toLowerCase()}. Let this color the tone of the suggested responses, while keeping them authentic to the user.`);
@@ -9988,6 +10083,7 @@ function openSettings() {
     const cardTextModeInput = document.getElementById('cardTextModeInput');
     const commandLabelsInput = document.getElementById('commandLabelsInput');
     const choiceChipMaxInput = document.getElementById('choiceChipMaxInput');
+    const justListeningHoldInput = document.getElementById('justListeningHoldInput');
 
     showRedactedKey(apiKeyInput, storage.loadApiKey());
     populateVoiceSelect();
@@ -10000,6 +10096,7 @@ function openSettings() {
     cardTextModeInput.value = storage.loadCardTextMode();
     commandLabelsInput.value = storage.loadCommandLabels();
     choiceChipMaxInput.value = storage.loadChoiceChipMax();
+    justListeningHoldInput.value = storage.loadJustListeningHold();
     const keyboardMode = storage.loadKeyboardMode();
     const keyboardRadio = document.querySelector(`input[name="keyboardMode"][value="${keyboardMode}"]`);
     if (keyboardRadio) keyboardRadio.checked = true;
@@ -11416,6 +11513,7 @@ function openSettings() {
         ui.setCommandLabelMode(commandLabelsInput.value);
         applyListenAvailability();   // keeps a disabled Listen button's explanation
     };
+    justListeningHoldInput.onchange = () => storage.saveJustListeningHold(justListeningHoldInput.value);
     choiceChipMaxInput.onchange = () => {
         storage.saveChoiceChipMax(choiceChipMaxInput.value);
         renderExpressPanel();

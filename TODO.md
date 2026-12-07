@@ -220,9 +220,14 @@ the one that quietly waits forever.
 
 ### Overhearing a conversation between others: the app acts as if it is being spoken to
 - **Raised 2026-12-05, from a tester's problem report.** His wife was on a speakerphone call with their daughter; he wanted to join in. "Conversant is picking up both of them into one long sentence. Can't really jump into the conversation using the app." In 52 seconds: one partner turn holding everything both of them said, 13 pauses, 13 requests to the AI, and 6 sets of suggestions replaced before he could use one. The app also spoke a holding phrase ("I'm working on that.") into their call, because holding phrases assume the user owes a reply.
-- **What it might be:** a way to say "I'm only listening for now", in which the transcript still fills but no holding phrases play (and perhaps no suggestions are asked for) until the user asks for options or taps something. Related: no speaker separation yet, so nothing can tell "talking to me" from "talking near me".
+- **Built 2026-12-07 (Ken: "write it up and implement it"): a "Just listening" button** for the Context band. The decision and how it works are in CLAUDE.md, "Just listening". Offered to the tester as something to try.
 - **Done 2026-12-07 (Ken: "Yes, stop them"):** a holding phrase played about 10 seconds after the user turned Listen off, in both of that day's reports. Turning Listen off now ends the holding phrases for that turn.
-- **Why not now:** it needs Ken's decision, and it is a new kind of use, not a fault in the current one.
+- **Still to do:**
+  1. **Hear from the tester whether it helps**, and whether 8 seconds is right in a lively conversation (the setting offers 4 to 15).
+  2. **Not checked with the real AI:** whether the join-in wording gives good options for an overheard conversation. Only a stand-in AI was used. Worth a live run with the tester's speakerphone transcript before anyone else is offered it.
+  3. **Both User Manuals and the Express Panel Design document**, at a "sync docs" once it is settled. Not now: the feature is a trial and may change.
+  4. **Not built: the AI noting whether the user seems to be addressed**, recorded only, to learn whether it could ever switch the holding phrases by itself.
+- **Why not now:** items 1 and 2 wait on the tester; 3 waits until the design stops moving; 4 waits on 1.
 
 ### A tester's iPad heard the other person only up close
 - **Raised:** 2026-11-13. The whole history (measurements, reports, decisions, next steps) is in the private tester notes, `Other/Beta Testing/Tester notes/`, because this file is public (moved 2026-12-03).

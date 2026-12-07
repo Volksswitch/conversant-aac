@@ -154,6 +154,19 @@ function delayForNext(settings) {
 let userSpeaking = () => false;
 export function setUserSpeakingGate(fn) { userSpeaking = typeof fn === 'function' ? fn : () => false; }
 
+// QUIET: the user is only listening to other people talk ("Just listening", Ken,
+// December 7 2026), so nothing is owed and no holding phrase may start. A holding phrase
+// says "I heard you and I'm working on it", which spoken into somebody else's
+// conversation is an interruption. Turning it on ends the ladder; arm() and start() do
+// nothing while it is on. "Hold on" (phraseOnDemand) is the user acting and is not
+// affected. Turning it off starts nothing: the next pause does.
+let quiet = false;
+export function setQuiet(on) {
+    quiet = !!on;
+    if (quiet) stop();
+}
+export function isQuiet() { return quiet; }
+
 // Told when a placeholder is actually about to be spoken, with its position in the
 // ladder. Reporting only — the app uses it to count how often the floor-holding
 // phrases are heard, which is otherwise invisible and is the number behind "do
@@ -246,6 +259,7 @@ export function phraseOnDemand() {
 // other one.
 export function arm() {
     if (timer) { clearTimeout(timer); timer = null; }
+    if (quiet) { active = false; armed = false; return; }
     armed = true;
     armTime = Date.now();
     // Neither the count nor lastIndex is reset here. The count runs for the whole
@@ -270,7 +284,7 @@ export async function start() {
     const settings = storage.loadPlaceholderSettings();
     const { maxPlaceholders } = settings;
     // 0 = the user wants no placeholders at all (they read as artificial).
-    if (maxPlaceholders === 0) { stop(); return; }
+    if (maxPlaceholders === 0 || quiet) { stop(); return; }
     if (active) { armed = false; return; }   // arm() is already driving the ladder
     // A turn that has had its maximum: arm() scheduled nothing on purpose, and this
     // confirm must not schedule one behind its back.

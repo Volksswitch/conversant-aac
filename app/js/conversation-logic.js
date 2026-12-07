@@ -248,3 +248,20 @@ export function historyForRequest(history, partnerText, promotedIdx = -1, promot
     }
     return [...base, { role: 'partner', text: partnerText }];
 }
+
+/*
+ * "JUST LISTENING" - how long to wait before asking the AI for a new set (Ken, December
+ * 7 2026). The user is overhearing other people, so no reply is owed and there is no
+ * four-second silence to beat; what matters is that a set stays up long enough to read.
+ * A tester's minute with two people talking had 13 requests and 6 replaced sets.
+ *
+ * Returns the milliseconds to wait (0 = ask now), or null when a request is already on
+ * its way: the caller asks again when it returns, using everything heard by then. A
+ * pause that comes too soon is never dropped, only held until the set on screen has
+ * been up for holdMs.
+ */
+export function justListeningWait({ now, shownAt, holdMs, busy }) {
+    if (busy) return null;
+    if (!shownAt) return 0;
+    return Math.max(0, shownAt + holdMs - now);
+}

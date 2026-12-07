@@ -785,6 +785,7 @@ const SETTING_RULES = {
     placeholderEaseOff:  { label: 'Wait longer each exchange', check: numberIn(0, 30) },
     doubleTapMs:         { label: 'Time allowed between the two taps', check: numberIn(100, 5000) },
     choiceChipMax:       { label: 'Most choice buttons in the Express Panel', check: wholeIn(0, 4) },
+    justListeningHold:   { label: 'Keep options up when just listening', check: numberIn(2, 60) },
     responsesPerCategory: { label: 'Suggestions per category', check: wholeIn(1, 2) },
     buttonGapPos:        { label: 'Button spacing', check: numberIn(0, 100) },
     buttonGapMm:         { label: 'Button spacing', check: numberIn(0, 5) },
@@ -2362,6 +2363,22 @@ export function saveChoiceChipMax(n) {
     const settings = loadSettings();
     const v = Number(n);
     settings.choiceChipMax = Number.isFinite(v) && v >= 0 && v <= 4 ? Math.floor(v) : 4;
+    saveSettings(settings);
+}
+
+// --- Just listening (Ken, December 7 2026) ---
+// While the user is only overhearing other people, the shortest time, in seconds, a
+// set of options stays on screen before a newer one replaces it. 8 is a tester's
+// measured time to read and choose (7.8 seconds).
+export const JUST_LISTENING_HOLDS = [4, 6, 8, 10, 15];
+export function loadJustListeningHold() {
+    const n = Number(loadSettings().justListeningHold);
+    return JUST_LISTENING_HOLDS.includes(n) ? n : 8;
+}
+export function saveJustListeningHold(n) {
+    const settings = loadSettings();
+    const v = Number(n);
+    settings.justListeningHold = JUST_LISTENING_HOLDS.includes(v) ? v : 8;
     saveSettings(settings);
 }
 

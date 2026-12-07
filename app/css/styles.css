@@ -2678,6 +2678,7 @@ body.opts-grid-below #responseArea { flex-direction: column; }
 .ep-btn.ep-band-context.ep-partner,
 .ep-btn.ep-band-context.ep-place,
 .ep-btn.ep-band-context.ep-topic,
+.ep-btn.ep-band-context.ep-listening,
 .ep-btn.ep-band-context.ep-feeling {
     background: var(--band-tint);
     color: var(--ink);
@@ -5620,6 +5621,7 @@ body.switch-access-on :is(button, summary, select, [role="button"], .settings-ta
     .ep-btn.ep-band-context.ep-partner:hover,
     .ep-btn.ep-band-context.ep-place:hover,
     .ep-btn.ep-band-context.ep-topic:hover,
+    .ep-btn.ep-band-context.ep-listening:hover,
     .ep-btn.ep-band-context.ep-feeling:hover {
         background: var(--surface-raised);
         color: var(--ink);

@@ -487,7 +487,11 @@ export function litFirst(list, litIds) {
  * find a partner button without reading the whole band, and because it makes the FAR
  * END predictable, which is where the partner's offered choices land.
  */
-export const CONTEXT_ORDER = ['partner', 'place', 'topic', 'feeling'];
+// 'listening' is the "Just listening" switch (December 7 2026): it describes the
+// situation (the user is overhearing, not being spoken to), so it is Context; it sits
+// before the feelings so the partner's offered choices, which cover the far end, reach
+// it last.
+export const CONTEXT_ORDER = ['partner', 'place', 'topic', 'listening', 'feeling'];
 
 export function sortContext(list) {
     return (list || []).filter(Boolean).slice().sort((x, y) => {

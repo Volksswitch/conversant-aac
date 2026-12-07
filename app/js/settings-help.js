@@ -99,6 +99,7 @@ const HELP = {
     "cardTextModeInput": "Chooses whether each response option shows the full response, a short version of it, or both together.",
     "commandLabelsInput": "Puts a short word on each command bar button in place of its picture. The buttons stay exactly where they are.",
     "choiceChipMaxInput": "How many of the other person's choices can appear as buttons on your Express Panel.",
+    "justListeningHoldInput": "When you are only listening to other people talk, the shortest time a set of options stays on screen before newer ones replace it.",
     "silenceThresholdInput": "How long the other person has to pause before the app asks the AI for suggestions. Zero means as soon as it hears them stop.",
     "autoRelistenInput": "Start listening again on its own after you speak, so you need not press Listen every time.",
     "listenChimeInput": "Play a short tone when listening begins, so the other person knows the app is listening.",

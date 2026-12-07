@@ -3673,6 +3673,17 @@ others happen to be downstream of it.
 
 ---
 
+## "Just listening": overhearing other people, not being spoken to (Ken, December 7 2026), BUILT, in trial
+
+A tester's wife was on a speakerphone call with their daughter and he wanted to join in. Everything both of them said became one partner turn, the AI was asked 13 times in 52 seconds, 6 sets of options were replaced before he could use one, and a holding phrase was spoken into their call. **The app assumes anyone it hears is talking to the user, and without telling speakers apart it cannot know otherwise** (who is addressed is mostly decided by gaze, which the device cannot see, and a name in a sentence is a weak signal). So the user says so.
+
+- **A Context band button, "Just listening"** (`{type:'listening'}`, added in Settings > Express Panel and Keyboard > Context; one per panel; it never speaks). It describes the situation, so it is Context (the September 10 2026 band rule). `CONTEXT_ORDER` puts it after topics and before feelings.
+- **While it is on:** no holding phrases (`placeholders.setQuiet`; "Hold on" still works); the AI is told the user is overhearing and to make every option a way to join in (`buildSituationBlock`, uncached); and a new set replaces the one on screen no sooner than **Settings > Conversation > Listening > "When just listening, keep options up at least"** (`justListeningHold`, 4/6/8/10/15 s, default 8, a tester's measured time to read and choose). A pause that comes sooner is held, not dropped: when the time is up the app asks once with everything heard (`requestOptionsWhileListening`, timing rule `convLogic.justListeningWait`). In the tester's minute that is about 5 requests instead of 13.
+- **⚠ WHY NOT JUST TURN LISTEN OFF:** the user needs the transcript to follow the conversation they want to join. The microphone stays on; only what the app SAYS changes. Of the two mistakes, options shown when not addressed are silent and harmless; holding phrases are spoken into someone else's conversation.
+- **Why automatic and not on request (Ken asked):** a manual request costs the AI's ~3 seconds plus reading every time. Join-in options are about the topic, which lasts far longer than a sentence, so an 8-second refresh keeps them useful. New 4 still gives a fresh set at once, with its one meaning unchanged.
+- **Turned off by:** saying anything (`speakUserStatement`, the one path all of the user's speech takes), tapping it again (no re-ask, the Context band rule), or End conversation (`clearInfluencers`). Switching it ON re-asks the AI. Recorded as `just listening on/off` events in the conversation file.
+- **Checked:** `tests/just-listening.test.mjs`, and in the real app with a stand-in microphone and AI (8 pauses gave 4 requests, 4 seconds apart; no holding phrases; speaking turned it off and the next pause was ordinary). **Not checked: the option wording with the real AI.** Open items in TODO.md ("Overhearing a conversation between others").
+
 ## Error reporting — audited against expectation and three faults fixed (Ken, August 21 2026)
 
 Ken asked for the error path to be checked against what the documents promise. Three

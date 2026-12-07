@@ -19,6 +19,11 @@
  *                 awareness obtained without GPS: the user taps where they are, and
  *                 the AI is told the setting plus whatever facts are recorded about
  *                 it ("favorite drink: mocha latte").
+ *   - listening : { type:'listening' }                 the "Just listening" switch
+ *                 (December 7 2026): the user is overhearing other people, not being
+ *                 spoken to. While on, no holding phrases play and the options are
+ *                 ways to join in, replaced no faster than the user can read them.
+ *                 Saying anything turns it off. Its face is fixed: "Just listening".
  *   - empty   : { type:'empty' }                        a cell the user has NOT yet
  *                 defined. It holds a POSITION and nothing else: it renders as an
  *                 outlined, text-less button and carries no words, so it is never
