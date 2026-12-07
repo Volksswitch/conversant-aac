@@ -47,6 +47,11 @@ the one that quietly waits forever.
   5. From February 1, 2027, a short weekday check, because sign-ups need an answer within 2 business days.
 - **Why not now:** steps 3 to 5 have dates.
 
+### Delete the weekly reports when the beta ends (promised in writing)
+- **Raised 2026-12-07 (Ken), in the reply to a care organization's privacy questions about a tester.** The reply says Volksswitch keeps the weekly reports until the beta ends, then deletes them. That covers the beta Google Sheet (all tabs) and any exported copies of it (Downloads, `Reports/`).
+- **The same reply also stated:** Volksswitch won't sign a BAA, and the beta's Anthropic and Deepgram accounts aren't enrolled in any program that shares data for training. Keep both true, or tell that organization if either changes.
+- **Why not now:** the beta hasn't ended.
+
 ### Table first columns in about 35 documents use the wrong font
 - **Raised:** 2026-12-04, while making the Switch Control key modes test plan.
 - **What is wrong:** the house table style names its first-column font in a way that only works in documents made in Word. In documents made by our generators that column comes out in a fallback font beside Arial everywhere else. The Switch Control Comparison draft sent to the SLPs is one of them.
