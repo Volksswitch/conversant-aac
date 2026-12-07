@@ -227,7 +227,8 @@ the one that quietly waits forever.
   2. **Not checked with the real AI:** whether the join-in wording gives good options for an overheard conversation. Only a stand-in AI was used. Worth a live run with the tester's speakerphone transcript before anyone else is offered it.
   3. **Done 2026-12-07 ("sync docs"):** the three User Manuals and six design documents describe it.
   4. **Not built: the AI noting whether the user seems to be addressed**, recorded only, to learn whether it could ever switch the holding phrases by itself.
-- **Why not now:** items 1 and 2 wait on the tester; 4 waits on 1.
+  5. **A video scene (Ken, 2026-12-07):** add a short scene to the existing video "Telling Conversant Who, Where and How You Feel" rather than making a new video: two people talking to each other, the user taps "Just listening", then joins in. Its address stays the same, so the course order and the manual links don't change; "sync videos" regenerates it. Record the AI's join-in options from a real run first, so the video shows answers the app actually produces. Make a separate video only if it turns out to be used often.
+- **Why not now:** items 1 and 2 wait on the tester; 4 and 5 wait on 1 (the default and the wording may change once he has tried it, and a published video can't be taken back).
 
 ### A tester's iPad heard the other person only up close
 - **Raised:** 2026-11-13. The whole history (measurements, reports, decisions, next steps) is in the private tester notes, `Other/Beta Testing/Tester notes/`, because this file is public (moved 2026-12-03).
