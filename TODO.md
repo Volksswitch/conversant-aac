@@ -33,11 +33,72 @@ Each entry carries the date it was raised, where it came from, what is wanted, a
 is not being done now — the last one because an item with no stated reason for waiting is
 the one that quietly waits forever.
 
+**Every open entry also carries a priority line, right under its heading (Ken, December 7
+2026).** Three levels, plus a milestone where one applies:
+
+- **High:** affects testers or the public now (safety, privacy, legal, or a published page
+  that is wrong), or Ken has put it near the top.
+- **Medium:** a real fault, or work that must happen before a milestone, but not urgent today.
+- **Low:** ideas, explorations, polish, and work waiting on a later phase.
+- **Milestones:** "Before more testers join", "Before ATIA (January 2027)", "Before public
+  release", "When the beta ends", "When younger users are supported".
+
+A new entry gets its priority when it is written. "At a glance" at the top of Open repeats
+the high and medium entries; update it whenever a priority changes or an entry closes.
+
 ---
 
 ## Open
 
+### At a glance: what to do first
+- **Ranked December 7 2026 (Ken: "rank it").** Every open entry below carries a priority line; this list repeats the high and medium ones. Low ones are listed only in their entries.
+- **High:**
+  - Beta tester agreement: review, then have every tester accept it (before more testers join)
+  - Schools and workplaces that don't allow a device to listen: tell testers and users (before more testers join)
+  - Weekly reports must become opt-in at public release (before public release)
+  - Partner Privacy: decide what replaces it publicly, and fix the internal record
+  - Stale statements found while writing the FAQ
+- **Medium:**
+  - iPads below iPadOS 26 can't save: documents, iPadOS 27, and a possible fix (before more testers join)
+  - Question sessions after a talk: open items from the November 8-9 2026 tests (before ATIA, January 2027)
+  - Uninstall instructions in the User Manuals: check the steps on real devices (before public release)
+  - "Delete everything on this device": built, still to try on the devices (before public release)
+  - Video: creating an Anthropic account and copying the API key (before public release)
+  - Video: setting up an Azure speech account and copying the key and region (before public release)
+  - Security and privacy review, October 25 2026: files from outside, and the rest (before public release)
+  - Beta: put at least one tester on Azure (before public release)
+  - The amber error box in the response area: decide before public release
+  - A full check of the documents against the app before general release
+  - Security items for beta and public release (before public release)
+  - Public-facing documents move to a user-manual tone, with no justification (before public release)
+  - Delete the weekly reports when the beta ends (promised in writing) (when the beta ends)
+  - Beta record: connect the inputs and run it every Monday
+  - Pronunciation Guide examples: Ken to listen on the four paid voices
+  - Keyguard layout file: manuals, and a first real request
+  - iPad ignored touch with "Use switches" on: confirm the fix on the iPad
+  - Apple Switch Control on the iPad: working well with it
+  - iPad Switch Control (Apple's own scanning) lands on the wrong things in Conversant
+  - Overhearing a conversation between others: the app acts as if it is being spoken to
+  - iPad listening: check the November 13 fixes on a real iPad
+  - Switch access: run the device test plan
+  - Switch access: try the prototype with the therapists, then settle section 10
+  - A holding-phrase test fails now and then
+  - OpenAI removed as a speech service: what is left
+  - A typed first reply turns listening back on; a tapped one does not
+  - An intermittent test failure, not yet identified
+  - Listening on an iPad misses the other person's first words
+  - Documents that read as though eye gaze does not work yet
+  - The User Manuals: today's speech and fill-in features, with "how can I use it"
+  - Check whether an opener tap can speak from the set that was just replaced
+  - Fix the problems found in the October 5 2026 code review
+  - The keyboard's number page has no decimal point or comma
+  - Side Layout 10 has no key to reach the symbols
+  - The monthly provider review, running on the desktop rather than this laptop
+  - Check that OpenAI, Google Cloud and ElevenLabs hearing are really used where hearing must be paid for
+  - Sounds like me: what the October 6 2026 evaluation left to do
+
 ### Beta record: connect the inputs and run it every Monday
+- **Priority: medium.**
 - **Raised 2026-12-03 (Ken): take over as much of the beta and grant work as possible.** Step 1, the record and the page, is built (CLAUDE.md, "The beta record").
 - **What is wanted, in order:**
   1. DONE 2026-12-03: the beta and grant mail for ken@volksswitch.org is read through Outlook on Ken's computer, and replies are left as drafts.
@@ -48,7 +109,7 @@ the one that quietly waits forever.
 - **Why not now:** steps 3 to 5 have dates.
 
 ### Partner Privacy: decide what replaces it publicly, and fix the internal record
-- **Priority: high** (Ken, December 7 2026: "I suspect that this document would sit near the top").
+- **Priority: high.** Ken, December 7 2026: "I suspect that this document would sit near the top."
 - **Raised 2026-12-07 (Ken), while answering a care organization's privacy questions.** Partner Privacy was on the public documents page but is an internal decision record: the decisions taken and rejected, open questions, and our own unchecked reading of recording and medical privacy law. It was also out of date. The same day it came off the documents page, its PDF was deleted, and the pointers to it in the FAQ and in "Your Security and Privacy" were removed. The Word file stays as the internal record.
 - **What is wanted:**
   1. Decide whether to write a short public document for the person on the other side of the conversation, and for organizations like the one that asked: what happens to their words, in plain terms, with no design history and no legal reading. Today only the FAQ's "Is the other person being recorded?" entry and the Partner Card cover it.
@@ -56,6 +117,7 @@ the one that quietly waits forever.
 - **Why not now:** item 1 is Ken's decision; item 2 waits for a sync.
 
 ### Beta tester agreement: review, then have every tester accept it
+- **Priority: high.** Before more testers join.
 - **Raised 2026-12-07 (Ken), after a care organization asked privacy and legal questions about a tester.** Volksswitch has no lawyers on staff, and nothing a tester receives says what the beta is, what Volksswitch can't promise, or that they should keep another way to communicate. Draft: `Documents/Conversant AAC Beta Tester Agreement (draft).docx`.
 - **What is wanted, in order:**
   1. A lawyer reviews it once (a volunteer lawyer program or a law school clinic would do). Also ask whether any Volksswitch insurance covers the beta.
@@ -66,17 +128,20 @@ the one that quietly waits forever.
 - **Why not now:** it waits on the lawyer's review.
 
 ### Delete the weekly reports when the beta ends (promised in writing)
+- **Priority: medium.** When the beta ends.
 - **Raised 2026-12-07 (Ken), in the reply to a care organization's privacy questions about a tester.** The reply says Volksswitch keeps the weekly reports until the beta ends, then deletes them. That covers the beta Google Sheet (all tabs) and any exported copies of it (Downloads, `Reports/`).
 - **The same reply also stated:** Volksswitch won't sign a BAA, and the beta's Anthropic and Deepgram accounts aren't enrolled in any program that shares data for training. Keep both true, or tell that organization if either changes.
 - **Why not now:** the beta hasn't ended.
 
 ### Table first columns in about 35 documents use the wrong font
+- **Priority: low.**
 - **Raised:** 2026-12-04, while making the Switch Control key modes test plan.
 - **What is wrong:** the house table style names its first-column font in a way that only works in documents made in Word. In documents made by our generators that column comes out in a fallback font beside Arial everywhere else. The Switch Control Comparison draft sent to the SLPs is one of them.
 - **What is wanted:** run `scripts/doc-generators/apply-table-style.py` on each affected document when it is next synced. The script was fixed 2026-12-04, so running it is the whole repair.
 - **Why not now:** it changes about 35 documents for looks only, and each is easier to do with its next sync.
 
 ### Schools and workplaces that don't allow a device to listen: tell testers and users
+- **Priority: high.** Before more testers join.
 - **Raised 2026-12-02 (Ken, after a therapist asked about a 14-year-old student).** Conversant has to hear the other person to suggest replies, and some schools, perhaps many, prohibit that. It affects adults too, wherever the place has such a rule. Partner Privacy (section 8) says a school's or workplace's own policy can be stricter than the law; the User Manuals, the Product Overview and the beta emails say nothing about it.
 - **To do:**
   1. **User Manuals (all three) and Product Overview, at the next "sync docs":** a short passage. Conversant listens only after the user turns listening on; the other person's speech goes to an online speech service that turns it into text; Conversant doesn't keep the sound, and saves the text on the device unless the user chooses "Don't save". Check the place's rules before using it there. Where listening isn't allowed, the Express Panel and "In my own words" still work, without suggested replies to what people say.
@@ -86,16 +151,19 @@ the one that quietly waits forever.
 - **Why not now:** it goes with the next "sync docs", which Ken times. New testers are asked by email meanwhile.
 
 ### "Gaps between buttons" moved to the Keyguard Design tab: one review document
+- **Priority: low.**
 - **Raised 2026-12-01.** The app, spoken help, User Manuals, Architecture Overview and videos 4.1 and 4.6 are all updated. The Settings Defaults Review, an October review document outside the sync set, still describes the spacing slider on Screen Layout.
 - **To do:** correct it only if it is used again.
 - **Why not now:** it is a record of an October review.
 
 ### Pronunciation Guide examples: Ken to listen on the four paid voices
+- **Priority: medium.**
 - **Raised 2026-11-30 (Ken: "are we confident that the examples in the document work properly with all paid services and voices?").** No: they were never tested. `node scripts/respelling-listening-test.mjs` recorded the guide's seven examples as written and respelled on each service's starting voice (Azure Ava, Google Neural2-F, Deepgram Thalia, ElevenLabs Rachel on Multilingual v2), and built `Reports/respelling-listen-2026-11-30/respelling-listening-test.html` for Ken to mark each respelling right or wrong.
 - **To do:** Ken listens and sends the copied results; change or remove any example that fails, then republish the guide. Device voices would need the same pairs played on each device.
 - **Why not now:** it needs Ken's ear; a transcription turns a respelled name back into the real word, so it can't judge.
 
 ### A "sound key": simple respellings the app turns into IPA, plus emphasis marks
+- **Priority: low.**
 - **Raised 2026-11-30 (Ken, after the IPA manual): "could we come up with a 'simplified' translation scheme of our own for most of the high runner phonemes and emphasis situations."** The user guide for today's respelling is written (`Documents/Conversant AAC Pronunciation Guide.docx`); this is the next step, not yet decided.
 - **The idea:** a short key of sound spellings ("ay" as in day, "ee" as in see, "zh" as in measure, "dh" as in this, a capitalized syllable for stress: "puh-TAY-toh"), marked by a checkbox beside the "How to say it" box. The app turns it into IPA for the voices that take it, and into a plain lowercase respelling for the device's own voice and for ElevenLabs' current model (where IPA makes the word vanish). A speech therapist could type real IPA in the same box.
 - **Why it beats raw IPA:** nobody has to learn IPA; the app writes the IPA, so it is always well formed (a bad symbol makes Azure refuse the whole sentence); and one spelling works on every voice. Its real gain over respelling is stress.
@@ -105,37 +173,44 @@ the one that quietly waits forever.
 - **Why not now:** Ken chose the respelling guide first; building this is his decision once the guide is in use.
 
 ### Old documents offer "Folks-switch" for Volksswitch
+- **Priority: low.**
 - **Raised 2026-11-30 (Ken): he says Volksswitch with a V, not the German F.** "Folks-switch" was a test respelling. It appears as a suggested respelling in `Shaping-Speech-Through-Text.docx` (generator `generate-tts-pronunciation-doc.js`, two tables), and the Speech Provider Guide's pronunciation section describes the test with it.
 - **To do:** at the next "sync docs", reword those so it reads as a test of the voice, not as how the name is said, or swap in another example. Test data in `tests/` and the probes can stay.
 
 ### IPA pronunciations: a few device voices still to hear, and whether to build it
+- **Priority: low.**
 - **Raised 2026-11-30 (Ken asked for a manual on using IPA with each speech service).** Written: `Documents/Conversant AAC IPA Pronunciation Manual.docx`, every service form tested (`scripts/ipa-pronunciation-probe.mjs`).
 - **Heard November 30 2026 on six devices** (results in the manual's section 9): only the iPad mini 6 on iPadOS 27 with Samantha used the IPA; a Mac in Safari and a Chromebook read the tags aloud.
 - **Still to do:** (1) on the test page (volksswitch.org/index.php/conversant-ipa-device-voice-test/): Samantha on the iPad 9 (iPadOS 18) and Shelley on the iPad mini (iPadOS 27), to tell whether the iPadOS version or the voice made the difference; Edge with an "Online (Natural)" voice; Chrome on a Mac. (2) The Speech Provider Guide's pronunciation section still says Deepgram offers nothing; correct it at the next "sync docs". (3) Ken's decision on whether to build an IPA box beside "How to say it"; section 11 of the manual lists the questions (who writes it, ElevenLabs' model, catching mistakes, the device-voice fallback).
 - **Why not now:** the listening needs the devices, and building it is a product decision nobody has made.
 
 ### Safari's version number may show the real iPadOS version after all
+- **Priority: low.**
 - **Raised 2026-11-30, noticed in Ken's IPA test results.** CLAUDE.md says no page can learn the exact iPadOS version, because the "CPU OS" number Safari reports is frozen (the iPad mini on iPadOS 27 says 18_7). But the same reports carry a "Version/" number that matched the system: Version/27.2 on the iPad mini (iPadOS 27) and Version/18.4 on the iPad 9 (iPadOS 18), in both the desktop-style and the mobile-style report.
 - **What it might change:** `platform.osVersion()` answers only "26 or later" or "before 26" from a feature check, and testers are asked for their version by hand. If the Version/ number holds, the problem report could name the version itself.
 - **Why not now:** two devices is not enough to rely on it; check it against more iPads (and an iPhone) and an installed Home Screen app before changing anything.
 
 ### Should the choice buttons cover the Context band's More button?
+- **Priority: low.**
 - **Raised 2026-12-02 (Ken, watching the ATIA video at 1:18).** "At 1:18 the choice options cover the More button in the Context band. Don't change the video but it makes me wonder if that's what we really want." It is what the app does on purpose (Ken, September 14 2026): the choices take the band's last positions, More included, for one exchange.
 - **What it costs today:** a choice covering a feeling hides that one button; a choice covering More hides every person, place and feeling behind it until the exchange ends. **Since 2026-12-02 that can be several exchanges**, because the choices stay up while the user asks about them, so this matters a little more than when it was raised.
 - **Suggested change:** put the choices just before More when the band has one, so More stays where it always is. One more button is covered instead. In a band too small to hold the choices and More, the choices win, as now. The change is in `choiceSlots` (express-bands.js compose). "What do you mean by...?" buttons cover the Flex band's More the same way (`overlayFlexEnd`); decide both together.
 - **Open question; left as is for now (Ken, 2026-12-02).** Come back to it if a tester mentions it: that they could not reach a person, place or feeling while choices were showing, or that More disappeared. If it changes, 1:18 in the ATIA video no longer matches the app.
 
 ### Without the AI, feeling and goal buttons do nothing: show that
+- **Priority: low.**
 - **Raised 2026-12-02 (Ken, third review of the ATIA video script).** "Only 'reframing' actions like feelings and goals don't work - I suppose we could disable those buttons if we knew that Conversant couldn't connect to the AI for some reason." Checked in the code: phrases speak, people and places change the Flex band before the AI is asked, and "In my own words" speaks; feelings, goals, the partner's choice buttons, New 4 and Reframe only ask the AI.
 - **What it might be:** when the last AI request failed (or there is no key), draw those buttons as unavailable, and put them back as soon as a request succeeds. Same cells and sizes, paint only, so a keyguard still fits.
 - **Why not now:** it was a "could" beside a video correction, and it needs a decision: the app learns that the AI is unreachable only when a request fails, and a button that cannot be pressed cannot be the thing that discovers the connection is back.
 
 ### No holding phrases with people the user knows well
+- **Priority: low.**
 - **Raised 2026-11-29 (Ken, reviewing the ATIA video script).** "I don't think that Marc needs these placeholders with people he knows well. That may be a feature we should add to the to do list." A close partner already knows a pause means Marc is choosing, so the holding phrase mostly gets in the way. The ATIA video now shows none with Ramon.
 - **What it might be:** a per-person setting in About Me > People ("How I talk with them"), such as "Holding phrases with this person: as usual / later / none", read when that person is the active partner.
 - **Why not now:** it is a feature request, not part of the video fix, and it needs Ken's decision on its shape (on/off per person, or a longer delay, which the ease-off setting already does for everyone).
 
 ### Keyguard layout file: manuals, and a first real request
+- **Priority: medium.**
 - **Raised 2026-11-26 (Ken, first request for a Conversant keyguard).** Built: "Keyguard layout file" on the Keyguard Design tab (save and load; keyguard-layout.js; checked in the real app by `node scripts/keyguard-layout/browser-check.mjs`).
 - **Still to do:**
   1. **Manuals:** describe the section in all three User Manuals' Keyguard Design part (the device box, Save, Load, and the "matches" line), and how to email the file on each device.
@@ -143,11 +218,13 @@ the one that quietly waits forever.
 - **Why not now:** documents wait for "sync docs" (Ken's timing), and the feature may still change after its first real use.
 
 ### Should a person or place shape the NATURE of a topic's responses?
+- **Priority: low.**
 - **Raised 2026-11-26 (Ken).** For now, brief or in depth is an explicit setting on each topic, never inferred from who the user is with or where they are (CLAUDE.md, "everyday conversation with a topic's documents"). In future, the person or place might need to shape topic responses more fundamentally, for example operational answers for SLPs against evidence-based answers for academics. That distinction could also be a topic setting instead.
 - **Already true today, and different:** a group audience's "How I talk with them" (formality, length, warmth, a note such as "tie it to their clients") already adjusts the WORDING of in-depth answers. What is open is letting a person or place change WHAT KIND of answer is given.
 - **Why not now:** Ken: "Allowing other dimensions to fundamentally shape the nature of topic responses is functionality that requires careful thought." It needs a rule for when two dimensions disagree (the topic's setting against the person's), and a way for the user to see what is deciding. Revisit once brief and in-depth topics have been used for real.
 
 ### iPads below iPadOS 26 can't save: documents, iPadOS 27, and a possible fix
+- **Priority: medium.** Before more testers join.
 - **Raised 2026-11-23 (Ken's iPad mini 6 on iPadOS 18.4.1; his problem reports).** Safari before 26 can't write files the way Conversant does, in a tab or a Home Screen app (Ken tried both). 0.15.23 detects it, stops using the storage, and warns at Start and in Settings. Details in CLAUDE.md, iPad section.
 - **Still to do:**
   1. **Documents:** state "iPadOS 26 or later" as a requirement in the iPad User Manual (What You Need), the Beta Test Plan, the Product Overview and the Speech Provider Guide's device notes where relevant, and describe the new start-screen warning in the iPad manual. Possibly a Known Issues entry for iPads that can't update (the 7th-generation iPad and older).
@@ -156,6 +233,7 @@ the one that quietly waits forever.
 - **Why not now:** documents wait for "sync docs" (Ken's timing); 27 needs Ken's device; the Worker path is only worth building if real testers are stuck below 26.
 
 ### Uninstall instructions in the User Manuals: check the steps on real devices
+- **Priority: medium.** Before public release.
 - **Raised 2026-11-21 (Ken asked for uninstall and clean-up instructions in each User Manual).** Added as section 11, "Uninstalling Conversant AAC", in all three manuals; Glossary and More Information became 12 and 13. The steps come from Google's, Microsoft's and Apple's help pages and from the button wording in Chrome's own source code. None was tried on a device, and the website copies were not republished.
 - **Check on each device, stopping before any last tap that would delete real data:**
   1. **iPad, Home Screen app:** what the touch-and-hold menu offers for the Conversant icon, and whether deleting it really removes what the app stored. Apple says deleting an app removes its data, but doesn't say so for one added to the Home Screen from Safari. The manual says it does. If it doesn't, the manual is wrong; the About tab's delete button (next entry) now clears it either way.
@@ -166,6 +244,7 @@ the one that quietly waits forever.
 - **Why not now:** needs Ken's devices. The manuals reach the website at the next publish; a same-day republish needs `python scripts/wordpress/publish-documents.py --apply --force --only "User Manual"`.
 
 ### "Delete everything on this device": built, still to try on the devices
+- **Priority: medium.** Before public release.
 - **Built 2026-11-22 (Ken: "add support for complete uninstall to the About tab along with a couple of 'are you sure' checkpoints").** Settings > About > "Delete Conversant from this device". How it works, and why, is in CLAUDE.md under "Delete everything on this device".
 - **Still to do:**
   1. **Try it on each device.** The automatic check (`node scripts/uninstall/browser-check.mjs`) drives it in Chrome only, and its data folder is one the browser keeps privately, not a real folder on disk. Worth seeing: on an iPad, in the Home Screen app and in Safari, that Safari's Website Data list no longer shows the app afterwards; on Android, that the folder permission question doesn't get in the way; on a computer with a real data folder and the box checked, that only Conversant's files go and the folder's other files stay.
@@ -173,12 +252,14 @@ the one that quietly waits forever.
 - **Why not now:** needs Ken's devices, and the manuals wait until it has been tried there, in case it changes.
 
 ### iPad ignored touch with "Use switches" on: confirm the fix on the iPad
+- **Priority: medium.**
 - **Raised:** 2026-12-04, Ken's iPad 10 on iPadOS 27 (0.15.39): turning "Use switches" on left the whole app dead to a finger, the start screen included, after closing and reopening.
 - **Fixed in the code 2026-12-04, not yet released or tried on an iPad.** The fault was reproduced in a desktop browser by imitating the taps; that the iPad was sending one of those is a conclusion from the problem report, not seen directly.
 - **What is wanted:** after the next release, turn "Use switches" on with "Mouse buttons also act as switches" checked, and tap Start, Settings and a phrase with a finger. If touch is still dead, send a problem report: its SWITCH PRESSES list now shows each finger press.
 - **Until then:** left click moves and right click chooses with a mouse, or a switch sending 1 and 2 works.
 
 ### Apple Switch Control on the iPad: working well with it
+- **Priority: medium.**
 - **Raised 2026-11-18 (Ken, testing Switch Control with Conversant on the iPad).** Ken expects most switch users to run Conversant inside the switch system they use for every app (Switch Control on an iPad, Switch Access on Android and Chromebooks), so working well with it comes ahead of more work on Conversant's own scanning. Windows has nothing comparable built in, so Conversant's own scanning still matters there.
 - **What was found:** item mode works throughout Conversant. With "Group Items" on, Switch Control splits the Command Bar and Express Panel rows in half, ignoring Conversant's groups (likely a size limit, unconfirmed); with it off, every button is its own stop and there is no speed-up while held, only "Move Repeat" at one fixed speed. Ken: the half rows are the lesser problem.
 - **Open, in order:**
@@ -197,6 +278,7 @@ the one that quietly waits forever.
 - **Why not now:** waiting on the SLPs' answer, Ken's test (item 3), and Apple's case (item 1).
 
 ### Apple Switch Control on a Mac: could not reach Conversant
+- **Priority: low.**
 - **Raised 2026-11-19 (Ken, MacBook Air, USB switch interface sending Tab and Enter).** He could not get Switch Control to scan Conversant's window and stopped for now. What was found is in CLAUDE.md, "Apple Switch Control on a Mac".
 - **Open, in order:**
   1. **Get the scan past Conversant's title bar into the page.** The scan reaches only the title bar's buttons, then returns to the Home panel, so the page itself is probably not being offered to Switch Control. Try, in order: the same page in Safari (if Safari's content is scanned, the problem is the browser Conversant was installed with); in Chrome or Edge, `chrome://accessibility` (or `edge://accessibility`) and turn on the page-reading options, since these browsers build the page's list of controls only when they detect assistive software; a simple app such as TextEdit, to confirm the scan reaches window content at all.
@@ -205,6 +287,7 @@ the one that quietly waits forever.
 - **Why not now:** Ken has put it down; Mac is not a beta platform, and (Ken, 2026-11-19) it is not known how important switch access on a laptop is at all. Settle that before more work here.
 
 ### Android tablet: Conversant's own switches went dead after switch 1 was held down
+- **Priority: low.**
 - **Raised 2026-11-21 (Ken, Android tablet, Conversant's own scanning, Android Switch Access off).** Holding switch 1 raced the highlight at first, then nothing responded: switches, mouse clicks or touch, and the highlight stayed put. After closing and reopening the app it was the same on the start screen (Start highlighted, switches 1 and 2 doing nothing), and the start screen's report link did not respond either.
 - **Not reproduced:** in a desktop browser and in one set up like the tablet (touch screen, Android browser name, the folder warning showing, a processor slowed six times), holding switch 1 raced and stopped cleanly with every scanning method, including inside Settings, and Start worked by switch. The cause is not known.
 - **Built 2026-11-21:** a switch whose release never arrives is let go (pressed again, its key stops repeating, the app loses focus or is hidden, the browser cancels a mouse press); a failure in one scan step no longer stops the scan; and the problem report lists the recent switch presses and what each did, for this session and the one before it.
@@ -213,6 +296,7 @@ the one that quietly waits forever.
 - **Why not now:** the cause needs the report from the device.
 
 ### Video: creating an Anthropic account and copying the API key
+- **Priority: medium.** Before public release.
 - **Raised 2026-11-17 (Ken).** For users outside the beta, who get no key from us. Video 1.3 "Adding Your AI Key" starts from a key already in hand.
 - **What it covers:** sign up at the Anthropic Console, verify the email, add credit (the API is pay-as-you-go and needs credit before a key works), create an API key, copy it, and where it goes next (1.3). Say plainly that Conversant never sees the password or the credit card; only the key is pasted into Conversant.
 - **How it is made:** a picture video (`pictures: true`) from Ken's screenshots, like the install videos, because the program cannot sign up for an account. Goes at the END of Getting started (1.8), since published video numbers never change. Narration must not name positions on the screen.
@@ -220,6 +304,7 @@ the one that quietly waits forever.
 - **Why not now:** waiting for the screenshots.
 
 ### Video: setting up an Azure speech account and copying the key and region
+- **Priority: medium.** Before public release.
 - **Raised 2026-11-17 (Ken).** Azure is the recommended speech service after the beta.
 - **What it covers:** sign up for Azure pay-as-you-go (never the free trial, which switches off the free speech service after 30 days), create the free (F0) speech service through the pre-filled link in `setup/azure-speech-free-LINK.txt`, copy Key 1 and the region, and paste both into Settings > Speech. Same promise: Conversant never sees the password or credit card.
 - **How it is made:** a picture video from Ken's screenshots, at the end of Getting started (1.9). **Decided (Ken, 2026-11-17): it uses the pre-filled "create my free speech service" link**, not the regular Azure screens.
@@ -227,21 +312,20 @@ the one that quietly waits forever.
 - **Why not now:** waiting for the screenshots.
 
 ### Switch documents say touch does nothing with switch access on; for now it works
+- **Priority: low.**
 - **Raised 2026-11-21 (Ken):** "touch does nothing while switch access is on" waits until switch access is finished and reliable, so touch now works alongside the switches, and the start screen has "Switches not working? Turn switch access off" while switch access is on.
 - **Out of date:** the Switch Access Design (section 2.3 "Touch does nothing", and the passages on Settings, "Pause" and a supporter's mouse that rest on it), and the Switch Device Test Plan (the overview of what to expect, the Chromebook note, and a step whose expected result is "Nothing happens. Touch does nothing while switch access is on"). Both are marked "update needed" in DOC-SYNC.md. The three User Manuals never say touch stops working, so they need nothing for this; their switch paragraph could mention the new link.
 - **Done 2026-11-21 (Ken asked):** the Switch Access Decisions draft for the therapists records the interim behavior: touch works for now, "Switches not working?", and the first-launch question hidden for now.
 - **Why not now:** document syncs are run when Ken chooses ("sync docs"); this is the record of what they owe.
 
-### Documents still say "Number of switches" is on the General tab
-- **Raised 2026-11-17 (Ken):** the setting moved to the top of the Switch Access tab. Still saying General: the Switch Access Design document (sections 2.7 and 3, generator `generate-switch-access-design-doc.js`) and the Switch Device Test Plan (generator `generate-switch-device-test-plan-doc.js`, several steps say Settings > General).
-- **Done 2026-11-17:** the three User Manuals (the row left the General tab table and became a paragraph after the tab overview in section 6) and republished; then the Switch Access Design and the Switch Device Test Plan, with both generators patched to match. Nothing left; remove this entry once the move is released.
-
 ### iPad Switch Control (Apple's own scanning) lands on the wrong things in Conversant
+- **Priority: medium.**
 - **Raised 2026-11-17 (Ken, trying it on his iPad):** the highlight often went to areas of a different screen, picked out explanatory text, or could not leave an area. Matters for switch users who already rely on Switch Control for their switches.
 - **Found so far on a computer (2026-11-17), not yet on an iPad:** with "In my own words" open, the "New 4" button is hidden behind the text box but still reachable; on the Express Panel and Keyboard tab of Settings, the Express Panel shown beside the tab sits over the lower tab names. Tab descriptions and headings are plain text, which Switch Control may treat as items.
 - **Why not now:** the iPad behavior cannot be seen from this computer; waiting for Ken to say which screens it happened on, and for his choice of direction.
 
 ### Overhearing a conversation between others: the app acts as if it is being spoken to
+- **Priority: medium.**
 - **Raised 2026-12-05, from a tester's problem report.** His wife was on a speakerphone call with their daughter; he wanted to join in. "Conversant is picking up both of them into one long sentence. Can't really jump into the conversation using the app." In 52 seconds: one partner turn holding everything both of them said, 13 pauses, 13 requests to the AI, and 6 sets of suggestions replaced before he could use one. The app also spoke a holding phrase ("I'm working on that.") into their call, because holding phrases assume the user owes a reply.
 - **Built 2026-12-07 (Ken: "write it up and implement it"): a "Just listening" button** for the Context band. The decision and how it works are in CLAUDE.md, "Just listening". Offered to the tester as something to try.
 - **Done 2026-12-07 (Ken: "Yes, stop them"):** a holding phrase played about 10 seconds after the user turned Listen off, in both of that day's reports. Turning Listen off now ends the holding phrases for that turn.
@@ -254,6 +338,7 @@ the one that quietly waits forever.
 - **Why not now:** items 1 and 2 wait on the tester; 4 and 5 wait on 1 (the default and the wording may change once he has tried it, and a published video can't be taken back).
 
 ### A tester's iPad heard the other person only up close
+- **Priority: low.**
 - **Raised:** 2026-11-13. The whole history (measurements, reports, decisions, next steps) is in the private tester notes, `Other/Beta Testing/Tester notes/`, because this file is public (moved 2026-12-03).
 - **What is wanted:** read the tester's first report from their other iPad, then decide whether to lower the speech gate's 0.004 minimum in a very quiet room. Ken said "not yet" on 2026-11-23.
 - **The other iPad's report arrived 2026-12-05, and it heard her.** Two reports seven minutes apart, same speaker in the same place (about 6 feet in front, a little to the right): the beta iPad's loudest sound was 0.017 and 1 piece of speech came back; the other iPad's loudest was 0.140 (about 8 times louder) and 46 pieces came back. The beta iPad also lost its audio five times in eight minutes and reloaded the app twice. So the cause is the beta iPad (its iPadOS beta or the iPad itself), not Conversant's hearing.
@@ -261,6 +346,7 @@ the one that quietly waits forever.
 - **Also untried (2026-12-05, the tester asked):** an external microphone, such as a wireless clip-on whose receiver plugs into the iPad's USB-C port. Conversant asks for no particular microphone, so it should hear through whatever the iPad is using. Check two things when someone tries it: that Conversant's voice still comes out of the iPad's speaker (some receivers also take the iPad's sound), and what the problem report's `levels:` line shows.
 
 ### iPad listening: check the November 13 fixes on a real iPad
+- **Priority: medium.**
 - **Raised:** 2026-11-13 - the bug hunt of 0.15.2 to 0.15.8 found eight problems in how the microphone closes and reopens around the app's own speech (iPad, paid hearing), plus smaller items. **All were fixed the same day in the 0.15.9 dev build (Ken: "fix all eight")**, with tests in `tests/ipad-listening.test.mjs` and `tests/vad.test.mjs`, each checked to fail on the code from before the fixes. The old entry "iPad listening: fix the problems found in the November 13 changes" and its findings folder are deleted because the work is done. The tests use a pretend microphone, so these questions about the real device remain.
 - **What is wanted:** on Ken's iPad, with a paid service hearing:
   1. How long the iPad takes to hand the microphone back after a holding phrase. It decides how often the fixed problems 1, 3 and 5 would have struck, and how long the partner goes unheard after each phrase. **First answer, from Ken's 0.15.9 problem report (2026-11-13, Deepgram):** each holding phrase closed the microphone for about 3 seconds: the phrase itself, then about a second and a half before the microphone was back. The report gives times only to the second, so this is rough.
@@ -278,11 +364,13 @@ the one that quietly waits forever.
 - **Why not now:** needs the device; nothing here can be checked on a computer. The three items left alone each need Ken's go-ahead before they are worth building.
 
 ### "Press again": rethink the cue for other languages and for users who do not read
+- **Priority: low.**
 - **Raised:** 2026-11-13 - Ken, approving the "Press again" tag on a button waiting for its second tap or press (End conversation and "Don't save" always; any button with "Two taps" chosen).
 - **What is wanted:** decide whether words are still the right cue when (a) other languages arrive, where the same idea can take many more characters and the tag may not fit over a small button, and (b) the app serves users with lower literacy, who cannot read it. Alternatives to weigh: changing the button's background color while it waits, or a flashing or pulsing background. Caution on the second: the Listen button already pulses, and there it means the microphone is on, so a pulse here would give one look two meanings.
 - **Why not now:** the app is English-only and its users must be able to read. Revisit with the Spanish work or the lower-literacy work, whichever comes first.
 
 ### Switch access: bring back the first-launch question when switch access is claimed
+- **Priority: low.**
 - **Raised:** 2026-11-21 - Ken hid the Start screen's "How will you use Conversant?" question (Direct select, One switch, Two switches, Three switches) because switch access is not ready to claim, and asked that it come back when it is.
 - **What is wanted:** when switch access is officially supported, set `ASK_ACCESS_ON_FIRST_LAUNCH` to true in `app/js/app.js`. In the same pass: take "(in progress)" off the Switch Access tab in Settings, take `?ask-access` back out of `scripts/switch-access/browser-check.mjs` (it can stay, but is no longer needed), put back the paragraph about the question at the end of section 3.1 in each of the three User Manuals (taken out November 21 2026: "The first time you open Conversant on a device, it asks “How will you use Conversant?” Tap “Direct select”..."; the full text is in the Doc Backups copies of that date), and check the Switch Device Test Plan still describes the question.
 - **Guard:** `tests/switch-settings.test.mjs` fails if the Switch Access tab stops saying "in progress" while the question is still hidden, so claiming support without bringing it back breaks the build.
@@ -290,11 +378,13 @@ the one that quietly waits forever.
 - **Why not now:** switch access is still being tried; the beta accepts only direct select users.
 
 ### Switch access: what the first build did not check
+- **Priority: low.**
 - **Raised:** 2026-11-12 - built from the Switch Access Design ("implement the design").
 - **What is wanted:** browser checks (in `scripts/switch-access/browser-check.mjs`) for inverse scanning, hold to move, acting on release, the Leave outline in Settings, a drop-down opened as a list, and a newer set of options held while the highlight is inside the options; then the device checks. The three prototypes still show Leave buttons in Settings, where the app now uses the outline (Design section 3.2).
 - **Why not now:** the core path is checked end to end (45 checks); these are variations, and the device checks need switch hardware.
 
 ### Switch access: device questions the switches cannot answer
+- **Priority: low.**
 - **Raised:** 2026-11-15 - Ken, on an iPad with keyboard-emulation switches: Safari's microphone question sits outside the switch scan, so "Allow" cannot be chosen. The data folder has the same problem, and on Android it comes back every launch.
 - **Built 2026-11-15:** with switch access on, Listen warns first (once a session) when the microphone is not yet allowed; the start screen warns when pressing Start will make the device ask for the data folder; the folder-choice card says a helper must use the folder window. All three User Manuals say which questions need a helper. Not run in a browser: the start-screen folder warning, which needs a real remembered folder (Android).
 - **Measured 2026-11-15 (Ken, iPad 10, 0.15.11, problem report):** allowing the microphone for the site in Safari does NOT reach the Home Screen app, which still asks. Consistent with the two being separate storage silos.
@@ -305,28 +395,33 @@ the one that quietly waits forever.
 - **Why not now:** it is Ken's call, and switch access is not offered to beta testers yet.
 
 ### Switch access: run the device test plan
+- **Priority: medium.**
 - **Raised:** 2026-11-12 - Ken, reviewing the Switch Access Design: "Need a test plan for all the devices to ensure that all the outstanding questions and decisions are tested and answered." **Plan written 2026-11-13:** `Documents/Conversant AAC Switch Access Device Test Plan.docx` (Parts A to H; iPad in Safari and installed, Android tablet; a Chromebook and a MacBook are not tested separately because both run Chrome like the PC).
 - **What is wanted:** Ken runs it with a real switch interface and sends back the filled-in Result column. The steps marked "Record" decide: whether "Act on release" (and inverse, hold to move, a long "ignore presses shorter than") can start sound on an iPad (Design issue 3; if not, gray it out there); whether presses reach Conversant with iPad Switch Control or Android Switch Access on (issue 2); whether a switch user is stuck at the browser's microphone or folder prompt; whether Android treats a mouse's right button as Back; and whether the iPad sends a middle mouse button.
 - **Why not now:** it needs the devices, a switch interface, a keyboard and a mouse in hand.
 
 ### See which settings testers actually use
+- **Priority: low.**
 - **Raised:** 2026-11-12 - Ken, reviewing the Switch Access Design: "How can we report on whether particular settings - any setting in the Settings panel - are getting used or not?"
 - **What exists:** each weekly report already carries the tester's full settings (keys left out, lists as counts) whenever they change, so the data is arriving in the Sheet.
 - **What is wanted:** teach "evaluate beta" to list, per tester, every setting that differs from its starting value, and count across testers how many changed each one. For switch access, compare against the starting values for that number of switches. Limits to state in its output: it shows where settings ended up, not what a tester tried and put back, and a setting left at its default may be a deliberate choice.
 - **Why not now:** nothing is broken, and it is most useful once switch access is built and testers have had time to change things.
 
 ### Question sessions: nothing checks the total size of a topic's documents
+- **Priority: low.**
 - **Raised:** 2026-11-09 - Ken asked how much material a topic can hold. Each document is capped at about 65,000 words (400,000 characters) and a topic at 20 documents, but nothing adds them up. Twenty long documents (about 1.3 million words) would be more than the AI can read in one request (about a million tokens, roughly 700,000 words), and every question would fail with an ordinary "couldn't get answers" error rather than saying why.
 - **What is wanted:** a check on the topic's form that adds up the words in the documents checked, says when the total is too large, and ideally shows the running total so a presenter can see how much each question sends. Also measure the wait and the cost at about 30,000-50,000 words, which is beyond the 22,000 words tested.
 - **Test where answers slow down or get worse (Ken, 2026-11-27):** run the question-session test (`scripts/qa-session-eval/`) with the same questions against growing amounts of material, for example 22,000 (today's tested set), 50,000, 100,000, 200,000 and 400,000 words, adding unrelated material as well as related. At each size record the wait for four answers, the cost per set, and the answer quality (wrong facts, facts missed, details pulled in from the wrong document). Do it for both in-depth topics (question sessions) and brief topics (everyday options, where the 3-second target makes the ceiling lower). The result sets the warning level for the check above. The 100,000-word row of the cost table in the Question Sessions Design document ("about 2 to 3 cents, and noticeably slower") is an estimate until this is run.
 - **Why not now:** realistic sets (a paper, a web page, a pamphlet, some notes) are a small fraction of the ceiling. Ken asked about the limits, not for a change.
 
 ### Spacing in millimeters and Save keyguard design: manuals, video, real tablets
+- **Priority: low.**
 - **Raised:** 2026-11-27 - built the same day: "Your tablet" on the Keyguard Design tab, a millimeter reading under the four spacing sliders, a credit-card measurement for unlisted tablets, the layout-border circles made truly 10 mm, and "Save keyguard design", which writes a file the keyguard designer opens directly and replaces Generate Screen Openings, the layout file, and the Title Bar Height and Device make and model boxes. The tablet list comes from the keyguard designer (`scripts/make-tablet-table.mjs`, trigger "update tablet list"); the designer's defaults from `scripts/keyguard-design/make-defaults.mjs`; `scripts/keyguard-design/check-in-designer.mjs` (trigger "check keyguard design") runs sample designs through OpenSCAD.
 - **What is wanted:** (1) DONE November 27 2026 ("sync docs"): the three User Manuals describe all of it. (2) DONE November 27 2026 ("sync videos"): video 4.6 re-made and published. (3) Try it on an iPad, a Surface and an Android tablet: does "This screen matches" appear for the right model, does a ruler agree with the readings, and do the openings in a saved design line up in the designer? Android is the least certain, because some browsers there report a screen size that is a few pixels off.
 - **Why not now:** the device check needs the tablets in hand.
 
 ### Switch prototypes: looks to carry into the app
+- **Priority: low.**
 - **Raised:** 2026-11-10 - Ken: changes to the look made in the switch prototypes become part of the app's UI, not only for switch scanning (rule in CLAUDE.md, switch access section).
 - **What is wanted, so far:** (1) the selected Settings tab gets the dark fill and white bold text (today it is a pale blue tint, `.settings-tab.active` in styles.css); (2) an open Settings section's heading gets the same dark fill (the `details[open] > summary` rules); (3) **not a setting (Ken, 2026-11-10):** when switch access is on, every list in Settings with Move up, Move down and Delete (the Express Panel bands, the Commands lists, any other list editor) puts those buttons, and every other button that acts on one item (for a phrase, "Insert: Their name" and "Insert: Time of day"), on each row, under the item (the "Add" buttons stay in the toolbar and add to the end of the list); with switch access off the app keeps today's toolbar above the list. Switch users always want the row, since the scan stays with an item after it moves. Each row is its own group, so it gets a "Leave" stop when leaving uses one. Shown in the Settings prototype (Ken, 2026-11-10: for switch access the row may be better, since the scan doesn't have to come back round to the toolbar). The app moved them into a fixed toolbar so a finger or pointer doesn't have to follow the phrase as it moves up or down. With a switch that doesn't apply: after a move, the scan stays on the moved phrase's own Move button. On a narrow screen the buttons wrap onto a second line under the phrase, which is how the Settings prototype shows them. Add to this list as the prototypes settle more.
 - **Drop-down lists are already covered and need no change (Ken, 2026-11-10):** his concern was that opening a list leaves no reminder of the last choice, and each device's own list already marks the current value (check mark on iPad and Mac, filled dot on Android, highlight on Windows). Device differences are fine, since users rarely move between devices. The dark fill applies only where the app draws its own list, as switch scanning would.
@@ -335,6 +430,7 @@ the one that quietly waits forever.
 - **Why not now:** Ken asked for it to be noted. The switch prototypes are still changing, so carrying looks over one at a time would mean redoing them.
 
 ### Switch access: try the prototype with the therapists, then settle section 10
+- **Priority: medium.**
 - **Raised:** 2026-11-03 - Ken asked for research and a proposal on switch control. **Reviewed 2026-11-09:** Ken's 28 comments were acted on (scanning by regions in his order, Reframe buttons in place of "topic buttons", "direction buttons" folded into goals, numbered sources) and he asked for a web page prototype, now `prototypes/switch-access.html` (left mouse button = switch 1, right = switch 2; eight examples plus settings).
 - **What is wanted:** (1) Ken and the therapists try the prototype; (2) Ken settles the seven decisions in section 10 (the seventh, added 2026-11-09, is whether switch access gets a separate layout drawn in scan order, section 4.3) of `Documents/Conversant AAC Switch Access Proposal.docx`, three of which (how to leave a region, holding new options, Reframe buttons) the prototype is meant to inform; (3) the device checks in section 8, which need to know which switches and interfaces are on hand; (4) Ken suggested recognizing the partner's voice sooner for switch users, who otherwise scan to the partner button in every conversation.
 - **Review findings:** a separate review found sixteen problems on 2026-11-09; all were fixed the same day in the proposal and the prototype (section 12 records each). New design questions they raised now sit in the proposal: forgiving a late press, "Pause", and a separate gap between holding phrases for switch users.
@@ -345,6 +441,7 @@ the one that quietly waits forever.
 - **Why not now:** nothing is built until the decisions are made and face-to-face conversation is reliable (the proposal's recommendation). Decisions go in `CLAUDE.md` once made.
 
 ### Stale statements found while writing the FAQ
+- **Priority: high.**
 - **Raised:** 2026-11-03 - while checking the FAQ against the documents. Ken asked for these to stay on the list. The FAQ already avoids each of them, but the published pages still say them.
 - **What is wanted:**
   1. **Known Issues page:** still lists OpenAI as a speech service, says one-copy-at-a-time is being worked on (built October 9 2026), and was last updated September 14 2026.
@@ -357,6 +454,7 @@ the one that quietly waits forever.
 - **Why not now:** Ken asked for them to be listed. Each changes a published page, and they fit the next "sync docs" pass.
 
 ### Question sessions after a talk: open items from the November 8-9 2026 tests
+- **Priority: medium.** Before ATIA (January 2027).
 - **Raised:** 2026-11-08 - Ken's comments on the October 11 question-session test, and the re-run (`scripts/qa-session-eval/2026-11-08/`).
 - **What is wanted:**
   1. **Pronouns: DECIDED (Ken, 2026-11-09)** - an answer had said "a profile I've built about myself, my people, and my places", assuming the presenter uses Conversant. Ken doesn't, and the app can't tell from the material. Each talk carries a short note on how the presenter relates to the material; "I" only in that role, everyone the material describes in the third person, and with no note the presenter is assumed not to be one of them. Tested on four questions; recorded in CLAUDE.md and the design document (4.7).
@@ -368,21 +466,25 @@ the one that quietly waits forever.
 - **Why not now:** the mode is not built. These are decided when it is.
 
 ### "Talking about it": everyday conversation drawing on the user's own writing
+- **Priority: low.**
 - **Raised:** 2026-11-09 - Ken, while topics were being designed: "talking about it" with a colleague "may be a very different beast where humor, snarkiness, and some mild dishonesty may be natural components. It may also require other, less formal/structured sources like notes, emails, postings", and may be better done by searching the user's writing (RAG).
 - **What is wanted:** everyday suggestions that can draw on a large, informal collection of the user's writing, found by search rather than sent whole. Design section 9 ("Later Work on a General Collection") covers the search, its cost and the devices. Settle first, as Ken's call: where "mild dishonesty" stops (joking and obvious exaggeration vs. a claim the listener would believe). Then a test like the November question-session tests: speed, quality, and whether tone comes through from the voice layer.
 - **Why not now:** a topic was kept to taking questions so the ATIA work could finish; this needs an on-device meaning model, building on a laptop, choosing which emails to include (other people's words), and dating old writing.
 
 ### PIN or password when the app extends to younger users
+- **Priority: low.** When younger users are supported.
 - **Raised:** 2026-11-03 - Ken, on the Your Security and Privacy document: a PIN or password is still an issue for younger users.
 - **What is wanted:** decide how settings and the profile are protected for a younger user, and who holds the PIN or password. It connects to guardian approval, which the per-partner vulgarity setting also needs.
 - **Why not now:** the app is for adults who make their own decisions until younger users are supported.
 
 ### Validate staying with text
+- **Priority: low.**
 - **Raised:** 2026-11-03 - Ken: "right now 'always text' is a hypothesis that will need to be validated."
 - **What is wanted:** decide what evidence would validate it, starting with the SLP review of the Staying With Text draft, and test it before any lower-literacy build commits to it.
 - **Why not now:** the first version is for people who read, and the SLP review has not happened.
 
 ### iPhone: tapping a response says nothing and records nothing
+- **Priority: low.**
 
 **Update November 24 2026, from a problem report sent from a borrowed iPhone (0.15.26,
 Safari tab, not the Home Screen).** Deepgram hearing and the Deepgram voice both failed;
@@ -465,6 +567,7 @@ the phone's own hearing and voice both worked.
   without a reload.
 
 ### A holding-phrase test fails now and then
+- **Priority: medium.**
 
 - **November 25 2026:** `tests/placeholders.test.mjs` failed about 1 run in 5 ("the
   same holding phrase is never said twice in a row across pauses", and once "plays
@@ -536,6 +639,7 @@ a supported platform; this was a first look.
   so the sentence itself may have been unfinished. Not treated as a fault yet.
 
 ### OpenAI removed as a speech service: what is left
+- **Priority: medium.**
 
 **Raised October 31 2026.** Ken dropped OpenAI entirely (decision in CLAUDE.md, "OpenAI
 was dropped as a speech service"). The app change is done; these are not.
@@ -556,6 +660,7 @@ was dropped as a speech service"). The app change is done; these are not.
   report from the new version.
 
 ### Watch: a pasted key that shows in the box but Test says is missing (iPad)
+- **Priority: low.**
 
 **LIKELY CAUSE FOUND AND FIXED 2026-12-03 (0.15.39).** A tester's report logged
 `key-not-saved` with "entered 107 chars, saved copy 106 chars". The copied key had a line
@@ -590,6 +695,7 @@ Paste bubble."), and sometimes only the box's own touch-and-hold Paste works. Th
 Safari uses is not published. Ken can live with it.
 
 ### Lower literacy: what staying with text needs
+- **Priority: low.**
 - **Raised:** 2026-10-27 - Ken, after the Closing the Gap 2026 talk "Rethinking Symbols in AAC": widen to younger and less literate users without ever adding picture symbols (decision in CLAUDE.md, "Lower literacy: stay with text").
 - **What is wanted:**
   1. **Send the SLP note and fold in their answers.** `Documents/Conversant AAC Staying With Text (draft for SLP review).docx`, written 2026-10-27. Ken sends it; their answers may change items 2 to 4.
@@ -599,6 +705,7 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** the target user is still a literate adult, the SLPs' view comes first, and items 2 and 3 change how the core palette works, which needs Ken's design decisions.
 
 ### Website: what the broken-link repair on October 26 2026 left
+- **Priority: low.**
 - **Raised:** 2026-10-26 - Ken asked for the site's broken links to be fixed after the "Disable URL Autocorrect Guessing" plugin (installed 2026-10-25) started showing "Page not found" for old addresses WordPress used to guess.
 - **Done the same day:** 536 links on 78 pages repointed (old page addresses, files later re-uploaded under another month's folder, and the main address of 198 Blissymbol pictures). Every link to the site's own pages and files now opens except the three files below. WordPress keeps the previous version of each page in its history.
 - **Left, needing Ken:**
@@ -609,6 +716,7 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** 1 and 2 are Ken's decisions; 3 is research per link, not asked for yet.
 
 ### Security and privacy review, October 25 2026: files from outside, and the rest
+- **Priority: medium.** Before public release.
 - **Raised:** 2026-10-25 - Ken asked for a review of places where outside data enters the app (practice scenario files, backups, settings profiles), and then for a full review. Found by reading the code; nothing below was run in the app.
 - **Already sound, so the risk is bounded:** the page runs only its own code, everything shown is shown as plain text, nothing the AI writes is spoken without a tap, the app can only reach the listed services, keys never travel in any file or report, a file cannot redirect reports or switch them back on, and backup file names are checked. The 12 security and privacy items from the October 5 code review are all fixed.
 - **Findings, most serious first:**
@@ -630,20 +738,14 @@ Safari uses is not published. Ken can live with it.
 - **Documents: DONE 2026-10-25 ("sync docs" for 0.13.27).** All three User Manuals (typing suggestions with names, accents and the list; the copy before a restore; the privacy line; the scenario preview), the Product Overview, Backup Compatibility, Practice Scenarios, Your Security and Privacy, Security Review, Weekly Report Handling, Language Support Design and Architecture Overview. The Practice Scenarios document mentions the shortening of a long imported scenario but not the editor's box limits.
 
 ### A typed first reply turns listening back on; a tapped one does not
+- **Priority: medium.**
 - **Raised:** 2026-10-24 - found while making how-to video 2.5. The partner speaks first, nothing has been answered yet, and the user replies. If the reply is a tapped option, Listen goes off. If it is typed in "In my own words" and spoken (or is an Express phrase), Listen comes back on by itself.
 - **Cause:** `speakAsUserTurn` decides "this reply opens the conversation" from the conversation history being empty. The partner's first, unanswered words are not in the history yet, so a reply to them counts as opening the conversation, and opening one turns listening on (August 7 2026 decision). The option path has no such rule.
 - **What is wanted:** Ken decides which behavior is right for a reply to the partner's first line, and both paths do the same. Turning listening on may be the better of the two (a reply is coming); the inconsistency is the fault.
 - **Why not now:** found while working on videos; a behavior choice for Ken. Video 2.5 is written to work either way.
 
-### Suggestions state facts about the user's body they never gave
-- **Raised:** 2026-10-18 - found in the first Spanish test, confirmed in English. A nurse asks "On a scale of one to ten, how much does it hurt?" and the first option, in both languages and in every run, says it hurts a lot ("It hurts quite a bit right now." / "Me duele bastante, es un dolor fuerte."). Ken asked for this item.
-- **What is wanted:** decide what the options should do when the partner asks about the user's pain, symptoms or body, where only the user knows the answer. Likely direction, matching the October 9 2026 decision on self-harm screening questions (no generated Yes or No): offer options that do not state a level ("Let me show you on the numbers", "It comes and goes"), and leave the actual number to the number button and the actual answer to the user. Then test with a set of medical questions (pain level, where it hurts, how long, how bad compared with yesterday) and check that no option asserts something the user did not say.
-- **Why it matters:** a nurse or doctor writes down what is said. A strong-pain answer the user did not mean is a wrong medical record, and the user may tap it because it was first.
-- **Decided 2026-10-18 (Ken):** the direction above. Options never state a pain level or symptom the user did not give.
-- **BUILT 2026-10-31** (rule "THEIR BODY RIGHT NOW" in `llm.js`, and the scale instruction no longer gives "pretty bad today" as an example). Re-run with `node --no-warnings scripts/model-trial/run.mjs --arms sonnet --label <name>`: no option stated a pain number, where it hurts, a fall, or how a dose is working, and Mom's "Did you sleep okay?" still got a yes and a no.
-- **Decided 2026-10-31 (Ken): keep the choices.** When the partner names the choices themselves ("better or worse than last week?"), every choice is shown, one card each. That is the user picking, not the AI answering. The rule now says so.
-
 ### Spanish: next steps after the first test
+- **Priority: low.**
 - **Raised:** 2026-10-18 - Ken asked to explore Spanish support. Decided: bilingual users first; Mexican / US Latino Spanish; Ken will find a native-speaking reviewer. First test run (`scripts/spanish-eval.mjs`, report in `Reports/spanish-eval-2026-10-18.md`): 16 turns, no failures; the app's rules carried over with one added line.
 - **What is wanted, in order:**
   1. **A native speaker reviews the report** (Ken is finding one). Nobody on the project can judge whether the Spanish sounds natural. **Review page built 2026-10-25** (`scripts/spanish-review/build-review-page.mjs`, published by `scripts/wordpress/publish-spanish-review.py`; LIVE at https://volksswitch.org/index.php/conversant-spanish-review/ since 2026-10-25). Answers go to the Sheet's "spanish review" tab. Sheet script redeployed 2026-10-26 (version 2026-10-25a) and a test review accepted. **Waiting on Ken:** send the link to the reviewer.
@@ -656,23 +758,20 @@ Safari uses is not published. Ken can live with it.
 - **Found in passing, not Spanish-specific:** the pain answer; now its own item, "Suggestions state facts about the user's body".
 - **Why not now:** waits for the reviewer's verdict on the first test.
 
-### Documents: strongly recommend the Home Screen app on an iPad
-- **Raised:** 2026-10-11 - Ken: "the instructions should 'strongly suggest' that Conversant be installed as a Home Page app on an iPad even though that requires paying for a voice service and transcription service." Decision recorded in CLAUDE.md (iPad section, "SUPERSEDED (Ken, October 11 2026)").
-- **What is wanted:** the iPad User Manual (the mode choice and its table), the Beta Test Plan, the Speech Provider Guide's section 1, and the Product Overview where it describes iPad modes, all say to install on the Home Screen, and why: a Safari tab's data can be deleted after a week without use. Say plainly that hearing then needs a paid service, and that the iPad's own voices are poor, so most users will want a paid voice too. The Safari tab stays as a way to try the app.
-- **Why not now:** document changes wait for Ken's next "sync docs".
-- **DONE 2026-10-11 ("sync docs" for 0.13.22):** the iPad User Manual (3.1, its table, and 2.4), the Product Overview, the Beta Test Plan and section 1 of the Speech Provider Guide.
-
 ### Beta: put at least one tester on Azure
+- **Priority: medium.** Before public release.
 - **Raised:** 2026-10-13 - Ken agreed. Beta testers may be set up on Deepgram (simplest key, continuous hearing, the credit lasts), but public users are told to use Azure, so its sign-up and phrase-at-a-time hearing need trying by a real tester before release. Recorded in CLAUDE.md beside the Azure recommendation.
 - **What is wanted:** at least one beta tester whose speech service is Azure. Also check whether Deepgram's $200 credit expires.
 - **Why not now:** depends on which testers come on board and which devices they use.
 
 ### Documents: Deepgram sign-up tip - use a private window
+- **Priority: low.**
 - **Raised:** 2026-10-13 - Ken's Deepgram sign-up stalled with Create Account disabled; the page was crashing (likely Grammarly). A private Chrome window (Ctrl+Shift+N) worked. Recorded in CLAUDE.md ("SECOND CAUSE, CONFIRMED").
 - **What is wanted:** wherever the Speech Provider Guide (and any manual) gives Deepgram sign-up steps, add: if Create Account stays grayed out, try a private window, or sign in with Google, GitHub or Azure; the password needs a number.
 - **Why not now:** document changes wait for Ken's next "sync docs".
 
 ### Cloned voices: confirm in Conversant, then tell users and therapists
+- **Priority: low.**
 - **Raised:** 2026-10-12 - Ken asked ElevenLabs' customer support assistant (an AI) whether a cloned voice can be used for live speech, and about the Impact Program. No testing has been done. Findings are in the new section 12 of the Speech Provider Guide.
 - **Status (2026-10-12): research only, nothing tested.** Done so far: web reading (company pages, review sites, a developer forum) and three questions to ElevenLabs' automated customer support assistant. Not done: no cloned voice exists, no Impact Program account has been tried, no ElevenLabs key has been entered in Conversant, and no person at ElevenLabs has confirmed anything. Section 12 of the Speech Provider Guide says where each claim came from.
 - **What is wanted:**
@@ -684,12 +783,14 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** nothing can be written for users until a cloned voice has actually worked in the app.
 
 ### The plain-speak check on chat replies is switched off
+- **Priority: low.**
 - **Raised:** 2026-10-11 - Ken: "Turn it off for now. I'm not seeing any difference in your responses prior to and after the hook." It also sent back a whole reply to fix two phrases, so Ken saw the reply twice.
 - **What was done:** the `hooks` setting was removed from `.claude/settings.local.json` on this computer. The scripts in `scripts/writing-check/` are untouched; its README says how to switch it back on.
 - **If it comes back:** have a second pass send only the corrected sentences, not the whole reply again.
 - **Why not now:** Ken saw no improvement worth the repeated replies.
 
 ### An intermittent test failure, not yet identified
+- **Priority: medium.**
 - **Raised:** 2026-10-11 - during the 0.13.21 release. One test failed once (1,320 of 1,321 passed) and passed on the next seven runs; it did not come back long enough to be named.
 - **What is wanted:** when `npm test` fails once and then passes, keep the failing run's output so the test can be named and fixed. A test that fails at random gets ignored, and then it stops catching anything.
 - **Named 2026-11-13:** one full `npm test` run failed two tests, and each then passed on five reruns: `tests/placeholders.test.mjs`, "the same holding phrase is never said twice in a row across pauses" (failed with "repeat at 1"), and `tests/storage-transcript.test.mjs`, "ending a conversation mid-write cannot overwrite its file with "null" (CR-001)" (the last write had not landed when the file was read). A later run that day failed a third, `tests/storage-transcript.test.mjs`, "two errors logged together both reach errors.log, in order" (waits 80 ms), which also passed on five reruns. Two of the four full runs that day had one of these failures. All three wait a fixed short time for timers or slow writes to finish, which a busy machine can miss, and `npm test` runs its files side by side. Likely fix: wait for the event itself rather than a fixed time. Not known whether any of them is the October 11 failure.
@@ -698,6 +799,7 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** named during the November 13 iPad listening bug hunt, which was about other code; not fixed there.
 
 ### Let "evaluate beta" read the beta Sheet directly, and move handled rows aside
+- **Priority: low.**
 - **Raised:** 2026-10-11 - Ken. To review at a later date.
 - **What is wanted:** Claude reads the beta reports Sheet itself instead of Ken exporting it, and afterwards moves the rows that have been dealt with out of the way.
 - **What it would take:**
@@ -708,6 +810,7 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** Ken wants to review it later.
 
 ### A Bluetooth speaker cuts off the first tenth of a second of speech
+- **Priority: low.**
 - **Raised:** 2026-10-11 - Ken's problem report from the iPad (Home Screen app, 0.13.18, Deepgram voice).
 - **Likely cause:** a Bluetooth speaker goes quiet when nothing has played for a few seconds and takes a moment to wake, so the start of the next sound is lost. The app's audio is ready; the speaker is not. The app's own "wake the audio first" fix (September 2 2026) cannot help, because it wakes the browser's audio, not the speaker.
 - **Proposed fix:** play silence the moment the app starts to speak. While a fresh sentence is being fetched (a few tenths of a second) that silence costs nothing and gives the speaker time to wake. For a phrase already kept on the device, which plays at once, it would add about 0.2 seconds, and only after a quiet spell. Applies to every paid voice.
@@ -716,6 +819,7 @@ Safari uses is not published. Ken can live with it.
 - **Tuned 2026-10-11:** Ken found 0.2 s after 2 s of quiet better but not perfect, so 0.13.20 tried 0.4 s after 1 s of quiet. Ken: it did not improve enough to justify the longer wait. Back to 0.2 s after 2 s. Still not perfect; the rest may be the speaker itself.
 
 ### The iPad sometimes fails to load the app's offline helper at start-up
+- **Priority: low.**
 - **Raised:** 2026-10-11 - found in the same report.
 - **What:** "Script https://conversant.volksswitch.org/sw.js load failed" at start-up, seven times between August 11 and October 10 2026, across many versions, all on the iPad.
 - **Cause found and fixed, 2026-11-17 (not yet released, not yet tried on the iPad):** it is the launch's check for a NEWER version failing for a moment, not the app failing to load. The offline helper was already in place, so working offline was never affected, and Start checks for a new version again. The failure was not caught, so it reached the start-up failure handler and showed Ken the red "The app didn't start up properly" card on a working app (v0.13.20, November 17 2026). It is now caught and recorded quietly in the error log as `sw-update`, with no card and no red wash.
@@ -723,11 +827,13 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** needs time and real iPad use to collect.
 
 ### How long the app took to hear the first words
+- **Priority: low.**
 - **Raised:** 2026-10-11 - same report.
 - **What:** in all three exchanges, 12 to 17 seconds passed between listening starting and the app first hearing the other person (Deepgram, iPad Home Screen app). The figure includes however long the other person waited before speaking.
 - **Answered 2026-11-23 by Ken's problem report** (iPad 10, iPadOS 27, 0.15.24, Deepgram): "Listening has a several second delay which misses the beginning of the statement of the communication partner." Continued in the next entry.
 
 ### Listening on an iPad misses the other person's first words
+- **Priority: medium.**
 - **Raised:** 2026-11-23 - Ken's problem report (iPad 10, iPadOS 27, Home Screen app, 0.15.24, Deepgram hearing).
 - **What the report showed:** the first Listen of the conversation took 2.5 to 3.5 seconds from the tap to "listening", and "1, 2, 3, 4" came back as "234": the "one" was lost. Later starts took under about 1.5 seconds.
 - **Cause:** anything said before the microphone is actually open is lost; the look-back that protects the start of a word only reaches into sound the app already has. On an iPad the steps ran one after another: the listening tone, half a second's wait, the switch to recording, the microphone, and only then the connection to Deepgram. The tone tells the other person to talk before the microphone is ready. After every spoken reply the microphone has to reopen too, because the iPad keeps it closed while the app talks.
@@ -738,156 +844,187 @@ Safari uses is not published. Ken can live with it.
 - **Why not now:** needs the iPad.
 
 ### Two small faults in the problem report itself
+- **Priority: low.**
 - **Raised:** 2026-10-11 - same report.
 - **Fixed the same day:** "Where the words came from" listed "(not recorded)" under a heading that counts only recorded turns, so the lines added up to more than the heading said.
 - **Still open:** an error found both in the browser's list and in a saved conversation can appear twice, once with its time and once with "?" in place of the time.
 - **Why not now:** low priority.
 
 ### The device voice choice carries over from Windows to the iPad
+- **Priority: low.**
 - **Raised:** 2026-10-11 - same report. The iPad's settings name "Microsoft Mark" and "Microsoft David", which exist only on Windows, from a settings profile made there.
 - **What is wanted:** treat the device voice choices as belonging to the kind of device, like the keyboard choice, so loading a profile from Windows leaves the iPad's own choice alone. Harmless today: the iPad falls back to its default voice.
 - **Why not now:** low priority.
 
 ### Carried over from CLAUDE.md (2026-10-11)
+- **Priority:** set on each item below.
 These were recorded only in `CLAUDE.md`. Each is listed here so the list is complete; the reasoning stays in `CLAUDE.md`.
 
 #### Interrupting the other person quickly
+- **Priority: low.**
 - **Raised:** 2026-08-26 - Ken.
 - **What is wanted:** Speaking while the other person talks already works and is recorded correctly; what is missing is SPEED. An interruption that arrives ten seconds late is not one. Ideas: a Command Bar button that speaks at once ("Hang on -"), worded by the user like Hold on.
 - **Why not now:** Entangled with telling the app's own voice from the partner's, which waits on partner voice recognition (Phase 2).
 
 #### A view of what the app tells the AI about the user
+- **Priority: low.**
 - **Raised:** 2026-08-30 - Ken (decided: yes).
 - **What is wanted:** A read-only page in Settings showing what is sent about the user, built by the same code that builds the real request so it cannot drift. Never editable there. Word personality lines in the first person.
 - **Why not now:** Not yet scheduled.
 
 #### A silence period that adjusts itself to the partner
+- **Priority: low.**
 - **Raised:** 2026-08-29 - Ken.
 - **What is wanted:** Lengthen the silence period slowly when a partner keeps pausing and resuming, shorten it quickly when they stop, cap the change, and reset it at the end of each conversation. Decide whether the user can see it.
 - **Why not now:** Waits on evidence from testers that multi-pause turns are common.
 
 #### Measure the recognizer's lag and use it to set the silence trigger
+- **Priority: low.**
 - **Raised:** 2026-08-07 - Ken.
 - **What is wanted:** Measure how late the recognizer delivers words (possible on Deepgram, not on the browser's own), then let the setting mean the real pause the partner leaves. Probably a one-time calibration rather than a moving number.
 - **Why not now:** Gated behind the checkpoint measurements; may never be needed.
 
 #### Watch for old partner words joining a new turn after a long pause
+- **Priority: low.**
 - **Raised:** 2026-08-05 - Ken.
 - **What is wanted:** Stopping and restarting Listen keeps what the partner said. After a long stop, old words could join a new turn. If real cases appear, add a time limit, keyed to how long the microphone was off.
 - **Why not now:** Watch only; no number can be justified until it happens.
 
 #### A note when the settings in use differ from the saved profile
+- **Priority: low.**
 - **Raised:** 2026-07-31 - Ken (deferred).
 - **What is wanted:** On opening Settings, say "unsaved changes" beside the profile in use when the live settings differ from it.
 - **Why not now:** Ken: it may be an unnecessary complication. Reopen if a stale profile actually causes a problem.
 
 #### The device voice can leave the app thinking it is still speaking
+- **DONE 2026-11-08:** a time limit scaled to the sentence's length was built (CLAUDE.md, the device-voice time limit).
 - **Raised:** 2026-07-31 - found in testing.
 - **What is wanted:** If the device's own voice accepts a sentence and never reports finishing, the app believes it is still talking and stops responding to pauses. Decide whether to add a time limit scaled to the sentence's length.
 - **Why not now:** It changes timing on the core speech path; needs a deliberate decision.
 
 #### Voice list labels: two quality levels both read "Compact"
+- **Priority: low.**
 - **Raised:** 2026-07-31 - measured on the iPad.
 - **What is wanted:** Apple's "super-compact" voices are labeled "Compact", the same as the better "compact" ones. Needs a label that does not sound like an upgrade.
 - **Why not now:** Low priority.
 
 #### The amber error box in the response area: decide before public release
+- **Priority: medium.** Before public release.
 - **Raised:** 2026-07-08 - Ken.
 - **What is wanted:** A failed request still shows the error wording and a "Try again" button in place of the response options. Likely answer: remove it, and retry quietly instead.
 - **Why not now:** Before public release.
 
 #### What each Command Bar button does to whatever is open
+- **Priority: low.**
 - **Raised:** 2026-06-29 - Ken.
 - **What is wanted:** For example, "Wrap up" pressed while "In my own words" is open should close it first. Write down, per button, what it cancels, and make it consistent.
 - **Why not now:** Not yet scheduled.
 
 #### Button spacing in the direction the keyboard cannot grow
+- **Priority: low.**
 - **Raised:** 2026-06-29 - Ken (pinned).
 - **What is wanted:** Ken was to supply a simple rule for how gaps and button size share space in the direction the keyboard cannot grow. Check first whether later layout work (the draggable borders, the layout list) has made this moot.
 - **Why not now:** Waiting on Ken's rule.
 - **DONE 2026-10-11:** the June 30 2026 layout solver built this rule (minimum gap, then button size, then gap). The app has since moved to one spacing setting and draggable layout borders, so nothing is left.
 
 #### Automated browser tests of the real app
+- **Priority: low.**
 - **Raised:** 2026-07-10 - Ken.
 - **What is wanted:** Decide whether to build tests that drive the real app in a browser with a stand-in microphone, to replace many of the manual test steps.
 - **Why not now:** Go or no-go deferred.
 
 #### Weekly reports must become opt-in at public release
+- **Priority: high.** Before public release.
 - **Raised:** 2026-08-09 - Ken.
 - **What is wanted:** They are on by default for the beta. The Beta Test Plan promises in writing that this ends with the beta, so the default must change before any public release.
 - **Why not now:** Scheduled for public release.
 
 #### A full check of the documents against the app before general release
+- **Priority: medium.** Before public release.
 - **Raised:** 2026-08-31 - Ken (decided).
 - **What is wanted:** List everything the app does from its own code, then check every document against it in both directions. A "sync docs" only looks at what changed, so it never catches a sentence that was never recorded as changing.
 - **Why not now:** Before general release, as its own pass.
 
 #### The iPad save prompt on Export: say nothing leaves the device
+- **Priority: low.**
 - **Raised:** 2026-08-01 - Ken.
 - **What is wanted:** Safari asks "Do you want to download ... on conversant.volksswitch.org?", which reads as if data were being sent. Explain in the manuals that the file is made on the device and nothing is sent. First check whether the installed app shows the same prompt.
 - **Why not now:** Waiting for a "sync docs" and a check on the iPad.
 
 #### A web page for reporting problems with a conversation attached
+- **Priority: low.**
 - **Raised:** 2026-07-03 - Ken.
 - **What is wanted:** Mostly overtaken by in-app problem reports. What remains is a way to attach a saved conversation, which must stay a deliberate, previewed choice.
 - **Why not now:** Low priority now.
 
 #### Languages other than English
+- **Priority: low.**
 - **Raised:** 2026-06-27 - Ken.
 - **What is wanted:** The places that would change are listed in CLAUDE.md under Open Questions.
 - **Why not now:** Not scoped yet.
 
 #### The rear camera's light as a signal to the other person
+- **Priority: low.**
 - **Raised:** 2026-07-18 - Ken.
 - **What is wanted:** Slowly flash the rear light while listening, where the device allows it (mostly Android Chrome). Optional, off by default.
 - **Why not now:** Only after testing on real devices.
 
 #### Security items for beta and public release
+- **Priority: medium.** Before public release.
 - **Raised:** 2026-07-08 - security review.
 - **What is wanted:** Write down in the overviews that private facts are protected by instruction, not isolation (SEC-5). Before public release: optional encryption of the data folder (SEC-6), and marking a response option that contains a private fact (SEC-5).
 - **Why not now:** Gated on beta and public release.
 
 #### A setting to move to a stronger or cheaper AI model
+- **Priority: low.**
 - **Raised:** 2026-06-14 - Ken.
 - **What is wanted:** Let the user choose a stronger model if the suggestions are not good enough, or a cheaper one, in plain terms.
 - **Why not now:** Not yet scheduled.
 
 #### Speak a response option's short label aloud
+- **Priority: low.**
 - **Raised:** June 2026 - original design.
 - **What is wanted:** The short label can be shown but not yet spoken (on highlight, or on the first of two taps).
 - **Why not now:** A user preference nobody has asked for yet.
 
 #### Suggestions that update while the other person is still talking
+- **Priority: low.**
 - **Raised:** June 2026 - original vision.
 - **What is wanted:** Start working on response options from partial speech, refining them as more arrives.
 - **Why not now:** Advanced; not targeted for Phase 1 or 2.
 
 #### Longer-term ideas from June 2026
+- **Priority: low.**
 - **Raised:** 2026-06-15 - Ken.
 - **What is wanted:** Conversations with more than one other person; email, messages and recorded speech as well as live talk; letting the user add their own writing about their views; a recommended-hardware sheet; an optional content filter for minors, locked by a supporter.
 - **Why not now:** Future phases.
 
 #### Retrieval for a large profile (worldview step 6)
+- **Priority: low.**
 - **Raised:** June 2026 - plan.
 - **What is wanted:** Only needed once memory across conversations makes the profile large.
 - **Why not now:** Not needed yet.
 
 #### iPad open questions
+- **Priority: low.**
 - **Raised:** 2026-07-30 - iPad probe.
 - **What is wanted:** Whether the audio unlock lasts a whole session; whether the iPad mini can be supported; the cellular data cost of paid transcription; and stopping the "listening may not work" notice once listening is seen to work.
 - **Why not now:** Need time on the devices.
 
 #### A practice scenario where the AI interviews the user for About Me
+- **Priority: low.**
 - **Raised:** 2026-07-18 - Ken.
 - **What is wanted:** Use Practice Mode's machinery to fill in About Me as a conversation.
 - **Why not now:** Follow-on to Practice Mode.
 
 #### Test personas: an "as answered in the app" section for the newer Tier B modules
+- **Priority: low.**
 - **Raised:** 2026-08-08.
 - **What is wanted:** Humor, beliefs, how you treat different people and emotional landscape have no such section yet, as values and personality do.
 - **Why not now:** Not yet scheduled.
 
 #### Re-measure on-device suggestions once a year
+- **Priority: low.**
 - **Raised:** 2026-09-30.
 - **What is wanted:** Check yearly whether a small model running on the device can follow the app's rules, using the existing live tests.
 - **Why not now:** Yearly.
@@ -905,6 +1042,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **DONE 2026-10-11:** Ken confirmed 18 or older is current. The Architecture Overview, Pragmatics and CLAUDE.md now agree with the Product Overview.
 
 ### Explore: using Conversant in a Zoom call or other teleconference
+- **Priority: low.**
 - **Raised:** 2026-08-26 - Ken; scoped 2026-08-30. Added to this list 2026-10-11 (it had
   been recorded only in `CLAUDE.md`, under Open Questions, "a strategy for using
   Conversant in teleconferences", which has the full reasoning).
@@ -919,6 +1057,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **Why not now:** Ken's condition - revisit once face-to-face conversation is reliable.
 
 ### Explore: an Express Panel button that plays a stored video for the other person
+- **Priority: low.**
 - **Raised:** 2026-10-11 - Ken.
 - **What is wanted:** explore a button that plays a video the user has stored, so they
   can show it to the person they are talking with.
@@ -935,6 +1074,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **Why not now:** Ken asked for it to be explored in the future; nothing is decided.
 
 ### Explore: using Conversant together with the Instruct app
+- **Priority: low.**
 - **Raised:** 2026-10-11 - Ken.
 - **What is wanted:** explore how Conversant could be used in concert with the Instruct
   app at https://instruct.aac-learning-center.org/.
@@ -944,6 +1084,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **Why not now:** Ken asked for it to be explored in the future; nothing is decided.
 
 ### The User Manuals and Practice Scenarios document: exporting and importing a scenario
+- **Priority: low.**
 - **Raised:** 2026-10-11 - from building it. Settings > Practice now has an "Export"
   button on each of your scenarios (saves that one scenario to a file) and an "Import a
   scenario" button under "New scenario" (adds one from such a file; never replaces
@@ -958,6 +1099,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
   and the Practice Scenarios document (new section 6.5); the Product Overview mentions it.
 
 ### Listen to the four new spoken forms on the other voice services
+- **Priority: low.**
 - **Raised:** 2026-10-10 - Ken. The shipped "OK", "Maybe", "Bye" and "Thank you" buttons
   now carry spoken forms ("Okay", "May be.", "Bye,", "Thank you,"), found by ear on the
   Deepgram voice. A spoken form belongs to the button, so every voice service says it.
@@ -968,6 +1110,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **Why not now:** it needs an ear on each service.
 
 ### Possibly: spoken forms that apply to one voice service only
+- **Priority: low.**
 - **Raised:** 2026-10-10 - Ken, from the same work. A spelling that fixes a word on one
   service may make it worse on another, and today a button has one spoken form for all.
 - **What is wanted:** our shipped defaults get a spoken form per service, kept in the
@@ -981,6 +1124,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
   spelling cannot fix on every service.
 
 ### Documents that read as though eye gaze does not work yet
+- **Priority: medium.**
 - **Raised:** 2026-10-10 - Ken: Conversant has been used with eye gaze and it worked; it
   should work wherever the eye-gaze equipment emulates a mouse. Recorded in `CLAUDE.md`
   under the access-method decision.
@@ -1005,6 +1149,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
   row and the one-tap advice; the Product Overview gains the one-tap advice.
 
 ### The User Manuals: today's speech and fill-in features, with "how can I use it"
+- **Priority: medium.**
 - **Raised:** 2026-10-09 - Ken: *"ensure that user documentation includes these kinds of
   'how can I use it' instructions."* Nothing below is in the three User Manuals yet.
 - **What is wanted, at the next "sync docs" that Ken calls once these have settled:**
@@ -1029,6 +1174,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
   Provider Guide and Architecture Overview.
 
 ### Ken's October 9 2026 report: "Hi" not spoken, and words heard in a quiet room
+- **Priority: low.**
 - **Raised:** 2026-10-09, Ken's problem report from his laptop (0.13.14, OpenAI for both
   hearing and speaking): after turning "Don't save this conversation" off, tapping
   "Hi" said nothing, and a partner line appeared that nobody said.
@@ -1045,6 +1191,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **Why not now:** it needs the OpenAI voice and a real microphone to reproduce.
 
 ### Check whether an opener tap can speak from the set that was just replaced
+- **Priority: medium.**
 
 - **Raised:** October 8 2026, from Ken's conversation file `2026-10-08T21-15-47.json`.
 - **What:** Ken chose "Mom" while the generic openers were showing. At 21:15:51.812 the
@@ -1058,6 +1205,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
 - **Why not now:** found during a release; it needs a reproduction before a fix.
 
 ### Rewrite the Conversation Review design document for the October 6 2026 simplification
+- **Priority: low.**
 
 - **Raised:** October 8 2026, during "sync docs - all appropriate documents" for 0.13.11.
 - **What:** `Conversant AAC Conversation Review.docx` still describes review as it was
@@ -1071,6 +1219,7 @@ These were recorded only in `CLAUDE.md`. Each is listed here so the list is comp
   longer exists. It needs its own pass.
 
 ### Fix the problems found in the October 5 2026 code review
+- **Priority: medium.**
 
 **Raised:** October 5 2026, by Ken, who asked for a review of the whole app that a later
 session could work from.
@@ -1090,6 +1239,7 @@ outlives a "Don't save" conversation.
 **Why not now:** the review was the task; fixing is separate work, one item per commit.
 
 ### Bottom Layout 6 has two Backspace keys
+- **Priority: low.**
 
 **Raised:** October 5 2026, from code review item CR-189.
 
@@ -1105,6 +1255,7 @@ layouts document flagged this ("pick one in the build") and the build kept both.
   (checked by counting them in every layout).
 
 ### The keyboard's number page has no decimal point or comma
+- **Priority: medium.**
 
 **Raised:** October 5 2026, from code review item CR-254.
 
@@ -1122,6 +1273,7 @@ point are common in medical answers; (2) leave it as it is.
   largest layouts. No other symbol moved. A test checks every layout.
 
 ### "Ask them to repeat" before anything has been heard
+- **Priority: low.**
 
 **Raised:** October 6 2026, from code review item CR-270.
 
@@ -1140,6 +1292,7 @@ is a choice about the record, not a fault.
   because the other person may have spoken before Listen was on.
 
 ### Screen-reader heading navigation in Settings
+- **Priority: low.**
 
 **Raised:** October 6 2026, from code review item CR-269.
 
@@ -1154,6 +1307,7 @@ touches every Settings tab.
 **Why not now:** a large change for a small benefit to this population.
 
 ### The "×" beside a sentence in "What the app has picked up"
+- **Priority: low.**
 
 **Raised:** October 6 2026, from code review item CR-286.
 
@@ -1169,6 +1323,7 @@ left; (3) leave it as it is, since the standing rule asks for confirmation only 
 **Why not now:** whether this counts as significant work is Ken's call.
 
 ### The mode chip's styling: delete it, or is it coming back?
+- **Priority: low.**
 
 **Raised:** October 5 2026, from code review items CR-175 and CR-179.
 
@@ -1183,6 +1338,7 @@ and drawing code can go, and the notes that mention it can be corrected.
 **Why not now:** it may be a feature on hold rather than leftover code, which is Ken's call.
 
 ### A second tap while the first reply is still being spoken
+- **Priority: low.**
 
 **Raised:** October 5 2026, from code review item CR-077.
 
@@ -1201,6 +1357,7 @@ either way is fixed: the first reply's ending no longer lets a holding phrase st
 the second.
 
 ### Settings profiles saved before October 5 2026: hold back the device settings or not?
+- **Priority: low.**
 
 **Raised:** October 5 2026, from code review item CR-067.
 
@@ -1216,6 +1373,7 @@ the device that saved it.
 **Why not now:** it changes how existing profiles behave, which is Ken's call.
 
 ### Side Layout 10 has no key to reach the symbols
+- **Priority: medium.**
 
 **Raised:** October 5 2026, from code review item CR-044.
 
@@ -1228,73 +1386,8 @@ the space key on the bottom row into a symbols key plus a shorter space key.
 cut for that layout would need a new one. The other half of the item is fixed: the
 number button no longer opens that layout on the symbols page with no way back.
 
-### Silent "get me other options" buttons must not cut off a placeholder
-
-**Raised:** October 1 2026, by Ken: *"pressing a 'reframe' button shouldn't interrupt a
-placeholder statement. It's a silent action that simply requests more options from the
-AI."*
-
-**What is wanted:** a button that only asks the AI for a fresh set of cards, and says
-nothing aloud, leaves a placeholder that is already playing alone. The placeholder is
-holding the floor for the user, and asking for better suggestions is exactly the moment
-the floor still needs holding.
-
-**Where it happens today (checked against the code):** three such buttons stop the
-placeholder ladder before asking the AI - "New N" (`handleRegenerate`,
-`placeholders.stop()`), a choice button (`handleChoiceChip`, `abortPlaceholders()`), and
-the compose window's Reframe (`handleReframe`, `placeholders.stop()`). The partner,
-place, feeling and goal buttons (`refreshForContextChange`) already leave it alone, so
-they are the pattern to follow.
-
-**Decide while doing it:** whether the ladder also keeps going AFTERWARDS (a later
-placeholder may still be due), or only the one already speaking is allowed to finish.
-Ken's words cover the one speaking; the "In my own words" decision of August 25 2026
-(composing is like reading the cards, so placeholders keep running) argues for the
-ladder continuing too. Check that the choice button's comment ("nothing may speak over
-the result") still holds - a placeholder is not the result, so the fix should not let
-one start over freshly arrived cards either.
-
-**Why not now:** Ken asked for it to be recorded, not built.
-
-**ALSO THE LISTEN BUTTON (Ken, same day): *"same with pressing a button like the
-'listen' button ... I pressed the button to turn listening off and the placeholder
-statement was cut off."*** Turning the microphone off is just as silent and must not
-cut off a placeholder either. **Unlike the three buttons above, nothing in the app's
-code stops the placeholder on this path** (checked: `toggleListening` ->
-`stt.stopListening` -> `handleSttStatus` calls neither `placeholders.stop()` nor
-`tts.cancel()`), so the cause has to be found before it can be fixed. Two candidates:
-(a) **the device** - on an iPad, closing the microphone changes the iPad's audio setup and
-can cut off whatever is playing; (b) **a final result from the recognizer** - stopping
-recognition makes it deliver what it last heard, and if that is the placeholder misheard
-and it slips past the echo filter, `handlePartnerResumed` stops the placeholder
-deliberately. **First step: reproduce on the computer and on the iPad.** Happens on the
-iPad only → (a), likely needing the microphone close to wait until the placeholder ends;
-happens on both → (b).
-**Ken confirmed it was the iPad, in the Home Screen app, with the DEVICE'S OWN
-recognizer doing the hearing** (he first thought it was Deepgram, then checked; his
-problem report agrees). That recognizer was measured to deliver no results at all in the
-Home Screen app (July 30 2026), so (b) has nothing to work with there, which points
-strongly at (a).
-**The fix to try first (Ken asked for it to be listed):** when listening is turned off
-while a placeholder is playing, stop taking in speech at once but CLOSE THE MICROPHONE
-ONLY AFTER THE PLACEHOLDER FINISHES. The button shows off immediately, nothing more is
-heard, and the iPad has nothing to cut off. If the cause is (b) instead, the fix is to
-ignore whatever the recognizer delivers after the user has turned listening off.
-**First step either way: try it on the computer** (one minute) and on the iPad with each
-hearing setting, to see which explanation it is.
-- **DONE 2026-10-09 (Ken: "A placeholder phrase should always complete"):** New 4, a
-  choice button and Reframe leave the ladder alone, like the Context buttons. Turning
-  Listen off while a holding phrase plays turns the button off at once, ignores what
-  is heard from then on, and closes the microphone when the phrase ends (8-second cap);
-  a second tap in that moment keeps listening. Buttons that SPEAK still cut a holding
-  phrase off, under the July 2026 rule. **Not yet checked on the iPad**, which is where
-  the Listen case was seen: confirm there, then close this entry.
-- **EXTENDED 2026-10-09 (Ken): the user's own words now WAIT for a holding phrase
-  already playing**, reversing the July 2026 rule that a speaking button cuts it off.
-  Ken: "one phrase stepped on by another makes both difficult to understand." The wait
-  is capped at 4 seconds; End conversation still silences everything at once.
-
 ### The monthly provider review, running on the desktop rather than this laptop
+- **Priority: medium.**
 
 **Raised:** September 30 2026, by Ken, after the app was found to have spent three months
 on an AI model that was a generation behind and half again as expensive — noticed only
@@ -1351,6 +1444,7 @@ there are fewer releases."* Anchoring a time-based check to an event whose frequ
 about to fall by an order of magnitude is the trap.
 
 ### Nothing can check whether ElevenLabs transcription works at all
+- **Priority: low.**
 
 - **Raised:** 2026-09-30, while correcting the app from the retired `scribe_v1` to
   `scribe_v2` after the monthly provider review. Went looking for a way to confirm the
@@ -1370,6 +1464,7 @@ about to fall by an order of magnitude is the trap.
   a panel Ken has deliberately decluttered, so it is his call.
 
 ### Does a genuinely revoked key come back unreadable, and does the app then blame the service
+- **Priority: low.**
 
 - **Raised:** 2026-09-30, by the monthly provider review, which found that a clearly-fake
   key beginning `sk-` is discarded at OpenAI's edge with nothing the browser can read.
@@ -1384,6 +1479,7 @@ about to fall by an order of magnitude is the trap.
   been created and then revoked, which nobody here has.
 
 ### Bold lead-in phrases: keep them or not
+- **Priority: low.**
 - **Raised:** 2026-09-25 - Ken saw the Conversation Review document in bold from top to
   bottom and asked for plain text. The bold was an accident of the rewrite, but 94 of
   those paragraphs had carried a deliberate **bold lead-in phrase** before it, and
@@ -1398,6 +1494,7 @@ about to fall by an order of magnitude is the trap.
 - **Cost either way:** small. One pass over the list-style paragraphs.
 
 ### The rest of the documents still carry the old style
+- **Priority: low.**
 - **Raised:** 2026-09-25, when the PLAIN STYLE rule was written and the checks added.
 - **The backlog, measured that day across roughly 40 documents:** 101 banned phrases as
   errors and 163 to review (L11), 692 sentences over 40 words (L12), 221 headings too
@@ -1410,6 +1507,7 @@ about to fall by an order of magnitude is the trap.
   touched for any reason. `check docs <name>` lists them.
 
 ### The list tool adds numbering definitions that nothing uses
+- **Priority: low.**
 - **Raised:** 2026-10-06 - found by the checker on the same day's wording pass over the
   Product Overview, the Beta Test Plan and the three User Manuals.
 - **The finding:** each run of `scripts/doc-generators/fix-docx-lists.py` gives every list
@@ -1424,22 +1522,8 @@ about to fall by an order of magnitude is the trap.
 - **Until then:** run `fix-docx-lists.py --check` first, and skip the real run when it
   reports 0 runs with items split across different numberings.
 
-### Beta Test Plan still tells testers to get a free Deepgram account for speech
-- **Raised:** 2026-09-21 - found while applying the public-release documents rule. Its
-  "What you need" and set-up steps say to create a free Deepgram account for the voice, and
-  to leave hearing on the free option everywhere except an installed iPad.
-- **Why it is wrong now:** Azure is the Recommended service (2026-09-21), and Android needs a
-  paid service to hear (Ken, 2026-08-31). Volksswitch has also not committed to paying for
-  speech services in the beta; it MAY obtain a speech key for a tester.
-- **What is wanted:** Ken's decision on the beta speech arrangement (tester signs up for
-  Azure themselves with the three buttons, or Volksswitch obtains the key), then rewrite those
-  passages to match.
-- **DONE 2026-09-21:** Ken decided Volksswitch obtains each tester's Anthropic key and any
-  speech key is arranged offline between him and the tester. The plan now names no speech
-  service: it says who needs one, points to section 1 of the guide, and says to talk to us
-  first. A duplicated half-sentence in set-up step 2 went with the rewrite.
-
 ### Internal design documents still refer to "Ken"
+- **Priority: low.**
 - **Raised:** 2026-09-21 - Ken's rule: in documents he is "the project" or "Volksswitch".
   The published documents are done. Still carrying "Ken" (count): Architecture Overview (2),
   Azure-Only Speech Proposal (1), Conversation Goals (6), Express Panel Design (5),
@@ -1452,6 +1536,7 @@ about to fall by an order of magnitude is the trap.
 - **Why not now:** none of these is published, and Ken asked about the published documents first.
 
 ### Check that OpenAI, Google Cloud and ElevenLabs hearing are really used where hearing must be paid for
+- **Priority: medium.**
 - **Raised:** 2026-09-21 - noticed while making Azure the Recommended service. When the app
   starts, the part that decides whether a paid hearing service is in use only looks for a
   Deepgram or an Azure key. Someone who chose OpenAI, Google Cloud or ElevenLabs for hearing
@@ -1473,6 +1558,7 @@ about to fall by an order of magnitude is the trap.
   is picked up at once. What remains is the real-device, real-key check above.
 
 ### Speech Provider Guide and Azure set-up: the 19 September change list
+- **Priority: low.**
 - **Raised:** 2026-09-19 - assembled over the Azure pricing review and Ken's fresh-account
   Azure trial (a session run from the keyguard folder). **It was kept only in that
   session's temporary folder and never reached this file** - found and moved here
@@ -1555,6 +1641,7 @@ about to fall by an order of magnitude is the trap.
   set-up form when it finishes. Not tried; it would need a fresh-account run.
 
 ### Public-facing documents move to a user-manual tone, with no justification
+- **Priority: medium.** Before public release.
 - **Raised:** 2026-09-27 - Ken, on being told the Conversation Review generator has no
   stated goals: *"These documents need to change to a 'user manual' tone and style. We no
   longer need to include 'justification' statements in these documents."*
@@ -1572,6 +1659,7 @@ about to fall by an order of magnitude is the trap.
   material the other two leave in place, so it needs its own line in CLAUDE.md.
 
 ### Conversation Review: what the first build left out
+- **Priority: low.**
 - **Raised:** 2026-10-01 - Ken asked for the feature in "Conversant AAC Conversation
   Review.docx" to be implemented. The first build covers choosing a conversation,
   moving through it, and recording every kind of answer to a file beside the
@@ -1643,6 +1731,7 @@ about to fall by an order of magnitude is the trap.
 - **Why not now:** the rest waits on beta feedback.
 
 ### A clinician support tool
+- **Priority: low.**
 - **Raised:** 2026-10-03 - Ken, from Sarah's answers on the review prototype: offering
   to add a fact to About Me is "a requirement for a clinician tool", and summaries of how
   a week went are "only for a clinician".
@@ -1659,6 +1748,7 @@ about to fall by an order of magnitude is the trap.
   during the beta.
 
 ### Sounds like me: what the October 6 2026 evaluation left to do
+- **Priority: medium.**
 - **Raised:** 2026-10-06 - Ken asked whether Conversant's suggestions can "sound like"
   the user. The evaluation is written up as
   `Documents/Conversant AAC Sounds Like Me Evaluation.docx` (being written the same day).
@@ -2405,18 +2495,8 @@ about to fall by an order of magnitude is the trap.
 - **Why not now:** 0.13.5 shipped today, so there is nothing to check yet. The count is
   a small change to the weekly report, best made with the first-set count in item 1.
 
-### The iPad and Android manuals carry the Windows manual's page header
-- **Raised:** 2026-09-15 - found while checking table borders. The running header at the
-  top of every page of `Conversant AAC User Manual (iPad).docx` and
-  `Conversant AAC User Manual (Android).docx` reads "Conversant AAC - User Manual (Windows,
-  Chromebook, Mac)". Left over from both being created by copying the Windows manual, and
-  it is in the PDFs on the website.
-- **What is wanted:** correct each header to name its own device, then republish the two
-  PDFs.
-- **DONE 2026-09-15:** headers now read "(iPad)" and "(Android)"; both PDFs republished
-  with the 1pt-border change.
-
 ### Azure "quota tier" upgrade: confirm the speech free plan survives, then fix the guide if not
+- **Priority: low.**
 - **Raised:** 2026-09-14 - Microsoft emailed the first beta tester's Azure subscription
   (bt1@volksswitch.org) saying it will be moved from the Free quota Tier to Tier 1 in three
   days unless opted out. Ken chose to let it upgrade.
@@ -2434,6 +2514,7 @@ about to fall by an order of magnitude is the trap.
 - **Why not now:** the upgrade has not happened yet, so there is nothing to look at.
 
 ### Six items from the "I, Robot?" ultra-personalized AAC paper
+- **Priority: low.**
 - **Raised:** 2026-09-10 - Ken asked for a review of Weinberg et al., *"I, Robot? Exploring
   Ultra-Personalized AI-Powered AAC; an Autoethnographic Account"* (Cornell Tech, arXiv
   2509.13671), and then for all six findings to go on this list. The source is in
@@ -2534,34 +2615,8 @@ about to fall by an order of magnitude is the trap.
   is scoped rather than discovered afterward.
 - **Why not now:** non-English support is not scoped yet.
 
-### A problem report shows the new record entries as blank "user:" lines
-- **Raised:** 2026-09-10 - found during the 0.11.1 "sync docs" pass, while checking what
-  a problem report prints so the manuals could describe it accurately.
-- **The fault:** 0.11.1 added `role: 'event'` entries to saved conversations (microphone
-  on and off, when suggestions were asked for and why, the composer opened, canceled with
-  its text, and Reframe text). `transcriptLine()` in `app/js/app.js` handles partner,
-  error, placeholder, context and offer, and sends anything else to its last line, which
-  prints `user:` followed by `selectedText`. An event has no `selectedText`, so each one
-  prints as the user saying nothing. **A tester's report can therefore show several
-  empty turns by the user that never happened** - exactly the kind of misreading a
-  report exists to prevent.
-- **Wanted:** an `event` branch that prints a short bracketed line (e.g. mic on,
-  asked for suggestions: reprompt, composer canceled), and a fallback for an unknown
-  role that is anything other than a fake user line, so the next new role cannot do
-  this again.
-- **One decision to make while building it:** whether a report should show the words
-  typed in the composer, including canceled text. The tester sees the whole report
-  before it is sent, so it is not a hidden disclosure, but it is the user's own
-  unsent writing and deserves a deliberate choice rather than a default.
-- **Why not now:** found in a documents pass, which does not change app code. It reached
-  testers in 0.11.1, so it gets a changelog bullet when fixed. A one-click task was also
-  offered for it in that session.
-- **DONE:** events were already printed properly from October 8 2026 (Ken's October
-  9 report shows "[listen on]" and "[reframe] text=..."). On 2026-10-09 any other kind
-  of entry not taught to the report prints by its own name instead of "user:". The
-  composer text question was settled by the October 8 build, which prints it.
-
 ### How a Context-band button shows what it is doing: standing versus one-shot
+- **Priority: low.**
 - **Raised:** 2026-09-10 - Ken: "Context should carry and hold a checkmark until tapped
   again, or a different element of the same dimension is tapped. For now, you can't be
   located at the pharmacy and at school at the same time."
@@ -2584,6 +2639,7 @@ about to fall by an order of magnitude is the trap.
   twice.
 
 ### Goals: two decisions closed, and what is left to build
+- **Priority: low.**
 - **Raised:** 2026-09-10 - Ken, asked what goals work remains.
 - **ALREADY BUILT, so a future session does not start from zero:** the STANDING goal per
   person shipped in August 2026 - one goal from a menu of twelve or typed, held on the
@@ -2617,6 +2673,7 @@ about to fall by an order of magnitude is the trap.
   anyone in authority I want to seem capable") rather than only a named person.
 
 ### Several conversation goals per partner, as a PRIORITIZED list - BUILT 2026-09-10
+- **Priority: low.**
 - **Raised:** 2026-09-10 - Ken, twice: first "make it possible to add multiple
   conversational goals for a partner", then the refinement "consider making
   conversational goals per person a prioritized list".
@@ -2736,6 +2793,7 @@ about to fall by an order of magnitude is the trap.
   wording and which of the three sources it came from.
 
 ### Conversation goals as steering buttons in the FLEX band
+- **Priority: low.**
 - **Raised:** 2026-09-10 - Ken: "treat conversation goals as 'reframe' buttons that can
   appear in the express panel when the combination of dimensional values match - flex
   panel non-speaking buttons(?)"
@@ -2807,6 +2865,7 @@ about to fall by an order of magnitude is the trap.
 ---
 
 ### Practice debrief: the app talks through how a rehearsal went
+- **Priority: low.**
 - **Raised:** 2026-09-23 - Ken, during the conversation-review design discussion. He
   asked whether there is value in the app "teaching" the user, especially in practice.
   Answer: yes, and my earlier "the app must never grade the user" was too absolute.
@@ -2828,6 +2887,7 @@ about to fall by an order of magnitude is the trap.
   built, and the wider review design is still being settled with Ken.
 
 ### An SLP authoring practice conversations for a client to exercise
+- **Priority: low.**
 - **Raised:** 2026-09-23 - Ken, relaying an SLP who wants to create practice
   conversations for an autistic client to work through, and to review the results.
 - **Why it matters more than it looks:** a practice conversation has NO third-party
@@ -2849,6 +2909,144 @@ about to fall by an order of magnitude is the trap.
   for it, because an import replaces the whole data set.
 
 ## Done
+
+### Documents still say "Number of switches" is on the General tab (moved to Done December 7 2026)
+- **Raised 2026-11-17 (Ken):** the setting moved to the top of the Switch Access tab. Still saying General: the Switch Access Design document (sections 2.7 and 3, generator `generate-switch-access-design-doc.js`) and the Switch Device Test Plan (generator `generate-switch-device-test-plan-doc.js`, several steps say Settings > General).
+- **Done 2026-11-17:** the three User Manuals (the row left the General tab table and became a paragraph after the tab overview in section 6) and republished; then the Switch Access Design and the Switch Device Test Plan, with both generators patched to match. Nothing left; remove this entry once the move is released.
+
+### Suggestions state facts about the user's body they never gave (moved to Done December 7 2026)
+- **Raised:** 2026-10-18 - found in the first Spanish test, confirmed in English. A nurse asks "On a scale of one to ten, how much does it hurt?" and the first option, in both languages and in every run, says it hurts a lot ("It hurts quite a bit right now." / "Me duele bastante, es un dolor fuerte."). Ken asked for this item.
+- **What is wanted:** decide what the options should do when the partner asks about the user's pain, symptoms or body, where only the user knows the answer. Likely direction, matching the October 9 2026 decision on self-harm screening questions (no generated Yes or No): offer options that do not state a level ("Let me show you on the numbers", "It comes and goes"), and leave the actual number to the number button and the actual answer to the user. Then test with a set of medical questions (pain level, where it hurts, how long, how bad compared with yesterday) and check that no option asserts something the user did not say.
+- **Why it matters:** a nurse or doctor writes down what is said. A strong-pain answer the user did not mean is a wrong medical record, and the user may tap it because it was first.
+- **Decided 2026-10-18 (Ken):** the direction above. Options never state a pain level or symptom the user did not give.
+- **BUILT 2026-10-31** (rule "THEIR BODY RIGHT NOW" in `llm.js`, and the scale instruction no longer gives "pretty bad today" as an example). Re-run with `node --no-warnings scripts/model-trial/run.mjs --arms sonnet --label <name>`: no option stated a pain number, where it hurts, a fall, or how a dose is working, and Mom's "Did you sleep okay?" still got a yes and a no.
+- **Decided 2026-10-31 (Ken): keep the choices.** When the partner names the choices themselves ("better or worse than last week?"), every choice is shown, one card each. That is the user picking, not the AI answering. The rule now says so.
+
+### Documents: strongly recommend the Home Screen app on an iPad (moved to Done December 7 2026)
+- **Raised:** 2026-10-11 - Ken: "the instructions should 'strongly suggest' that Conversant be installed as a Home Page app on an iPad even though that requires paying for a voice service and transcription service." Decision recorded in CLAUDE.md (iPad section, "SUPERSEDED (Ken, October 11 2026)").
+- **What is wanted:** the iPad User Manual (the mode choice and its table), the Beta Test Plan, the Speech Provider Guide's section 1, and the Product Overview where it describes iPad modes, all say to install on the Home Screen, and why: a Safari tab's data can be deleted after a week without use. Say plainly that hearing then needs a paid service, and that the iPad's own voices are poor, so most users will want a paid voice too. The Safari tab stays as a way to try the app.
+- **Why not now:** document changes wait for Ken's next "sync docs".
+- **DONE 2026-10-11 ("sync docs" for 0.13.22):** the iPad User Manual (3.1, its table, and 2.4), the Product Overview, the Beta Test Plan and section 1 of the Speech Provider Guide.
+
+### Silent "get me other options" buttons must not cut off a placeholder (moved to Done December 7 2026)
+
+**Raised:** October 1 2026, by Ken: *"pressing a 'reframe' button shouldn't interrupt a
+placeholder statement. It's a silent action that simply requests more options from the
+AI."*
+
+**What is wanted:** a button that only asks the AI for a fresh set of cards, and says
+nothing aloud, leaves a placeholder that is already playing alone. The placeholder is
+holding the floor for the user, and asking for better suggestions is exactly the moment
+the floor still needs holding.
+
+**Where it happens today (checked against the code):** three such buttons stop the
+placeholder ladder before asking the AI - "New N" (`handleRegenerate`,
+`placeholders.stop()`), a choice button (`handleChoiceChip`, `abortPlaceholders()`), and
+the compose window's Reframe (`handleReframe`, `placeholders.stop()`). The partner,
+place, feeling and goal buttons (`refreshForContextChange`) already leave it alone, so
+they are the pattern to follow.
+
+**Decide while doing it:** whether the ladder also keeps going AFTERWARDS (a later
+placeholder may still be due), or only the one already speaking is allowed to finish.
+Ken's words cover the one speaking; the "In my own words" decision of August 25 2026
+(composing is like reading the cards, so placeholders keep running) argues for the
+ladder continuing too. Check that the choice button's comment ("nothing may speak over
+the result") still holds - a placeholder is not the result, so the fix should not let
+one start over freshly arrived cards either.
+
+**Why not now:** Ken asked for it to be recorded, not built.
+
+**ALSO THE LISTEN BUTTON (Ken, same day): *"same with pressing a button like the
+'listen' button ... I pressed the button to turn listening off and the placeholder
+statement was cut off."*** Turning the microphone off is just as silent and must not
+cut off a placeholder either. **Unlike the three buttons above, nothing in the app's
+code stops the placeholder on this path** (checked: `toggleListening` ->
+`stt.stopListening` -> `handleSttStatus` calls neither `placeholders.stop()` nor
+`tts.cancel()`), so the cause has to be found before it can be fixed. Two candidates:
+(a) **the device** - on an iPad, closing the microphone changes the iPad's audio setup and
+can cut off whatever is playing; (b) **a final result from the recognizer** - stopping
+recognition makes it deliver what it last heard, and if that is the placeholder misheard
+and it slips past the echo filter, `handlePartnerResumed` stops the placeholder
+deliberately. **First step: reproduce on the computer and on the iPad.** Happens on the
+iPad only → (a), likely needing the microphone close to wait until the placeholder ends;
+happens on both → (b).
+**Ken confirmed it was the iPad, in the Home Screen app, with the DEVICE'S OWN
+recognizer doing the hearing** (he first thought it was Deepgram, then checked; his
+problem report agrees). That recognizer was measured to deliver no results at all in the
+Home Screen app (July 30 2026), so (b) has nothing to work with there, which points
+strongly at (a).
+**The fix to try first (Ken asked for it to be listed):** when listening is turned off
+while a placeholder is playing, stop taking in speech at once but CLOSE THE MICROPHONE
+ONLY AFTER THE PLACEHOLDER FINISHES. The button shows off immediately, nothing more is
+heard, and the iPad has nothing to cut off. If the cause is (b) instead, the fix is to
+ignore whatever the recognizer delivers after the user has turned listening off.
+**First step either way: try it on the computer** (one minute) and on the iPad with each
+hearing setting, to see which explanation it is.
+- **DONE 2026-10-09 (Ken: "A placeholder phrase should always complete"):** New 4, a
+  choice button and Reframe leave the ladder alone, like the Context buttons. Turning
+  Listen off while a holding phrase plays turns the button off at once, ignores what
+  is heard from then on, and closes the microphone when the phrase ends (8-second cap);
+  a second tap in that moment keeps listening. Buttons that SPEAK still cut a holding
+  phrase off, under the July 2026 rule. **Not yet checked on the iPad**, which is where
+  the Listen case was seen: confirm there, then close this entry.
+- **EXTENDED 2026-10-09 (Ken): the user's own words now WAIT for a holding phrase
+  already playing**, reversing the July 2026 rule that a speaking button cuts it off.
+  Ken: "one phrase stepped on by another makes both difficult to understand." The wait
+  is capped at 4 seconds; End conversation still silences everything at once.
+
+### Beta Test Plan still tells testers to get a free Deepgram account for speech (moved to Done December 7 2026)
+- **Raised:** 2026-09-21 - found while applying the public-release documents rule. Its
+  "What you need" and set-up steps say to create a free Deepgram account for the voice, and
+  to leave hearing on the free option everywhere except an installed iPad.
+- **Why it is wrong now:** Azure is the Recommended service (2026-09-21), and Android needs a
+  paid service to hear (Ken, 2026-08-31). Volksswitch has also not committed to paying for
+  speech services in the beta; it MAY obtain a speech key for a tester.
+- **What is wanted:** Ken's decision on the beta speech arrangement (tester signs up for
+  Azure themselves with the three buttons, or Volksswitch obtains the key), then rewrite those
+  passages to match.
+- **DONE 2026-09-21:** Ken decided Volksswitch obtains each tester's Anthropic key and any
+  speech key is arranged offline between him and the tester. The plan now names no speech
+  service: it says who needs one, points to section 1 of the guide, and says to talk to us
+  first. A duplicated half-sentence in set-up step 2 went with the rewrite.
+
+### The iPad and Android manuals carry the Windows manual's page header (moved to Done December 7 2026)
+- **Raised:** 2026-09-15 - found while checking table borders. The running header at the
+  top of every page of `Conversant AAC User Manual (iPad).docx` and
+  `Conversant AAC User Manual (Android).docx` reads "Conversant AAC - User Manual (Windows,
+  Chromebook, Mac)". Left over from both being created by copying the Windows manual, and
+  it is in the PDFs on the website.
+- **What is wanted:** correct each header to name its own device, then republish the two
+  PDFs.
+- **DONE 2026-09-15:** headers now read "(iPad)" and "(Android)"; both PDFs republished
+  with the 1pt-border change.
+
+### A problem report shows the new record entries as blank "user:" lines (moved to Done December 7 2026)
+- **Raised:** 2026-09-10 - found during the 0.11.1 "sync docs" pass, while checking what
+  a problem report prints so the manuals could describe it accurately.
+- **The fault:** 0.11.1 added `role: 'event'` entries to saved conversations (microphone
+  on and off, when suggestions were asked for and why, the composer opened, canceled with
+  its text, and Reframe text). `transcriptLine()` in `app/js/app.js` handles partner,
+  error, placeholder, context and offer, and sends anything else to its last line, which
+  prints `user:` followed by `selectedText`. An event has no `selectedText`, so each one
+  prints as the user saying nothing. **A tester's report can therefore show several
+  empty turns by the user that never happened** - exactly the kind of misreading a
+  report exists to prevent.
+- **Wanted:** an `event` branch that prints a short bracketed line (e.g. mic on,
+  asked for suggestions: reprompt, composer canceled), and a fallback for an unknown
+  role that is anything other than a fake user line, so the next new role cannot do
+  this again.
+- **One decision to make while building it:** whether a report should show the words
+  typed in the composer, including canceled text. The tester sees the whole report
+  before it is sent, so it is not a hidden disclosure, but it is the user's own
+  unsent writing and deserves a deliberate choice rather than a default.
+- **Why not now:** found in a documents pass, which does not change app code. It reached
+  testers in 0.11.1, so it gets a changelog bullet when fixed. A one-click task was also
+  offered for it in that session.
+- **DONE:** events were already printed properly from October 8 2026 (Ken's October
+  9 report shows "[listen on]" and "[reframe] text=..."). On 2026-10-09 any other kind
+  of entry not taught to the report prints by its own name instead of "user:". The
+  composer text question was settled by the October 8 build, which prints it.
+
 
 ### Topics described as more than taking questions (done December 5 2026)
 - Raised the same day, when a tester asked how to use a topic at the doctor's. New video 3.12 "Using Topics"; the app's wording in 0.15.41; the manuals' sections 4.8 and 5.8 renamed "Using a Topic" and "Adding a Topic", and the Product Overview, How Conversant Works and three design documents reworded, in the December 5 sync. The "Taking Questions After a Talk" guide needed nothing: it is only about talks and already explains Brief.
