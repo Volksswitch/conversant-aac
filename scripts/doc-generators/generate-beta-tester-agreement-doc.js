@@ -1,4 +1,4 @@
-/* Generates docPath("Conversant AAC Beta Tester Agreement (draft).docx") - what each beta
+/* Generates docPath("Conversant AAC Beta Tester Agreement.docx") - what each beta
  * tester accepts before testing.
  *
  * WHY THIS EXISTS. Ken, December 7 2026, after a care organization sent ten privacy and
@@ -18,9 +18,9 @@
  * T11). Its decided wording is here instead: the payment section, the income notice, and
  * that an AI assistant helps read what testers send.
  *
- * STATUS: a draft for a lawyer to review. Not in use. Once reviewed, the .docx becomes the
- * source of truth and this generator should be retired (the overwrite guard in doc-paths.js
- * refuses to replace an edited document unless forced).
+ * STATUS: in use from December 8 2026. No lawyer reviewed it (Ken declined a $3,000 quote).
+ * Once the .docx is edited by hand, it becomes the source of truth and this generator should
+ * be retired (the overwrite guard in doc-paths.js refuses to replace an edited document).
  *
  * READER: the tester, so "you" is the tester throughout.
  *
@@ -31,7 +31,7 @@ const fs = require('fs');
 const { Document, Packer, Paragraph, TextRun, Header, Footer, AlignmentType, LevelFormat,
         HeadingLevel, PageNumber } = require('docx');
 
-const NAME = "Conversant AAC Beta Tester Agreement (draft).docx";
+const NAME = "Conversant AAC Beta Tester Agreement.docx";
 const MARGIN = 1440;
 
 const h1 = (text) => new Paragraph({ heading: HeadingLevel.HEADING_1, keepNext: true, children: [new TextRun(text)] });
@@ -44,7 +44,6 @@ const bullet = (label, text) => new Paragraph({
 });
 const grey = (text) => new TextRun({ text, size: 18, font: "Arial", color: "808080" });
 
-const DOCS_PAGE = "https://volksswitch.org/index.php/conversant-documents/";
 
 const doc = new Document({
     styles: {
@@ -72,7 +71,7 @@ const doc = new Document({
         footers: { default: new Footer({ children: [new Paragraph({
             alignment: AlignmentType.CENTER,
             children: [
-                grey("Volksswitch.org  |  December 2026  |  Draft for review  |  Page "),
+                grey("Volksswitch.org  |  December 2026  |  Page "),
                 new TextRun({ children: [PageNumber.CURRENT], size: 18, font: "Arial", color: "808080" }),
                 grey(" of "),
                 new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, font: "Arial", color: "808080" }),
@@ -84,11 +83,10 @@ const doc = new Document({
             new Paragraph({ spacing: { before: 0, after: 80 },
                 children: [new TextRun({ text: "Beta Tester Agreement", bold: true, size: 32, color: "444444" })] }),
             new Paragraph({ spacing: { before: 0, after: 240 },
-                children: [new TextRun({ text: "Kenneth R. Hackbarth  |  Volksswitch.org  |  Last updated December 7, 2026", size: 20, color: "808080" })] }),
+                children: [new TextRun({ text: "Kenneth R. Hackbarth  |  Volksswitch.org  |  Last updated December 8, 2026", size: 20, color: "808080" })] }),
 
-            para(new TextRun({ text: "Draft for review. A lawyer hasn’t reviewed this yet, and it isn’t in use.", italics: true, color: "C00000" })),
             para("Thank you for testing Conversant AAC. Anyone can use Conversant, and this agreement isn’t about that. It covers what’s different about the beta: the accounts we give you, what we collect about you, and pay. Please read it and tell us you accept it before you start."),
-            para("Please also read “Before You Use It”, on the Conversant documents page. Its notes apply to everyone, including you: Conversant comes as is, keep another way to communicate, and you decide what is said. " + DOCS_PAGE),
+            para("Please also read “Before You Use It”, which comes with this agreement. Its notes apply to everyone, including you: Conversant comes as is, keep another way to communicate, and you decide what is said."),
 
             h1("1. Who Can Take Part"),
             para("You must be 18 or older and make your own legal decisions. That means no one, such as a guardian, has been appointed to make decisions for you."),

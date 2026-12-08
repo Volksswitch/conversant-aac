@@ -1,4 +1,4 @@
-/* Generates docPath("Conversant AAC Before You Use It (draft).docx") - the notes that apply
+/* Generates docPath("Conversant AAC Before You Use It.docx") - the notes that apply
  * to everyone who uses Conversant, beta tester or not.
  *
  * WHY THIS EXISTS. Ken, December 7 2026: Conversant is on a public website, anyone can run
@@ -9,7 +9,8 @@
  * tester agreement now covers only what is different about the beta, and points here.
  * This is also the starting point for the terms of use at public release.
  *
- * STATUS: a draft for a lawyer to review, alongside the agreement. Not published.
+ * STATUS: sent to testers with the agreement from December 8 2026. No lawyer reviewed it.
+ * Not yet on the documents page.
  *
  * READER: the user, so "you" is the user throughout.
  *
@@ -20,7 +21,7 @@ const fs = require('fs');
 const { Document, Packer, Paragraph, TextRun, Header, Footer, AlignmentType, LevelFormat,
         HeadingLevel, PageNumber } = require('docx');
 
-const NAME = "Conversant AAC Before You Use It (draft).docx";
+const NAME = "Conversant AAC Before You Use It.docx";
 const MARGIN = 1440;
 
 const h1 = (text) => new Paragraph({ heading: HeadingLevel.HEADING_1, keepNext: true, children: [new TextRun(text)] });
@@ -61,7 +62,7 @@ const doc = new Document({
         footers: { default: new Footer({ children: [new Paragraph({
             alignment: AlignmentType.CENTER,
             children: [
-                grey("Volksswitch.org  |  December 2026  |  Draft for review  |  Page "),
+                grey("Volksswitch.org  |  December 2026  |  Page "),
                 new TextRun({ children: [PageNumber.CURRENT], size: 18, font: "Arial", color: "808080" }),
                 grey(" of "),
                 new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, font: "Arial", color: "808080" }),
@@ -73,9 +74,8 @@ const doc = new Document({
             new Paragraph({ spacing: { before: 0, after: 80 },
                 children: [new TextRun({ text: "Before You Use It", bold: true, size: 32, color: "444444" })] }),
             new Paragraph({ spacing: { before: 0, after: 240 },
-                children: [new TextRun({ text: "Kenneth R. Hackbarth  |  Volksswitch.org  |  Last updated December 7, 2026", size: 20, color: "808080" })] }),
+                children: [new TextRun({ text: "Kenneth R. Hackbarth  |  Volksswitch.org  |  Last updated December 8, 2026", size: 20, color: "808080" })] }),
 
-            para(new TextRun({ text: "Draft for review. A lawyer hasn’t reviewed this yet, and it isn’t published.", italics: true, color: "C00000" })),
             para("Conversant AAC is free, and anyone can use it. You don’t need to sign anything. Please read these notes first, though. They apply to everyone who uses Conversant."),
 
             h1("1. Conversant Comes As Is"),

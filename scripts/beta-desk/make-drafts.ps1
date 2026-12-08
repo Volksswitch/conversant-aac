@@ -79,6 +79,12 @@ foreach ($it in $items) {
     }
     $at = [regex]::Match($body, '(?i)<body[^>]*>')
     $m.HTMLBody = if ($at.Success) { $body.Insert($at.Index + $at.Length, $html) } else { $html + $body }
+    # attach may be one path or a list. A missing file stops the run rather than leaving a
+    # draft that says "attached" with nothing attached.
+    foreach ($f in @($it.attach | Where-Object { $_ })) {
+        if (-not (Test-Path -LiteralPath $f)) { $m.Close(1); throw "No such file to attach: $f" }
+        [void]$m.Attachments.Add($f)
+    }
     $m.Save()
     if ($m.Parent.EntryID -ne $drafts.EntryID) { $m = $m.Move($drafts) }
     "Draft saved in $($drafts.FolderPath): $($m.To) | $($m.Subject)"

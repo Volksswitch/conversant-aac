@@ -18,7 +18,7 @@ It STOPS on anything it cannot read (a missing sheet or column, a date typed as 
 instead of leaving the line out: a page that quietly drops an overdue task is worse
 than no page.
 """
-import argparse, datetime as dt, html, os, sys
+import argparse, datetime as dt, html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from answers import DESK, item_id, load, open_items, read_record
 
@@ -30,6 +30,7 @@ DATES = {'By', 'Shelved until', 'Due', 'Needed by', 'Decided on', 'Date', 'Last 
          'Paid on', 'Claimed on', 'Repaid on', 'Receipt filed'}
 
 e = lambda v: html.escape('' if v is None else str(v))
+EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 
 
 def table(wb, name, need):
@@ -145,6 +146,8 @@ def build(wb, today, answers=None, live=False):
     decisions = [r for r in table(wb, 'Decisions', ['Question', 'Needed by', 'Answer']) if not r['Answer']]
     pays = table(wb, 'Payments', ['Person', 'Funded by', 'Amount', 'Paid on', 'Claimed on', 'Repaid on'])
     log = table(wb, 'Log', ['What happened', 'Date', 'Who'])
+    people = table(wb, 'Contacts', ['Name', 'Role', 'Email', 'Phone'])
+    addresses = table(wb, 'Testers', ['Name', 'Status', 'Welcomed on', 'Email', 'Helper', 'Helper email'])
 
     far = dt.date.max
     # On the shelf (Ken, December 7 2026): a far-off item with a "Shelved until" date stays
@@ -225,6 +228,25 @@ def build(wb, today, answers=None, live=False):
     log.sort(key=lambda r: r['Date'] or dt.date.min, reverse=True)
     lbody = [rows([day(r['Date'], today), e(r['Who']), e(r['What happened'])]) for r in log[:8]]
 
+    # Contact lists at the foot of the page (Ken, December 8 2026: the page is his main
+    # management tool, so the addresses he needs are here, not only in the spreadsheet).
+    blank = '<span class="muted">none</span>'
+    # Every address becomes a link; any words beside it ("confirm", "ask Amy") stay as written.
+    mail = lambda s: EMAIL.sub(lambda m: f'<a href="mailto:{m[0]}">{m[0]}</a>', e(s)) if s else blank
+    addresses.sort(key=lambda r: (order.index(r['Status']) if r['Status'] in order else 99, r['Name']))
+    def helped(r):
+        if not r['Helper'] or str(r['Helper']).lower().startswith('none'):
+            return blank
+        return f'{e(r["Helper"])}<br>{mail(r["Helper email"])}'
+    tcbody = [rows([f'<strong>{e(r["Name"])}</strong>', f'<span class="one">{e(r["Status"])}</span>',
+                    f'<span class="one">{day(r["Welcomed on"], today)}</span>' if r['Welcomed on'] else blank,
+                    mail(r['Email']), helped(r)]) for r in addresses]
+    # USSAAC people are picked by what the record says about them, never by name: no person
+    # is named in this script (the repo is public).
+    org = lambda r: any(k in f'{r["Role"]} {r["Email"]}'.lower() for k in ('ussaac', 'speaker connection'))
+    ucbody = [rows([f'<strong>{e(r["Name"])}</strong>', e(r['Role']), mail(r['Email']), e(r['Phone']) or '<span class="muted">not given</span>'])
+              for r in people if org(r)]
+
     summary = (f'{len(needs)} {"thing needs" if len(needs) == 1 else "things need"} you. '
                f'{active} active {"tester" if active == 1 else "testers"}. '
                f'{late or "No"} grant {"task is" if late == 1 else "tasks are"} late.')
@@ -259,6 +281,9 @@ def build(wb, today, answers=None, live=False):
 <div><section><h2>Grant progress</h2><ul class="kv">{''.join(phases)}</ul></section>
 <section><h2>Money</h2><ul class="kv">{money}</ul></section></div></div>
 <section><h2>What was done lately</h2>{grid(['Date', 'Who', 'What'], lbody, 'Nothing logged yet.')}</section>
+<section><h2>Tester contacts</h2>{grid(['Name', 'Status', 'Started', 'Email', 'Helper'], tcbody, 'No testers in the record.')}
+<p class="muted">Started is the day the welcome email went out.</p></section>
+<section><h2>USSAAC contacts</h2>{grid(['Name', 'Role', 'Email', 'Phone'], ucbody, 'No USSAAC contacts in the record.')}</section>
 </main>{'<script>' + JS + '</script>' if live else ''}</body></html>'''
 
 
