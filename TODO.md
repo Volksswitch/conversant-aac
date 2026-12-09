@@ -265,6 +265,15 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **What is wanted:** after the next release, turn "Use switches" on with "Mouse buttons also act as switches" checked, and tap Start, Settings and a phrase with a finger. If touch is still dead, send a problem report: its SWITCH PRESSES list now shows each finger press.
 - **Until then:** left click moves and right click chooses with a mouse, or a switch sending 1 and 2 works.
 
+### iPad: mouse switch releases stopped arriving, and the highlight raced
+- **Priority: medium.**
+- **Raised:** 2026-12-09, Ken's iPad 10 (0.15.42), problem report "The highlight started advancing rapidly and I couldn't stop it." Two switches, step scanning, middle and right mouse buttons (the TRRS Trinkey board).
+- **What the report showed:** the first presses in the session were normal. From about 21:15:36 UTC on, every mouse switch press came with a finger-type press in the same tenth of a second, and no release followed. Each press counted as a hold and raced; the next press stopped it but lost its release too, so no press could stop it.
+- **Fixed in the code 2026-12-09, not yet released or tried on the iPad:** once a switch's release goes missing, its presses act at once and never race, until a release from it arrives (CLAUDE.md, under switch access). The report now names the kind of each finger-type press and any finger-type release while a mouse switch is down.
+- **Still unknown: why the iPad started doing it.** One lead, from one session: it began about two seconds after the app first closed and reopened the microphone around its own speech (21:15:32 to 21:15:34), which only happens on an iPad. Also unknown: whether that extra finger-type press taps whatever is under the pointer (it is passed to the app).
+- **What is wanted:** after the next release, the same setup on the iPad, with listening on. If it happens again the highlight should stop at the next press; send a problem report either way, since it will now say what the extra press was and whether the release arrives under another name.
+- **Why not now:** the cause needs a report from the device with the new records.
+
 ### Apple Switch Control on the iPad: working well with it
 - **Priority: medium.**
 - **Raised 2026-11-18 (Ken, testing Switch Control with Conversant on the iPad).** Ken expects most switch users to run Conversant inside the switch system they use for every app (Switch Control on an iPad, Switch Access on Android and Chromebooks), so working well with it comes ahead of more work on Conversant's own scanning. Windows has nothing comparable built in, so Conversant's own scanning still matters there.

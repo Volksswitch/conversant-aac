@@ -804,6 +804,40 @@ function schedule() {
 
 // ---------------------------------------------------------------- the switches
 
+/*
+ * A SWITCH WHOSE RELEASES STOPPED ARRIVING IS TREATED AS TAP-ONLY (Ken's iPad 10, December
+ * 9 2026: "The highlight started advancing rapidly and I couldn't stop it"). Partway
+ * through a session every mouse switch press arrived with a finger-type press beside it
+ * and no release ever followed. Each press was taken as a hold, so the highlight raced;
+ * the next press stopped that race (the missing release is noticed then) but lost its own
+ * release too, and raced again 0.4 s later. No press could stop it.
+ *
+ * So the first time a press arrives with the last one from the same source never let go,
+ * that source stops racing: its presses step or choose and nothing waits on a release.
+ * One runaway is the worst that can happen, and the next press stops it. A release that
+ * does arrive from that source ends this, since releases are working again.
+ *
+ * Inverse scanning is not covered: it needs releases to choose at all, and a source whose
+ * releases are lost cannot drive it.
+ */
+const noReleaseFrom = new Set();
+function stopTrusting(src, n) {
+    if (!src || noReleaseFrom.has(src)) return;
+    noReleaseFrom.add(src);
+    note('tap only', { src, n, did: 'its releases are not arriving: no racing until one does' });
+}
+function trustAgain(src, n) {
+    if (!noReleaseFrom.delete(src)) return;
+    note('releases back', { src, n, did: 'a release arrived: holding races again' });
+}
+// Which mouse switch is down, for the record ("switch 2 (mouse right)"), or ''.
+function mouseSwitchDown() {
+    const n = [1, 2, 3].find((k) => sw[k].down && sw[k].src.startsWith('mouse'));
+    return n ? `switch ${n} (${sw[n].src})` : '';
+}
+// What kind of pointer a press that is not a mouse switch said it was.
+const pointerDesc = (e) => `${e.pointerType || 'no type'} pointer, button ${e.button}`;
+
 let raceSteps = 0;
 function stopRace() {
     if (raceTimer) note('racing stopped', { did: `after ${raceSteps} stop${raceSteps === 1 ? '' : 's'}` });
@@ -829,9 +863,12 @@ function rawDown(n, src) {
         // is the press, the other is the same press arriving twice.
         if (s.src !== src) { note('press', { src, n, did: 'ignored: already down from ' + s.src }); return; }
         // The same switch pressed again with no release in between: the release never
-        // reached the page. Let go of the old press, or the switch stays dead.
+        // reached the page. Let go of the old press, or the switch stays dead, and stop
+        // waiting on releases from it (see noReleaseFrom).
         release(n, 'pressed again with no release in between');
+        stopTrusting(src, n);
     }
+    const tapOnly = noReleaseFrom.has(src);
     s.down = true; s.src = src; s.t = performance.now(); s.lastBeat = s.t; s.raced = false;
     // Inverse: hold switch 1 and the highlight moves; let go to choose.
     if (n === 1 && scan.method === 'inverse') {
@@ -840,6 +877,13 @@ function rawDown(n, src) {
             inverseTimer = setInterval(() => guarded('inverse scan', () => move(1)), scan.speed * 1000);
         }
         note('press', { src, n, did: 'holding: the highlight moves' });
+        return;
+    }
+    // Hold to move with releases not arriving: a tap cannot be told from a hold, so the
+    // press chooses at once rather than doing nothing.
+    if (n === 1 && scan.method === 'hold' && tapOnly) {
+        s.down = false; s.src = '';
+        note('press', { src, n, did: guarded('choosing', () => accept(1)) || '' });
         return;
     }
     // Hold to move: hold to move, let go to stop, tap to choose.
@@ -856,7 +900,7 @@ function rawDown(n, src) {
         return;
     }
     // Step: holding a switch that moves races once the press is a hold.
-    if (scan.method === 'step' && n !== 2) {
+    if (scan.method === 'step' && n !== 2 && !tapOnly) {
         s.raceTimer = setTimeout(() => {
             if (!s.down || scanner.held()) return;
             s.raced = true;
@@ -864,8 +908,10 @@ function rawDown(n, src) {
             race(n === 1 ? 1 : -1);
         }, scan.tapMs);
     }
-    if (scan.actOn === 'press') {
-        if (scan.minMs > 0) {
+    // A switch whose releases are not arriving acts when pressed: waiting for its release
+    // would be waiting for ever.
+    if (scan.actOn === 'press' || tapOnly) {
+        if (scan.minMs > 0 && !tapOnly) {
             s.minTimer = setTimeout(() => { if (s.down) note('press held long enough', { src, n, did: guarded('choosing', () => accept(n)) || '' }); }, scan.minMs);
             note('press', { src, n, did: `waiting: presses shorter than ${scan.minMs} ms are ignored` });
         } else {
@@ -884,7 +930,11 @@ function rawUp(n, src) {
     s.down = false; s.src = '';
     clearTimeout(s.minTimer); clearTimeout(s.raceTimer); clearTimeout(s.beatTimer);
     if (s.raced) stopRace();
+    const wasTapOnly = noReleaseFrom.has(src);
+    trustAgain(src, n);
     if (!on) return;
+    // The press already acted (see rawDown); its release only proves releases work again.
+    if (wasTapOnly) { note('release', { src, n, did: '' }); return; }
     const held = performance.now() - s.t;
     if (n === 1 && scan.method === 'inverse') { clearInterval(inverseTimer); note('release', { src, n, did: accept(1) }); return; }
     if (n === 1 && scan.method === 'hold') {
@@ -1159,7 +1209,15 @@ function install() {
         if (!on) { whileOff(e); return; }
         const mouse = fromMouse(e);
         // So a report shows whether a finger's taps are arriving at all.
-        if (!mouse && !blockTouch && e.type === 'pointerdown') note('touch', { did: 'left to the app' });
+        // It names the kind of pointer and the button, and whether a mouse switch was down
+        // at the time: on Ken's iPad (December 9 2026) a finger-type press came with every
+        // mouse switch press and the mouse button's release never arrived, so a report
+        // must show whether that release turns up labeled as something else.
+        if (!mouse && !blockTouch && (e.type === 'pointerdown' || e.type === 'pointerup')) {
+            const held = mouseSwitchDown();
+            if (e.type === 'pointerdown') note('touch', { src: pointerDesc(e), did: held ? `left to the app, while ${held} was down` : 'left to the app' });
+            else if (held) note('touch release', { src: pointerDesc(e), did: `left to the app, while ${held} was down` });
+        }
         if (mouse && mouseOn) {
             // Every press is a switch press, never a click - even over the report link.
             guarded('a mouse switch', () => {
@@ -1202,6 +1260,10 @@ function install() {
     }
     // A mouse press the browser canceled never sends its release.
     window.addEventListener('pointercancel', (e) => {
+        if (on && e.pointerType !== 'mouse') {
+            const held = mouseSwitchDown();
+            if (held) note('touch canceled', { src: pointerDesc(e), did: `while ${held} was down` });
+        }
         if (e.pointerType === 'mouse') mouseHeld = false;
         if (!on || e.pointerType !== 'mouse') return;
         for (const n of [1, 2, 3]) if (sw[n].down && sw[n].src.startsWith('mouse')) release(n, 'the browser canceled the press');
@@ -1366,6 +1428,7 @@ export function describeForReport() {
             lines.push(`Screen: ${screenName(currentScreen())}; highlight on: ${cur ? cur.key : '(nothing)'}${scanner && scanner.held() ? ' (waiting for a second press)' : ''}`);
             const down = [1, 2, 3].filter((n) => sw[n].down).map((n) => `switch ${n} (${sw[n].src}, ${((performance.now() - sw[n].t) / 1000).toFixed(1)} s)`);
             lines.push(`Held down now: ${down.join('; ') || 'none'}${raceTimer ? ', racing' : ''}`);
+            if (noReleaseFrom.size) lines.push(`Releases not arriving from: ${[...noReleaseFrom].join(', ')} (its presses act at once and never race)`);
         } else {
             lines.push('Switch access: off');
         }

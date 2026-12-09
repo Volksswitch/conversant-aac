@@ -308,6 +308,47 @@ try {
     await key('Space', { up: true });   // the late release does nothing
     await pace(200);
 
+    // ---- Releases that stop arriving (Ken's iPad 10, December 9 2026: "The highlight
+    // started advancing rapidly and I couldn't stop it"). Every mouse switch press came with
+    // a finger-type press and no release. The first press races; the next one stops it and
+    // must not start another race; a release that does arrive puts holding back.
+    const ipadPress = (type) => page.evaluate((t) => {
+        const o = { bubbles: true, cancelable: true, composed: true, button: 0 };
+        document.body.dispatchEvent(new PointerEvent(t, { ...o, pointerType: 'mouse', pointerId: 1, isPrimary: true, buttons: t === 'pointerdown' ? 1 : 0 }));
+        if (t === 'pointerdown') document.body.dispatchEvent(new PointerEvent(t, { ...o, pointerType: 'touch', pointerId: 7, isPrimary: true, buttons: 1 }));
+    }, type);
+    await moveUntil((x) => /ep-row/.test(x.cls), 40);
+    await ipadPress('pointerdown');
+    await pace(1200);
+    rep = await report();
+    check(/Held down now: switch 1 \(mouse left/.test(rep) && /, racing/.test(rep),
+        'a mouse press whose release never arrives races, as a hold does');
+    check(/touch {2}touch pointer, button 0 {2}-> left to the app, while switch 1 \(mouse left\) was down/.test(rep),
+        'the report names the finger-type press and that a mouse switch was down');
+    await ipadPress('pointerdown');             // the next press, its release lost too
+    await pace(100);
+    h1 = await hl(); await pace(1200); h2 = await hl();
+    rep = await report();
+    check(same(h1, h2) && !/, racing/.test(rep) && rep.includes('pressed again with no release in between'),
+        'the next press stops the race and does not start another');
+    check(/tap only {2}mouse left {2}switch 1 {2}-> its releases are not arriving/.test(rep)
+        && /Releases not arriving from: mouse left/.test(rep), 'the report says the switch is tap-only and why');
+    const beforeTap = await hl();
+    await ipadPress('pointerdown');
+    await pace(300);
+    check(!same(beforeTap, await hl()), 'a tap-only press still moves the highlight');
+    await ipadPress('pointerup');               // a release arrives: holding works again
+    await pace(200);
+    rep = await report();
+    check(!/Releases not arriving from/.test(rep) && /releases back {2}mouse left/.test(rep),
+        'a release that arrives puts holding back');
+    await ipadPress('pointerdown');
+    await pace(1200);
+    rep = await report();
+    check(/, racing/.test(rep), 'holding races again once releases arrive');
+    await ipadPress('pointerup');
+    await pace(300);
+
     // ---- Options: Listen, the other person speaks, and the options region is highlighted.
     h = await moveUntil((x) => x.id === 'listenControls', 40);
     check(!!h, 'the scan reaches the Command Bar');
