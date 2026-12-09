@@ -5,6 +5,7 @@
     python scripts/beta-desk/answers.py read N7               mark his notes on N7 read, no reply
     python scripts/beta-desk/answers.py clear N7              take off his "done" mark, once the record says so
     python scripts/beta-desk/answers.py ids                   give every new row in the record an ID
+    python scripts/beta-desk/answers.py discussed K1          take the discussed thoughts off the page
 
 Kept in Other/Beta Testing/Beta answers.json, NOT in the spreadsheet: the page saves the
 moment Ken clicks, and a spreadsheet he has open in Excel cannot be written to. Claude
@@ -12,6 +13,10 @@ moves what he said into the record at the next review (CLAUDE.md, "The beta reco
 
 An item's ID is in the record's ID column (N needs, T grant tasks, D decisions, P people),
 so rewording a row does not lose what Ken wrote about it. NEVER reuse an ID.
+
+K1 is not a row: it is "Thoughts to discuss" near the top of the page (Ken, December 9
+2026), where each of Ken's notes is one thought. Once they have been talked through,
+`discussed K1` takes them off the page; they stay in this file.
 """
 import datetime as dt, hashlib, json, os, re, sys, tempfile, threading
 
@@ -21,7 +26,8 @@ DESK = os.environ.get('BETA_DESK_DIR') or os.path.join(ROOT, 'Other', 'Beta Test
 RECORD = os.path.join(DESK, 'Beta Record.xlsx')
 FILE = os.path.join(DESK, 'Beta answers.json')
 SHEETS = {'Needs Ken': ('N', 'What'), 'Grant tasks': ('T', 'Task'), 'Decisions': ('D', 'Question'), 'Testers': ('P', 'Name')}
-ID = re.compile(r'^[NTDP](\d+|-[0-9a-f]{8})$')
+ID = re.compile(r'^[NTDP](\d+|-[0-9a-f]{8})$|^K1$')
+THOUGHTS = 'K1'
 MAX_TEXT = 4000
 _lock = threading.Lock()
 
@@ -121,6 +127,14 @@ def remove_note(item, at):
     return change(item, fn)
 
 
+def mark_discussed(e):
+    """Everything in the thread so far has been talked through, so the page stops showing it."""
+    for n in e['notes']:
+        n.setdefault('discussed', now())
+        if n['who'] == 'Ken':
+            n.setdefault('read', now())
+
+
 def open_items(data):
     return {i: e for i, e in data.items()
             if e.get('done') or any(n['who'] == 'Ken' and 'read' not in n for n in e['notes'])}
@@ -171,6 +185,8 @@ if __name__ == '__main__':
         change(a[1], mark_read); print('Marked read:', a[1])
     elif a[:1] == ['clear'] and len(a) == 2:
         set_done(a[1], False); print('Cleared:', a[1])
+    elif a[:1] == ['discussed'] and len(a) == 2:
+        change(a[1], mark_discussed); print('Discussed:', a[1])
     elif a == ['ids']:
         g = give_ids(); print(f'{len(g)} new IDs', ', '.join(g))
     elif not a:

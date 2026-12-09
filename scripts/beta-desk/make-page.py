@@ -20,7 +20,7 @@ than no page.
 """
 import argparse, datetime as dt, html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from answers import DESK, item_id, load, open_items, read_record
+from answers import DESK, THOUGHTS, item_id, load, open_items, read_record
 
 OUT = os.path.join(DESK, 'Beta at a Glance.html')
 
@@ -101,6 +101,8 @@ def thread(entry, live):
     """What Ken and Claude have written about one item."""
     out = []
     for n in (entry or {}).get('notes', []):
+        if 'discussed' in n:         # talked through ("answers.py discussed"); kept in the file
+            continue
         mine = n['who'] == 'Ken'
         state = '' if not mine else ('Claude has read this' if 'read' in n else 'Claude hasn\u2019t read this yet')
         take = (f' <button type="button" class="link" data-remove="{e(n["at"])}">Remove</button>'
@@ -110,9 +112,9 @@ def thread(entry, live):
     return ''.join(out)
 
 
-def act(sheet, row, title, answers, live, done=True, word='Add a note'):
+def act(sheet, row, title, answers, live, done=True, word='Add a note', label='Note or question for Claude', i=None):
     """The Done box, the notes, and the place to write one, for one item."""
-    i = item_id(sheet, row)
+    i = i or item_id(sheet, row)
     entry = answers.get(i) or {}
     notes = f'<ul class="thread">{thread(entry, live)}</ul>'
     if not live:
@@ -122,7 +124,7 @@ def act(sheet, row, title, answers, live, done=True, word='Add a note'):
     return (f'<div class="act" data-id="{e(i)}" data-title="{e(title)}">{notes}'
             f'<div class="bar">{box}<button type="button" class="small" data-open>{word}</button>'
             f'<span class="state" role="status"></span></div>'
-            f'<form hidden><label>Note or question for Claude<textarea rows="3" maxlength="4000"></textarea></label>'
+            f'<form hidden><label>{label}<textarea rows="3" maxlength="4000"></textarea></label>'
             f'<div class="bar"><button type="submit" class="small main">Save</button>'
             f'<button type="button" class="small" data-cancel>Cancel</button></div></form></div>')
 
@@ -257,6 +259,15 @@ def build(wb, today, answers=None, live=False):
                      'Clear the box if one isn\u2019t done after all.</p><ul class="plain">'
                      + ''.join(f'<li data-item><div class="what">{e(t)}</div>{act(sh, r, t, answers, live)}</li>' for sh, r, t in finished)
                      + '</ul></section>')
+    # Thoughts to discuss (Ken, December 9 2026): one standing item, K1, whose notes are
+    # Ken's thoughts. They come up at the next review and leave the page once talked
+    # through ("answers.py discussed K1"). A thought that leads somewhere goes in the record.
+    pending = [n for n in (answers.get(THOUGHTS) or {}).get('notes', []) if 'discussed' not in n]
+    thoughts_html = ('<section class="thoughts"><h2>Thoughts to discuss</h2>'
+                     + ('' if pending else '<p class="muted">Nothing waiting. Jot down anything you want to talk over at the next review.</p>')
+                     + act(None, None, 'Thoughts to discuss', answers, live, done=False, word='Add a thought',
+                           label='A thought to talk over', i=THOUGHTS)
+                     + '</section>')
     how = ('<p class="how">Check <strong>Done</strong> when you\u2019ve dealt with something. Use <strong>Add a note</strong> to say what '
            'you did or to ask a question. It saves right away. Claude reads it at the next review, or whenever you say '
            '\u201cread my notes\u201d.</p>' if live else
@@ -272,6 +283,7 @@ def build(wb, today, answers=None, live=False):
 <p class="sum">{summary}</p>
 <p class="muted">Made {today:%A}, {today:%B} {today.day}, {today.year}, from Beta Record.xlsx. Private: it names testers.</p>{how}</header>
 <section class="needs"><h2>Needs you</h2>{needs_html}</section>
+{thoughts_html}
 {done_html}
 <section><h2>Testers</h2>{grid(['Name', 'Status', 'Milestone', 'Last weekly report', 'Last heard from', 'Next step'], tbody, 'No testers in the record.')}</section>
 <section><h2>Grant: late or due in the next {SOON_DAYS} days</h2>{grid(['Due', 'Task', 'Who', 'Waiting on'], sbody, 'Nothing due.')}
@@ -297,7 +309,7 @@ main{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
 h1{font-size:28px;line-height:1.2;margin:0 0 4px;color:var(--head)}h2{font-size:18px;margin:0 0 10px;color:var(--head)}
 .sum{font-size:18px;margin:0}.muted{color:var(--mute)}header .muted{margin:4px 0 0;font-size:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-top:18px}
-.needs{border-left:5px solid var(--head)}ol{margin:0;padding-left:24px}ol li{padding:8px 0}ol li+li{border-top:1px solid var(--line)}
+.needs,.thoughts{border-left:5px solid var(--head)}ol{margin:0;padding-left:24px}ol li{padding:8px 0}ol li+li{border-top:1px solid var(--line)}
 .what{font-weight:600}.why{max-width:85ch}.meta,.more{font-size:14px;color:var(--mute)}.more{list-style:none;margin-left:-24px}
 .late{color:var(--late);font-weight:700}.near{color:var(--near);font-weight:700}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
