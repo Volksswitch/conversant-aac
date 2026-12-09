@@ -128,11 +128,12 @@ def remove_note(item, at):
 
 
 def mark_discussed(e):
-    """Everything in the thread so far has been talked through, so the page stops showing it."""
+    """Takes the talked-through thoughts off the page. Only what Claude has already read
+    goes: a thought Ken wrote after the last reading stays, so clearing can't swallow it
+    (it did once, December 9 2026)."""
     for n in e['notes']:
-        n.setdefault('discussed', now())
-        if n['who'] == 'Ken':
-            n.setdefault('read', now())
+        if n['who'] == 'Claude' or 'read' in n:
+            n.setdefault('discussed', now())
 
 
 def open_items(data):
