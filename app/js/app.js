@@ -122,7 +122,7 @@ function applyListenAvailability() {
 // Point-release version shown in Settings → About. Bump alongside the
 // sw.js CACHE_VERSION on every release so beta testers can report exactly
 // which build they're on.
-const APP_VERSION = '0.15.43';
+const APP_VERSION = '0.15.44';
 
 // The exact commit this build came from. Rewritten by the deploy workflow (it
 // substitutes the placeholder below); a copy served from the working tree keeps
