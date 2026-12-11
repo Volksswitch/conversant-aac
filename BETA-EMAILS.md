@@ -463,8 +463,7 @@ Only Ken fills in the key, and only here. Copy it from the password manager.
 >
 > The [Adding Your AI Key](https://volksswitch.org/index.php/conversant-videos/video-1-3/) video shows where to paste it.
 >
-> The key has a monthly limit that should be more than enough. If Conversant stops
-> suggesting replies, tell me and I'll look into it.
+> If Conversant ever stops suggesting replies, tell me and I'll look into it.
 >
 > If you ever lose your device, or think someone else has your key, tell me. I'll turn
 > it off and send you a new one.
@@ -497,8 +496,7 @@ Only Ken fills in the keys, and only here. Copy them from the password manager.
 >
 > The [Adding Your Deepgram Key](https://volksswitch.org/index.php/conversant-videos/video-1-6/) video shows where to paste it.
 >
-> The AI key has a monthly limit that should be more than enough. If Conversant stops
-> suggesting replies, tell me and I'll look into it.
+> If Conversant ever stops suggesting replies, tell me and I'll look into it.
 >
 > If you ever lose your device, or think someone else has your keys, tell me. I'll turn
 > them off and send you new ones.
