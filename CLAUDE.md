@@ -712,6 +712,10 @@ broke the service worker's update check. **The in-app browser pane refuses servi
 workers on any new local address**, whatever the server, so a "didn't start up properly"
 box there about the service worker is the pane, not the app.
 
+## Line endings are settled by `.gitattributes` - do not report them again (Ken, December 11 2026)
+
+Ken: *"I see this message in various forms every time there's an update to the app or documentation. I wish it could be settled finally."* The repository held 62 files with Windows (CRLF) endings, one mixed, and the rest LF, and nothing said which was right, so any tool that rewrote a file in the other style made Git show the whole file as changed. **`.gitattributes` (`* text=auto eol=lf`, batch files CRLF) now stores every text file with LF, and a line-ending-only rewrite makes no change Git can commit**; `git status` may list such a file as modified until any `git add`, which stages nothing. **Never mention line-ending churn to Ken.** It still matters for the working copy: source-level tests read files as they sit on disk, so scripted edits keep using binary writes (`open(p, 'rb'/'wb')`) or the Edit tool.
+
 ## Logs are ASCII, and a permission prompt is not a hang (Ken, August 2 2026)
 
 Two fixes from one error-log reading. Ken: *"is that an 'em dash'? If so, it doesn't belong in an error log. I would think that any log should be limited to ASCII."*
