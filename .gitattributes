@@ -1,0 +1,29 @@
+# Line endings (December 11 2026). Git stores every text file with LF endings and
+# checks it out with LF. A tool on Windows that rewrites a file with CRLF endings
+# (Python's open(p, 'w'), Word-adjacent tools, some editors) then makes NO change
+# that Git can see, so a line-ending-only rewrite never again shows up as a
+# whole-file diff. Binary files (images, Word, Excel, PDF) are detected and left alone.
+* text=auto eol=lf
+
+# Windows batch files are the exception: cmd.exe can misread labels in an LF file.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Never touch these, whatever Git's guess.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.pdf  binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.mp3  binary
+*.m4a  binary
+*.wav  binary
+*.mp4  binary
+*.zip  binary
+*.woff binary
+*.woff2 binary
