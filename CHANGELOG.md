@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.44
+
 - **The spending figure in Settings > About is more accurate.** Three prices were out of date: Google Cloud's hearing price was a third too low, and Azure's speaking price and the AI's price for reused text were a little high.
 
 ## Version 0.15.43
