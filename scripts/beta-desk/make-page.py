@@ -27,7 +27,8 @@ OUT = os.path.join(DESK, 'Beta at a Glance.html')
 MAX_NEEDS = 5        # Ken's page shows five at most; the rest are counted
 SOON_DAYS = 45       # how far ahead "Coming up" looks
 DATES = {'By', 'Shelved until', 'Due', 'Needed by', 'Decided on', 'Date', 'Last heard from', 'Last weekly report',
-         'Paid on', 'Claimed on', 'Repaid on', 'Receipt filed'}
+         'Paid on', 'Claimed on', 'Repaid on', 'Receipt filed', 'Checked on'}
+STALE_DAYS = 35      # a paid-services row older than this means the monthly check was missed
 
 e = lambda v: html.escape('' if v is None else str(v))
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
@@ -150,6 +151,11 @@ def build(wb, today, answers=None, live=False):
     log = table(wb, 'Log', ['What happened', 'Date', 'Who'])
     people = table(wb, 'Contacts', ['Name', 'Role', 'Email', 'Phone'])
     addresses = table(wb, 'Testers', ['Name', 'Status', 'Welcomed on', 'Email', 'Helper', 'Helper email'])
+    # Paid services (Ken, December 11 2026): filled from the monthly provider review
+    # (Reports/provider-review-*.md) at the first beta review after it.
+    services = table(wb, 'Paid services', ['Service', 'Used for', 'How our connection stands', 'Price the app uses',
+                                           'Published price', 'What it keeps of what is sent', 'Our recommendation',
+                                           'Checked on'])
 
     far = dt.date.max
     # On the shelf (Ken, December 7 2026): a far-off item with a "Shelved until" date stays
@@ -229,6 +235,21 @@ def build(wb, today, answers=None, live=False):
     log.reverse()        # rows are added at the bottom, so this puts the newest first within a day too
     log.sort(key=lambda r: r['Date'] or dt.date.min, reverse=True)
     lbody = [rows([day(r['Date'], today), e(r['Who']), e(r['What happened'])]) for r in log[:8]]
+    vbody = [rows([f'<strong>{e(r["Service"])}</strong><br><span class="muted">{e(r["Used for"])}</span>',
+                   e(r['How our connection stands']),
+                   e(r['Price the app uses']) or '<span class="muted">none</span>',
+                   e(r['Published price']) or '<span class="muted">none</span>',
+                   e(r['What it keeps of what is sent']) or '<span class="muted">none</span>',
+                   e(r['Our recommendation'])]) for r in services]
+    checked = [r['Checked on'] for r in services if r['Checked on']]
+    if not checked:
+        vnote = '<p class="late">No monthly check recorded yet.</p>'
+    else:
+        oldest = min(checked)
+        late = (today - oldest).days > STALE_DAYS
+        vnote = (f'<p class="{"late" if late else "muted"}">From the monthly provider review of {day(oldest, today)}'
+                 + ('. That is more than a month old: the monthly check was missed or hasn’t been copied in.'
+                    if late else '. Updated at the first beta review after each monthly review.') + '</p>')
 
     # Contact lists at the foot of the page (Ken, December 8 2026: the page is his main
     # management tool, so the addresses he needs are here, not only in the spreadsheet).
@@ -292,6 +313,7 @@ def build(wb, today, answers=None, live=False):
 <section><h2>Decisions still open</h2>{grid(['Needed by', 'Question'], dbody, 'None.')}</section>
 <div><section><h2>Grant progress</h2><ul class="kv">{''.join(phases)}</ul></section>
 <section><h2>Money</h2><ul class="kv">{money}</ul></section></div></div>
+<section><h2>Paid services</h2>{vnote}{grid(['Service', 'How our connection stands', 'Price the app uses', 'Published price', 'What it keeps', 'Our recommendation'], vbody, 'No services in the record.')}</section>
 <section><h2>What was done lately</h2>{grid(['Date', 'Who', 'What'], lbody, 'Nothing logged yet.')}</section>
 <section><h2>Tester contacts</h2>{grid(['Name', 'Status', 'Started', 'Email', 'Helper'], tcbody, 'No testers in the record.')}
 <p class="muted">Started is the day the welcome email went out.</p></section>

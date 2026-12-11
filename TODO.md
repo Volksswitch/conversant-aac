@@ -140,6 +140,11 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **The same reply also stated:** Volksswitch won't sign a BAA, and the beta's Anthropic and Deepgram accounts aren't enrolled in any program that shares data for training. Keep both true, or tell that organization if either changes.
 - **Why not now:** the beta hasn't ended.
 
+### The documents still quote the old Google and Azure speech prices
+- **Priority: low.** At the next "sync docs".
+- **Raised 2026-12-11, in the beta review.** The app's price list was corrected that day: Google hearing $0.96 to $1.44 an hour (the rate with data logging off), Azure speaking $16 to $15 per million characters, and the AI's reused-text rate from a tenth to a twentieth. The Speech Provider Guide still says Google hearing is $0.96 an hour (its cost table and its ranking table), and other documents may quote the same figures. Search the documents for "0.96", "$16" and "0.016".
+- **Why not now:** documents are synced when Ken chooses, not after each change.
+
 ### Table first columns in about 35 documents use the wrong font
 - **Priority: low.**
 - **Raised:** 2026-12-04, while making the Switch Control key modes test plan.

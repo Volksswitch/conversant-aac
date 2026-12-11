@@ -8655,7 +8655,7 @@ async function loadPricing() {
         return {
             model: 'claude-sonnet-5-5',
             inputCostPerMillionTokens: 2, outputCostPerMillionTokens: 10,
-            cacheWriteMultiplier: 1.25, cacheReadMultiplier: 0.1,
+            cacheWriteMultiplier: 1.25, cacheReadMultiplier: 0.05,
         };
     }
 }
@@ -8705,7 +8705,7 @@ async function updateUsageDisplay() {
     const ttsCost = (ttsCharacters / 1000) * ttsRate;
     const aiCost = (usage.inputTokens * inputRate)
                + (usage.cacheWriteTokens * inputRate * (pricing.cacheWriteMultiplier ?? 1.25))
-               + (usage.cacheReadTokens * inputRate * (pricing.cacheReadMultiplier ?? 0.1))
+               + (usage.cacheReadTokens * inputRate * (pricing.cacheReadMultiplier ?? 0.05))
                + (usage.outputTokens * pricing.outputCostPerMillionTokens / 1_000_000);
     const cost = aiCost + sttCost + ttsCost;
     document.getElementById('usageCost').textContent = `$${cost.toFixed(2)}`;

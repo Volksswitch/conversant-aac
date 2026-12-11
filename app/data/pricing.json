@@ -3,23 +3,25 @@
   "inputCostPerMillionTokens": 2,
   "outputCostPerMillionTokens": 10,
   "_modelNote": "Moved from claude-sonnet-4-6 ($3/$15) on September 30 2026. Newer and a third cheaper at the same tier. The model string lives in suggest-anthropic.js; this entry only prices it, so the two have to be changed together or the spend reads wrong with nothing reporting it.",
-  "_cacheNote": "Prompt-cache multipliers on the input rate: a write costs 1.25x (5-minute TTL), a read 0.1x. Only the response-generation call is cached.",
+  "_cacheNote": "Prompt-cache multipliers on the input rate: a write costs 1.25x (5-minute TTL), a read 0.05x ($0.10 per million on Sonnet 5.5, half the 0.1x older models had; corrected December 11 2026 after two monthly reviews found it). Only the response-generation call is cached.",
   "cacheWriteMultiplier": 1.25,
-  "cacheReadMultiplier": 0.1,
-  "lastVerified": "2026-09-30",
+  "cacheReadMultiplier": 0.05,
+  "lastVerified": "2026-12-11",
 
   "_speechNote": "Per-service speech rates, looked up by service name: '<id>SttCostPerHour' and '<id>TtsCostPer1kChars'. A service missing from here is priced at zero, which reads visibly wrong; that is deliberate, because the previous arrangement priced an unknown service at Deepgram's rate and named it Deepgram. List prices, and the estimate ignores every free allowance, so a light user owes less than it says. Nobody wins both halves: the cheapest to speak with is not the cheapest to listen with.",
 
   "deepgramSttCostPerHour": 0.46,
   "deepgramTtsCostPer1kChars": 0.03,
   "azureSttCostPerHour": 1.0,
-  "azureTtsCostPer1kChars": 0.016,
-  "googleSttCostPerHour": 0.96,
+  "azureTtsCostPer1kChars": 0.015,
+  "googleSttCostPerHour": 1.44,
   "googleTtsCostPer1kChars": 0.016,
   "elevenlabsSttCostPerHour": 0.22,
   "elevenlabsTtsCostPer1kChars": 0.08,
 
   "_elevenlabsNote": "Corrected September 30 2026 from 0.40 / 0.10, which were credit-bundle estimates and were high. Both are now published per-unit rates read off elevenlabs.io/pricing/api, and both are the rate for the model this app actually asks for: Scribe v2 batch transcription at $0.22 an hour (NOT the $0.39 realtime rate - the app submits a finished phrase rather than streaming), and Multilingual v2 speech at $0.08 per 1k characters, which is the same rate as their v3 voice. Flash and Turbo voices are $0.04 if the app ever offers them. A sale was running on the v4 voices until October 12 2026; these are the regular rates and are the right ones to keep.",
+
+  "_correctedDecember2026": "Corrected December 11 2026, from the November and December monthly provider reviews: Azure speaking $16 -> $15 per million characters, and Google hearing $0.96 -> $1.44 an hour. $1.44 is Google's rate WITHOUT data logging ($0.024 a minute); the cheaper $0.016 a minute needs data logging switched on, which the app tells users never to do, so it is the wrong rate to show. Deepgram hearing is left at its regular $0.46: its $0.29 is a limited-time promotion with no end date shown.",
 
   "_estimatedRates": "None of these is an estimate. The one that was (OpenAI speaking, billed by token) went when OpenAI was removed as a speech service on October 31 2026."
 }
