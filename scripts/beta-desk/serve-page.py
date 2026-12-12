@@ -86,8 +86,10 @@ class Page(BaseHTTPRequestHandler):
                     e = answers.set_done(q['id'], bool(q['value']), q.get('title'))
                 elif q['action'] == 'note':
                     e = answers.add_note(q['id'], 'Ken', q['text'], q.get('title'))
-                elif q['action'] == 'remove':
-                    e = answers.remove_note(q['id'], q['at'])
+                elif q['action'] in ('delete', 'remove'):     # 'remove': a page opened before December 12 2026
+                    e = answers.delete_note(q['id'], q['at'])
+                elif q['action'] == 'edit':
+                    e = answers.edit_note(q['id'], q['at'], q['text'])
                 else:
                     raise ValueError('Unknown action.')
             self.reply(200, {'done': e['done'], 'thread': pages.thread(e, True)})

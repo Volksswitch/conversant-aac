@@ -7,6 +7,10 @@
     python scripts/beta-desk/answers.py ids                   give every new row in the record an ID
     python scripts/beta-desk/answers.py discussed K1          take the discussed thoughts off the page
 
+Ken can edit or delete any note of his on the page. An edited note Claude had read shows
+as EDITED (with what it used to say), and a deleted one as DELETED, until the next reply
+or `read` marks it read.
+
 Kept in Other/Beta Testing/Beta answers.json, NOT in the spreadsheet: the page saves the
 moment Ken clicks, and a spreadsheet he has open in Excel cannot be written to. Claude
 moves what he said into the record at the next review (CLAUDE.md, "The beta record").
@@ -115,16 +119,58 @@ def mark_read(e):
     for n in e['notes']:
         if n['who'] == 'Ken':
             n.setdefault('read', now())
+            n['seen'] = True
 
 
-def remove_note(item, at):
-    """Ken can take back a note until Claude has read it."""
+def _seen(n):
+    """Claude has read this note at some point (an edit makes it unread again)."""
+    return 'read' in n or n.get('seen')
+
+
+def _ken_note(e, at):
+    for n in e['notes']:
+        if n['who'] == 'Ken' and n['at'] == at and 'deleted' not in n and 'discussed' not in n:
+            return n
+    raise ValueError('That note is not there any more.')
+
+
+def edit_note(item, at, text):
+    """Ken can change any of his notes, read or not (Ken, December 12 2026). The note keeps
+    its place, the earlier wording is kept in the file, and it counts as unread again so
+    Claude sees the change at the next reading."""
+    text = (text or '').strip()
+    if not text:
+        raise ValueError('The note is empty. Use Delete to take it away.')
+    if len(text) > MAX_TEXT:
+        raise ValueError(f'The note is too long (over {MAX_TEXT} characters).')
     def fn(e):
-        keep = [n for n in e['notes'] if not (n['who'] == 'Ken' and n['at'] == at and 'read' not in n)]
-        if len(keep) == len(e['notes']):
-            raise ValueError('That note is not there any more, or Claude has already read it.')
-        e['notes'] = keep
+        n = _ken_note(e, at)
+        if n['text'] == text:
+            return
+        n.setdefault('earlier', []).append({'text': n['text'], 'until': now()})
+        n['text'] = text
+        n['edited'] = now()
+        if 'read' in n:
+            n['seen'] = True
+        n.pop('read', None)
     return change(item, fn)
+
+
+def delete_note(item, at):
+    """Ken can delete any of his notes (Ken, December 12 2026). One Claude never read just
+    goes. One Claude had read stays in the file marked deleted and unread, so the next
+    reading says it was taken back; it is off the page either way."""
+    def fn(e):
+        n = _ken_note(e, at)
+        if _seen(n):
+            n['deleted'] = now()
+            n.pop('read', None)
+        else:
+            e['notes'].remove(n)
+    return change(item, fn)
+
+
+remove_note = delete_note    # the name a page opened before this change still sends
 
 
 def mark_discussed(e):
@@ -199,6 +245,13 @@ if __name__ == '__main__':
             if e.get('done'):
                 print(f'    MARKED DONE {e["done"]}')
             for n in e['notes']:
-                print(f'    {n["who"]} {n["at"]}{"" if n["who"] == "Claude" or "read" in n else "  NEW"}: {n["text"]}')
+                if 'discussed' in n or ('deleted' in n and 'read' in n):
+                    continue
+                flag = ''
+                if n['who'] == 'Ken' and 'read' not in n:
+                    flag = ('  DELETED' if 'deleted' in n else '  EDITED' if n.get('seen') and 'edited' in n else '  NEW')
+                print(f'    {n["who"]} {n["at"]}{flag}: {n["text"]}')
+                if flag == '  EDITED':
+                    print(f'        (it used to say: {n["earlier"][-1]["text"]})')
     else:
         sys.exit(__doc__)

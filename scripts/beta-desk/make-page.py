@@ -102,12 +102,16 @@ def thread(entry, live):
     """What Ken and Claude have written about one item."""
     out = []
     for n in (entry or {}).get('notes', []):
-        if 'discussed' in n:         # talked through ("answers.py discussed"); kept in the file
+        if 'discussed' in n or 'deleted' in n:   # talked through, or deleted by Ken; kept in the file
             continue
         mine = n['who'] == 'Ken'
         state = '' if not mine else ('Claude has read this' if 'read' in n else 'Claude hasn\u2019t read this yet')
-        take = (f' <button type="button" class="link" data-remove="{e(n["at"])}">Remove</button>'
-                if mine and live and 'read' not in n else '')
+        if mine and 'edited' in n:
+            state = 'edited &middot; ' + state
+        # Ken can edit or delete any note of his, read or not (Ken, December 12 2026).
+        take = (f' <button type="button" class="link" data-edit="{e(n["at"])}">Edit</button>'
+                f' <button type="button" class="link" data-delete="{e(n["at"])}">Delete</button>'
+                if mine and live else '')
         out.append(f'<li class="{"ken" if mine else "claude"}"><span class="by">{"You" if mine else "Claude"}, {when(n["at"])}'
                    f'{" &middot; " + state if state else ""}{take}</span><span class="said">{e(n["text"])}</span></li>')
     return ''.join(out)
@@ -283,7 +287,7 @@ def build(wb, today, answers=None, live=False):
     # Thoughts to discuss (Ken, December 9 2026): one standing item, K1, whose notes are
     # Ken's thoughts. They come up at the next review and leave the page once talked
     # through ("answers.py discussed K1"). A thought that leads somewhere goes in the record.
-    pending = [n for n in (answers.get(THOUGHTS) or {}).get('notes', []) if 'discussed' not in n]
+    pending = [n for n in (answers.get(THOUGHTS) or {}).get('notes', []) if 'discussed' not in n and 'deleted' not in n]
     thoughts_html = ('<section class="thoughts"><h2>Thoughts to discuss</h2>'
                      + ('' if pending else '<p class="muted">Nothing waiting. Jot down anything you want to talk over at the next review.</p>')
                      + act(None, None, 'Thoughts to discuss', answers, live, done=False, word='Add a thought',
@@ -403,15 +407,38 @@ for (const act of document.querySelectorAll('.act')) {
     } catch (err) { done.checked = !want; say(act, err.message, true); }
     done.disabled = false;
   };
+  // Edit and Delete on each of Ken's notes (Ken, December 12 2026). Editing happens in
+  // place, so the note keeps its spot in the conversation with Claude.
   act.addEventListener('click', async ev => {
-    const at = ev.target.dataset && ev.target.dataset.remove;
-    if (!at) return;
-    const li = ev.target.closest('li'), text = li.querySelector('.said').textContent;
-    try {
-      await send(act, { action: 'remove', at });
-      // Taking a note back puts its words in the box, so nothing is lost by accident.
-      box.value = [box.value.trim(), text].filter(Boolean).join('\n\n'); localStorage.setItem(draftKey(act), box.value); form.hidden = false; box.focus(); say(act, 'Removed. Change it and save, or cancel.');
-    } catch (err) { say(act, err.message, true); }
+    const d = ev.target.dataset || {};
+    if (d.delete) {
+      const text = ev.target.closest('li').querySelector('.said').textContent;
+      const short = text.length > 80 ? text.slice(0, 80) + '…' : text;
+      if (!confirm('Delete this note?\n\n“' + short + '”')) return;
+      say(act, 'Deleting…');
+      try { await send(act, { action: 'delete', at: d.delete }); say(act, 'Note deleted.'); }
+      catch (err) { say(act, err.message, true); }
+      return;
+    }
+    if (!d.edit) return;
+    const li = ev.target.closest('li'), said = li.querySelector('.said');
+    if (li.querySelector('.editing')) return;
+    const f = document.createElement('form');
+    f.className = 'editing';
+    f.innerHTML = '<label>Change your note<textarea rows="4" maxlength="4000"></textarea></label>'
+      + '<div class="bar"><button type="submit" class="small main">Save</button>'
+      + '<button type="button" class="small" data-stop>Cancel</button></div>';
+    const t = f.querySelector('textarea');
+    t.value = said.textContent;
+    said.hidden = true; li.appendChild(f); t.focus();
+    f.querySelector('[data-stop]').onclick = () => { f.remove(); said.hidden = false; ev.target.focus(); };
+    f.onsubmit = async e2 => {
+      e2.preventDefault();
+      if (!t.value.trim()) { say(act, 'The note is empty. Use Delete to take it away.', true); t.focus(); return; }
+      const b = f.querySelector('[type=submit]'); b.disabled = true; say(act, 'Saving…');
+      try { await send(act, { action: 'edit', at: d.edit, text: t.value }); say(act, 'Note changed.'); }
+      catch (err) { say(act, err.message, true); b.disabled = false; }
+    };
   });
 }
 '''
