@@ -22,6 +22,46 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $items = Get-Content -Raw -Encoding UTF8 $Manifest | ConvertFrom-Json
+
+# (!) An attachment's file name and title are seen by the person it goes to, so our own
+# tracking marks must never be in them (Ken, December 14 2026, after "F - Draft Speaker
+# Connection announcement.docx" went into a draft to Sarah and Tami). Refused here, before
+# any draft is made: a letter prefix ("F - "), a record ID (N5, T14, D4, P2, K1), a backup
+# time stamp, or a sync-conflict copy. Rename the file (or a copy) and run again.
+$trackingMarks = @(
+    @{ re = '^[A-Z]{1,2}\s*-\s'; why = 'a letter prefix such as "F - "' },
+    @{ re = '\b[NTDPK]\d{1,3}\b'; why = 'a beta record ID such as T14' },
+    @{ re = '\d{4}-\d{2}-\d{2}_\d{6}'; why = 'a backup time stamp' },
+    @{ re = '-Helix\d|\(\d\)\.\w+$'; why = 'a sync-conflict copy' }
+)
+function Get-TrackingMark([string]$text) {
+    foreach ($t in $trackingMarks) { if ($text -match $t.re) { return $t.why } }
+    return $null
+}
+function Get-DocTitle([string]$path) {
+    if ($path -notmatch '\.(docx|xlsx|pptx)$') { return '' }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead($path)
+    try {
+        $e = $zip.GetEntry('docProps/core.xml')
+        if (-not $e) { return '' }
+        $r = New-Object IO.StreamReader($e.Open())
+        $xml = $r.ReadToEnd(); $r.Close()
+        $m = [regex]::Match($xml, '<dc:title>(.*?)</dc:title>')
+        if ($m.Success) { return $m.Groups[1].Value } else { return '' }
+    } finally { $zip.Dispose() }
+}
+foreach ($it in $items) {
+    foreach ($f in @($it.attach | Where-Object { $_ })) {
+        if (-not (Test-Path -LiteralPath $f)) { throw "No such file to attach: $f" }
+        $leaf = Split-Path -Leaf $f
+        $why = Get-TrackingMark $leaf
+        if ($why) { throw "The attachment's file name has $why in it: $leaf" }
+        $title = Get-DocTitle $f
+        $why = Get-TrackingMark $title
+        if ($why) { throw "The attachment's title has $why in it: $leaf (title: $title)" }
+    }
+}
 $ol = New-Object -ComObject Outlook.Application
 $ns = $ol.GetNamespace('MAPI')
 $acct = $ns.Accounts | Where-Object { $_.SmtpAddress -eq $Account }
