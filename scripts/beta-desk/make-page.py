@@ -26,6 +26,18 @@ OUT = os.path.join(DESK, 'Beta at a Glance.html')
 
 MAX_NEEDS = 5        # Ken's page shows five at most; the rest are counted
 SOON_DAYS = 45       # how far ahead "Coming up" looks
+# The milestones, as "How the beta record works.md" defines them (December 4, 2026).
+# Change both together.
+MILESTONES = [
+    ('1 Welcomed', 'The welcome email was sent.', 'Offer setup help.'),
+    ('2 Set up', 'The first weekly report arrives with their tester name.',
+     'Suggest the button tour and a practice conversation.'),
+    ('3 First real conversation', 'A report shows a conversation that isn’t practice or empty, '
+     'with both people saying something.', 'Ask how it went.'),
+    ('4 Getting used to it', 'About three real conversations.', 'First check-in.'),
+    ('5 Finished', 'Six weeks after milestone 3, not counting any pause. '
+     'For the paid group, the end of their six weeks.', 'Exit conversation.'),
+]
 DATES = {'By', 'Shelved until', 'Due', 'Needed by', 'Decided on', 'Date', 'Last heard from', 'Last weekly report',
          'Paid on', 'Claimed on', 'Repaid on', 'Receipt filed', 'Checked on'}
 STALE_DAYS = 35      # a paid-services row older than this means the monthly check was missed
@@ -209,6 +221,11 @@ def build(wb, today, answers=None, live=False):
                    + act('Testers', r, r['Name'], answers, live, done=False)])
              for r in testers]
     active = sum(r['Status'] == 'Active' for r in testers)
+    legend = ('<div class="legend"><h3>Milestones</h3>'
+              + grid(['Milestone', 'Reached when', 'What to do then'],
+                     [rows([f'<span class="one">{e(m)}</span>', e(w), e(t)]) for m, w, t in MILESTONES], '')
+              + '<p class="muted">A paused tester’s clock stops until they’re back. Two weeks with no new '
+                'milestone, no pause and no message: ask once what’s in the way.</p></div>')
 
     open_tasks = [r for r in tasks if r['Status'] not in ('Done', 'Dropped')]
     open_tasks.sort(key=lambda r: r['Due'] or far)
@@ -310,7 +327,7 @@ def build(wb, today, answers=None, live=False):
 <section class="needs"><h2>Needs you</h2>{needs_html}</section>
 {thoughts_html}
 {done_html}
-<section><h2>Testers</h2>{grid(['Name', 'Status', 'Milestone', 'Last weekly report', 'Last heard from', 'Next step'], tbody, 'No testers in the record.')}</section>
+<section><h2>Testers</h2>{grid(['Name', 'Status', 'Milestone', 'Last weekly report', 'Last heard from', 'Next step'], tbody, 'No testers in the record.')}{legend}</section>
 <section><h2>Grant: late or due in the next {SOON_DAYS} days</h2>{grid(['Due', 'Task', 'Who', 'Waiting on'], sbody, 'Nothing due.')}
 <p class="muted">{later} more grant {"task is" if later == 1 else "tasks are"} due after that. They are in the record.</p></section>
 <div class="pair">
@@ -345,6 +362,7 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top
 .chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;white-space:nowrap;background:var(--off);color:var(--offk)}
 .st-active{background:var(--on);color:var(--onk)}.st-quiet,.st-signed-up,.st-not-signed-up,.st-interested{background:var(--wait);color:var(--waitk)}
 .pair{display:grid;grid-template-columns:3fr 2fr;gap:0 18px}@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.legend{margin-top:18px;font-size:14px}.legend h3{font-size:15px;margin:0 0 6px}.legend p{margin:8px 0 0}
 .kv{list-style:none;margin:0;padding:0}.kv li{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid var(--line)}.kv li:last-child{border:0}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .how{margin:14px 0 0;max-width:85ch}.warn{border-left:4px solid var(--near);padding-left:12px}
