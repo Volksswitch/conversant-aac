@@ -101,8 +101,8 @@ and change "two questions" to "three questions".
 >    The [Adding Your Tester Name](https://volksswitch.org/index.php/conversant-videos/video-1-7/) video shows where to type it.
 > 5. **Hearing the other person is free.** On a Windows computer or tablet, Conversant uses the browser to hear the person you're talking with,
 >    so you don't need a speech service.
-> 6. **Setup help.** I'm happy to go through setup with you. What days and times
->    work for you?
+> 6. **Setup help.** I'm happy to go through setup with you. Just send me a few days
+>    and times that suit you, along with your time zone, and I'll send you a Zoom invitation.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -156,8 +156,8 @@ and change "two questions" to "three questions".
 >    The [Adding Your Tester Name](https://volksswitch.org/index.php/conversant-videos/video-1-7/) video shows where to type it.
 > 5. **Hearing the other person is free.** On a Chromebook, Conversant uses the browser to hear the person you're talking with,
 >    so you don't need a speech service.
-> 6. **Setup help.** I'm happy to go through setup with you. What days and times
->    work for you?
+> 6. **Setup help.** I'm happy to go through setup with you. Just send me a few days
+>    and times that suit you, along with your time zone, and I'll send you a Zoom invitation.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -211,8 +211,8 @@ and change "two questions" to "three questions".
 >    The [Adding Your Tester Name](https://volksswitch.org/index.php/conversant-videos/video-1-7/) video shows where to type it.
 > 5. **Hearing the other person is free.** On a Mac, Conversant uses the browser to hear the person you're talking with,
 >    so you don't need a speech service.
-> 6. **Setup help.** I'm happy to go through setup with you. What days and times
->    work for you?
+> 6. **Setup help.** I'm happy to go through setup with you. Just send me a few days
+>    and times that suit you, along with your time zone, and I'll send you a Zoom invitation.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -274,8 +274,8 @@ and change "two questions" to "three questions".
 >
 >    We also suggest Deepgram's voice because the iPad's own voices are hard to
 >    listen to. The same video shows how to choose it.
-> 6. **Setup help.** I'm happy to go through setup with you. What days and times
->    work for you?
+> 6. **Setup help.** I'm happy to go through setup with you. Just send me a few days
+>    and times that suit you, along with your time zone, and I'll send you a Zoom invitation.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
@@ -334,8 +334,8 @@ and change "two questions" to "three questions".
 >    called Deepgram. This key is in the same email as your AI key.
 >    The [Adding Your Deepgram Key](https://volksswitch.org/index.php/conversant-videos/video-1-6/) video shows where to paste it, and how to
 >    choose Deepgram to hear the other person. Both steps are needed.
-> 6. **Setup help.** I'm happy to go through setup with you. What days and times
->    work for you?
+> 6. **Setup help.** I'm happy to go through setup with you. Just send me a few days
+>    and times that suit you, along with your time zone, and I'll send you a Zoom invitation.
 >
 > Keep [this page](https://volksswitch.org/index.php/conversant/) handy. It has
 > everything in one place: a button to open Conversant, the how-to videos, the
