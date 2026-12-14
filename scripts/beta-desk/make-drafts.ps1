@@ -6,9 +6,9 @@
 # read-mail.py gives for a message; the draft goes in that conversation, with the
 # message quoted under it. Keep the manifest outside the project: it names people.
 # End the paragraphs with the last sentence, not a sign-off: this script adds Ken's
-# "Thanks, Ken" itself. Outlook on this computer has no signature set up, so a draft made
-# here got none (Ken, December 5 2026). If Outlook ever does insert one, it is left alone,
-# and a list that already ends with "Thanks" is not signed twice.
+# "Thanks, Ken" itself when Outlook adds no signature (none was set up on December 5 2026).
+# By December 14 Outlook was adding one, so it is used, the empty lines Outlook puts above it
+# are dropped, and a list that already ends with "Thanks" is not signed twice.
 #
 # To start a new conversation instead, leave replyTo out and give a subject.
 # draft-email.py uses html (a whole formatted message) and attach in place of paragraphs.
@@ -76,6 +76,14 @@ foreach ($it in $items) {
     $outlookSigned = $body -match '_MailAutoSig|id="?Signature'
     if (-not $outlookSigned -and $lastPara -notmatch '^Thanks') {
         $html += "<p style=`"$p`">Thanks,<br>Ken</p>"
+    }
+    # Outlook's signature (December 14 2026: it now adds "Thanks, Ken" itself) comes with two
+    # empty lines above it. With our text put above those, the draft had two blank lines before
+    # the sign-off (Ken). Drop them: our last paragraph's own spacing is the one blank line.
+    if ($outlookSigned) {
+        $body = [regex]::Replace($body,
+            '(?is)(<div class=WordSection1>)((?:\s*<p class=MsoNormal>(?:(?!</p>).)*?&nbsp;(?:(?!</p>).)*?</p>)+)(\s*<div>\s*<p class=MsoNormal><a name="_MailAutoSig")',
+            '$1$3')
     }
     $at = [regex]::Match($body, '(?i)<body[^>]*>')
     $m.HTMLBody = if ($at.Success) { $body.Insert($at.Index + $at.Length, $html) } else { $html + $body }
