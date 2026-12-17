@@ -1429,6 +1429,43 @@ the space key on the bottom row into a symbols key plus a shorter space key.
 cut for that layout would need a new one. The other half of the item is fixed: the
 number button no longer opens that layout on the symbols page with no way back.
 
+### Point the monthly provider review at PROVIDER-REVIEW.md
+- **Priority: medium.**
+
+**Raised:** December 17 2026, Ken. The monthly review now also checks sign-up terms and
+ends every report with "Documents affected" (the checks are in `PROVIDER-REVIEW.md`).
+**What is wanted:** on the desktop, where the review task lives, ask Claude to add this
+line to the start of the task's instructions: *"Before you start, read PROVIDER-REVIEW.md
+in the project folder and follow it."* Then check that the January 2027 report has a
+"Documents affected" section.
+**Why not now:** the task is on the desktop and can't be changed from the laptop.
+
+### Decide whether the documents are too specific about vendors' prices and terms
+- **Priority: low. Due June 2027, December 2027 at the latest.**
+
+**Raised:** December 17 2026, Ken, after his Google Cloud free trial ended and the Speech
+Provider Guide turned out to have no warning about it. *"Let's keep an eye on how
+frequently the documents have to be updated and in another six months or a year let's
+decide on whether we're being too specific in the wording in our documents. Especially
+since users aren't revisiting the documents and watching for changes."*
+**What is wanted:** count how often a vendor's change makes a document wrong, then
+decide. On December 17 2026 the guide's prices became approximate and "as of December
+2026", with each service's pricing page listed, and the monthly review now asks for an
+edit only when a change would mislead (see `PROVIDER-REVIEW.md`, section 2). The
+question in June 2027 is whether that was enough, or whether the documents should name
+even fewer figures, dates and button labels.
+**The tally** (add a line whenever a vendor change makes a document wrong; the monthly
+reports' "Documents affected" sections feed it):
+- September 19 2026: Azure's free trial switches the account off; warning added to the
+  guide (found during sign-up, not by a change).
+- September 30 2026: ElevenLabs prices moved; guide figures corrected.
+- October 31 2026: OpenAI retiring its models; OpenAI dropped from the app and the
+  documents.
+- December 11 2026: Google hearing price $0.96 to $1.44 an hour; guide corrected.
+- December 17 2026: Google Cloud's trial switches the account off; warning added.
+  ElevenLabs hearing $0.22 to $0.20 an hour, corrected in the same pass.
+**Why not now:** it needs six months of counts to decide on.
+
 ### The monthly provider review, running on the desktop rather than this laptop
 - **Priority: medium.**
 
