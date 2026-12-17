@@ -2991,6 +2991,20 @@ about to fall by an order of magnitude is the trap.
   the reason has gone. Part (b) is still not built, and a backup import cannot stand in
   for it, because an import replaces the whole data set.
 
+### A user who uses only the four response options
+- **Priority: Low.**
+- **Raised 2026-12-17, from a beta tester's speech-language pathologist.** The tester
+  can't reach the Express Panel's buttons and wants only the four response options: four
+  targets keeps the load low, and he can say many single words aloud. It's phrases and
+  sentences his partners lose. She asked for a keyguard that covers the Express Panel
+  completely, and Ken is making one.
+- **What to consider:** a layout with no Express Panel at all, giving its space to the
+  response options (and so bigger targets), rather than a panel hidden under plastic.
+  Things to settle first: where the Context band's partner, place and topic buttons go,
+  and "In my own words", which also lives in the panel today.
+- **Why not now:** one tester so far, and the keyguard covers his need. Revisit if other
+  testers ask for the same thing.
+
 ## Done
 
 ### Documents still say "Number of switches" is on the General tab (moved to Done December 7 2026)
