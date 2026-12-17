@@ -494,6 +494,32 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **What is wanted:** decide how settings and the profile are protected for a younger user, and who holds the PIN or password. It connects to guardian approval, which the per-partner vulgarity setting also needs.
 - **Why not now:** the app is for adults who make their own decisions until younger users are supported.
 
+### Voices for younger users: ElevenLabs is out, and what else could make one
+- **Priority: low.** When younger users are supported.
+- **Raised:** 2026-12-17 - Ken tried ElevenLabs' new Voice Design v4 with "Teen American boy Midwest" and it was refused as against their safety guidelines. He asked what other voice-making services could work with Conversant. Related: "Cloned voices: confirm in Conversant, then tell users and therapists" below.
+- **What was found (2026-12-17, from the companies' own pages, plus one test from a browser with a made-up key):**
+  - **ElevenLabs blocks child-sounding voices on purpose, and goes further:** its terms say no one under 18 may use the service, and its use policy bans products aimed at people under 18 without its written approval. So for a younger user ElevenLabs is out entirely, not only its voice design. "Young adult" or "in their 20s" is allowed, which suits today's adult users; a designed voice saved to the account should appear in Conversant's ElevenLabs voice list (not yet tried with a real key).
+  - **Ready-made child voices:** Azure has Ana (an American girl) and Maisie (a British girl); no boy was found in American or British English. Microsoft's rules don't restrict child voices or users under 18. Google: none marked as a child in the part of its list that was read. Acapela makes child voices, including American English Ella and Emilio, but sells them through AAC apps and installed voices, not a service a web page can reach.
+  - **Services that make a voice and that a browser can reach with the user's own key.** All five answered a made-up key with a readable refusal, as ElevenLabs does; a service known to block browsers was blocked, so the test works.
+
+    | Service | How a voice is made | Rules about people under 18 | Speech price per million characters |
+    |---|---|---|---|
+    | MiniMax | From a description, $3 a voice | Its terms page could not be read | $60 to $100 |
+    | Inworld | From a description, or cloned; its guide covers child voices | Users must be 18 or older; "don't build tools that may be inappropriate for minors" | $20 (70 free minutes) |
+    | Fish Audio | Cloned from about 10 seconds of recording | Users 13 or older, younger with a parent or guardian; no ban on cloning a minor found | $15 |
+    | Cartesia | Cloned only, on a $5 a month plan | Users must be 18 or older; output relating to people under 18 is banned | About $65 beyond the plan's allowance |
+    | Speechify | Cloned; the person being cloned must read a consent phrase themselves | Not found | $6 to $15 |
+
+    Cartesia, Inworld and Fish Audio advise against putting a key in a browser and offer short-lived passes made by a server instead. That advice is for apps that hold their own key; Conversant's key is the user's own, kept on their device, the same reasoning that let Deepgram and Azure in (September 2 2026). MiniMax reports a bad key as a success with the error written inside, so the app's failure messages would need to handle it. MiniMax is based in China, so whatever the user says would be sent there.
+  - **Closed or not open to us:** Hume's speech service closed November 13 2026; LMNT has shut down; Resemble no longer sells voices; PlayHT's sites did not answer; Google's instant custom voice takes no new requests and needs a sign-in that only a server can do; Azure Personal Voice needs Microsoft's approval.
+  - **Voice banking made for AAC:** Acapela My-Own-Voice ($99 a year or $999 once) delivers a voice installed on Windows or a voice for partner AAC apps. Chrome and Edge on Windows appear to list only Microsoft's own built-in voices (read from Chrome's source code, not tried), so an installed Acapela voice probably would not appear in Conversant. ModelTalker's site did not answer; CereProc and VocaliD now redirect to other companies' pages.
+- **What is wanted when younger users come:**
+  1. Decide which speech services a younger user may be offered. ElevenLabs and Cartesia are out by their own terms; Inworld's terms need a closer read.
+  2. Check whether Microsoft Edge offers Ana for free as a device voice on Windows ("Microsoft Ana Online (Natural)"): open Conversant in Edge and look in the Voice list.
+  3. A boy's voice: none was found ready-made. The candidates are a voice made from a description (MiniMax, or Inworld if its terms allow) or one cloned from a consenting older relative (Fish Audio). Try one with a real key before promising anything, and settle the consent and data questions first.
+  4. Check this list again at that time: three of the services looked at have already closed or stopped selling voices.
+- **Why not now:** the app is for users 18 and older until younger users are supported.
+
 ### Validate staying with text
 - **Priority: low.**
 - **Raised:** 2026-11-03 - Ken: "right now 'always text' is a hypothesis that will need to be validated."
