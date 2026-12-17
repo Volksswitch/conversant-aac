@@ -1439,6 +1439,9 @@ line to the start of the task's instructions: *"Before you start, read PROVIDER-
 in the project folder and follow it."* Then check that the January 2027 report has a
 "Documents affected" section.
 **Why not now:** the task is on the desktop and can't be changed from the laptop.
+**Done December 17 2026 (desktop):** the line is now at the start of the task's
+instructions, with nothing else changed. This entry closes when the January 2027 report
+has a "Documents affected" section.
 
 ### Decide whether the documents are too specific about vendors' prices and terms
 - **Priority: low. Due June 2027, December 2027 at the latest.**
