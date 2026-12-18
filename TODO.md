@@ -97,6 +97,12 @@ the high and medium entries; update it whenever a priority changes or an entry c
   - Check that OpenAI, Google Cloud and ElevenLabs hearing are really used where hearing must be paid for
   - Sounds like me: what the October 6 2026 evaluation left to do
 
+### Possible: a Deepgram key that can read the account balance
+- **Priority: low.**
+- **Raised 2026-12-18 (Ken), from the first run of `scripts/check-service-status.mjs`.** The check speaks and hears through Deepgram with the key in `.deepgram-key`, but asking for the balance came back refused (403): that key isn't allowed to read it. Azure and Google accounts can't be seen with their keys at all, so Deepgram is the one where a different key would help.
+- **What is wanted, if Ken chooses:** in the Deepgram console, make a key with wider access (one allowed to read the project's balance) and put it in `.deepgram-key`. The check then shows the balance in the monthly review, and nothing else needs changing.
+- **Why not now:** it's optional. Ken can read the balance in the Deepgram console, and a key with wider access can do more if it leaks, so it's his call whether the convenience is worth it.
+
 ### Beta record: connect the inputs and run it every Monday
 - **Priority: medium.**
 - **Raised 2026-12-03 (Ken): take over as much of the beta and grant work as possible.** Step 1, the record and the page, is built (CLAUDE.md, "The beta record").
