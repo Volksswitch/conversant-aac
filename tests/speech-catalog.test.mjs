@@ -14,7 +14,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TTS_PROVIDERS, STT_PROVIDERS, languageOfGoogleVoice, describeFailure }
+import { TTS_PROVIDERS, STT_PROVIDERS, languageOfGoogleVoice, describeFailure,
+         ELEVENLABS_VOICES, ELEVENLABS_RETIRED, currentElevenLabsVoice }
     from '../app/js/speech-catalog.js';
 import { transcribeClip } from '../app/js/stt-rest.js';
 import { verifyKey } from '../app/js/tts-rest.js';
@@ -126,9 +127,40 @@ test('a fetched catalog is mapped into that same shape', () => {
     assert.deepEqual(go, [{ id: 'en-US-Neural2-F', name: 'en-US-Neural2-F', detail: 'female, en-US' }]);
 
     const el = TTS_PROVIDERS.elevenlabs.catalog.read({
-        voices: [{ voice_id: 'abc', name: 'Rachel', labels: { accent: 'american' } }],
+        voices: [{ voice_id: 'abc', name: 'Rachel', category: 'cloned', labels: { accent: 'american' } }],
     });
-    assert.deepEqual(el, [{ id: 'abc', name: 'Rachel', detail: 'american' }]);
+    assert.deepEqual(el[0], { id: 'abc', name: 'Rachel', detail: 'american' });
+});
+
+// ElevenLabs switched its old built-in voices off on December 31 2026. Measured December
+// 18 2026: the account listing carries those ("premade") and never the replacements.
+test('the ElevenLabs list drops retired voices and always offers the replacements', () => {
+    const el = TTS_PROVIDERS.elevenlabs.catalog.read({
+        voices: [
+            { voice_id: 'cjVigY5qzO86Huf0OWal', name: 'Eric', category: 'premade' },
+            { voice_id: 'mine', name: 'My clone', category: 'cloned' },
+        ],
+    });
+    const ids = el.map((v) => v.id);
+    assert.equal(ids[0], 'mine', "the account's own voices come first");
+    assert.ok(!ids.includes('cjVigY5qzO86Huf0OWal'), 'a retired voice is not offered');
+    for (const v of ELEVENLABS_VOICES) assert.ok(ids.includes(v.id), `${v.name} is offered`);
+    assert.equal(new Set(ids).size, ids.length, 'no voice twice');
+
+    const empty = TTS_PROVIDERS.elevenlabs.catalog.read({ voices: [] });
+    assert.equal(empty.length, ELEVENLABS_VOICES.length, 'an account with no voices still has a list');
+});
+
+test('every retired ElevenLabs voice maps to a voice the app offers', () => {
+    const offered = new Set(ELEVENLABS_VOICES.map((v) => v.id));
+    for (const [old, now] of Object.entries(ELEVENLABS_RETIRED)) {
+        assert.equal(currentElevenLabsVoice(old), now);
+        assert.ok(offered.has(now), `${old} -> ${now} is in the list`);
+    }
+    assert.ok(!ELEVENLABS_RETIRED[TTS_PROVIDERS.elevenlabs.defaultVoice], 'the default is not retired');
+    assert.ok(offered.has(TTS_PROVIDERS.elevenlabs.defaultVoice));
+    assert.equal(currentElevenLabsVoice('mine'), 'mine', 'any other voice is left alone');
+    assert.equal(currentElevenLabsVoice(null), null);
 });
 
 test('transcription builds the right body for each service, and reads the reply', async () => {

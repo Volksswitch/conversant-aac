@@ -23,7 +23,18 @@ export async function hear(page, text) {
   await page.waitForFunction(() => !window.__speakingNow, { timeout: 10000 });
   await pause(1800);
   await page.waitForFunction(() => window.__videoMic.isOn(), { timeout: 8000 })
-    .catch(() => { throw new Error('STOPPING - the partner spoke, but the microphone was off'); });
+    .catch(async () => {
+      const state = await page.evaluate(() => {
+        const b = document.getElementById('listenBtn');
+        const s = JSON.parse(localStorage.getItem('aac_settings') || '{}');
+        return { listenClass: b && b.className, pressed: b && b.getAttribute('aria-pressed'),
+                 tapMode: s.expressTapMode, armed: !!document.querySelector('.tap-armed, [data-armed]'),
+                 dialogs: [...document.querySelectorAll('dialog[open]')].map((d) => d.id),
+                 status: (document.getElementById('statusBar') || {}).textContent,
+                 spoken: (window.__spoken || []).slice(-4), mic: (window.__micLog || []).slice(-6), now: performance.now() | 0 };
+      }).catch(() => ({}));
+      throw new Error('STOPPING - the partner spoke, but the microphone was off ' + JSON.stringify(state));
+    });
   await page.evaluate((t) => window.__videoMic.hear(t), text);
 }
 

@@ -106,7 +106,7 @@ export const TTS_PROVIDERS = {
     elevenlabs: {
         id: 'elevenlabs',
         label: 'ElevenLabs',
-        defaultVoice: '21m00Tcm4TlvDq8ikWAM',
+        defaultVoice: 'g7LVvkPWALzPxOQbF6OE',   // Jade; was "Rachel" until December 18 2026
         defaultModel: 'eleven_multilingual_v2',
         mimeType: 'audio/mpeg',
         // The voice id is part of the address here rather than the body.
@@ -122,18 +122,102 @@ export const TTS_PROVIDERS = {
         catalog: {
             url: () => 'https://api.elevenlabs.io/v1/voices',
             headers: ({ key }) => ({ 'xi-api-key': key }),
-            read: (j) => (j.voices || []).map((v) => ({
-                id: v.voice_id,
-                name: v.name,
-                detail: [(v.labels && v.labels.accent) || '',
-                         (v.labels && v.labels.description) || ''].filter(Boolean).join(', '),
-            })),
+            // The account's own voices (clones, designed voices, anything added from
+            // the library), then the starter list. ⚠ `premade` voices are left out:
+            // those are the old built-in voices ElevenLabs switches off on December 31
+            // 2026. And the starter list is ALWAYS added, because the replacement
+            // ("Infinity") voices are never in this listing - measured December 18
+            // 2026 with Ken's key: the listing held 21 premade voices and his clone,
+            // and none of the replacements, which nonetheless speak when asked for by
+            // id with nothing added to the account. Without the starter list a newer
+            // account's picker would be empty.
+            read: (j) => withStarters((j.voices || [])
+                .filter((v) => v.category !== 'premade' && !ELEVENLABS_RETIRED[v.voice_id])
+                .map((v) => ({
+                    id: v.voice_id,
+                    name: v.name,
+                    detail: [(v.labels && v.labels.accent) || '',
+                             (v.labels && v.labels.description) || ''].filter(Boolean).join(', '),
+                })), ELEVENLABS_VOICES),
         },
-        voices: [
-            { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel', detail: 'a library voice' },
-        ],
+        voices: null,   // set below, once ELEVENLABS_VOICES exists
     },
 };
+
+/*
+ * ElevenLabs' "Infinity" voices (December 18 2026). ElevenLabs switches its old built-in
+ * voices off on December 31 2026 and names one of these as the replacement for each
+ * (help center, "What are Default voices?"). They are ElevenLabs' own, with a notice
+ * period of about eleven years, so unlike a voice another member shares they will not
+ * vanish at short notice. Gender, age and accent are from ElevenLabs' voice library.
+ * The replacement ElevenLabs names for Callum does not exist (checked December 18 2026).
+ */
+export const ELEVENLABS_VOICES = [
+    { id: 'g7LVvkPWALzPxOQbF6OE', name: 'Jade', detail: 'female, young, American, upbeat and natural' },
+    { id: 'l7kNoIfnJKPg7779LI2t', name: 'Eddie', detail: 'male, young, American, natural and helpful' },
+    { id: 'QtY3JBOUKEB5xzrRfOKc', name: 'Maisie', detail: 'female, young, American, friendly and casual' },
+    { id: '7QN34D2r3hCNwbOYIeK0', name: 'Warren', detail: 'male, young, American, relaxed' },
+    { id: 'dvbL7qkNGZY1IqPGZAjM', name: 'Elowen', detail: 'female, middle-aged, American, upbeat' },
+    { id: 'AaOhDHYJ1XLZk74lXhdE', name: 'Caleb', detail: 'male, young, American, warm' },
+    { id: 'OZ0L6eISlOejga3XjDFt', name: 'Talia', detail: 'female, middle-aged, American, warm and soft' },
+    { id: 'ktkP7Nsj67dw2zcplQYt', name: 'Lawrence', detail: 'male, young, American, bright' },
+    { id: 'WQP7cQUF5aAS6Axh5yaa', name: 'Elara', detail: 'female, middle-aged, American, crisp' },
+    { id: 'gOupLcAkjEnguROwi4oS', name: 'Darian', detail: 'male, middle-aged, American, warm' },
+    { id: 'jSuBIjxMKhqIfb0wCK1F', name: 'Baxter', detail: 'male, young, Australian, dry and calm' },
+    { id: '10NkTYmU7tSz3Kkl3Lex', name: 'Kaelen', detail: 'male, middle-aged, American' },
+    { id: '8dEUmyPMdDdK91vboYih', name: 'Sawyer', detail: 'male, middle-aged, American, low and slow' },
+    { id: 'FrS6cKLB1wg4WYgPa9GW', name: 'Wyatt', detail: 'male, middle-aged, American, mature' },
+    { id: 'BFd5oBc2DDna33pSi4Gf', name: 'Alicia', detail: 'female, middle-aged, British, polished' },
+    { id: '22N9cF8z0o7y23njdyaY', name: 'Florence', detail: 'female, middle-aged, British' },
+    { id: '6WwXjDDEMyNmFG95zycZ', name: 'Eldrin', detail: 'male, middle-aged, British, deep' },
+    { id: 'fnYMz3F5gMEDGMWcH1ex', name: 'Finley', detail: 'male, older, British' },
+];
+
+/*
+ * Old built-in voice -> the replacement ElevenLabs names for it. The settings loaders use
+ * this, so a voice chosen before December 31 2026 (or brought back by an older backup)
+ * speaks in its replacement instead of being refused, which would send every sentence to
+ * the device's own voice. ElevenLabs warns the replacements are not exact matches.
+ * 21m00Tcm4TlvDq8ikWAM was this app's own starter voice ("Rachel"); it is not on
+ * ElevenLabs' list but was swapped at the same time, and maps to the new starter voice.
+ */
+export const ELEVENLABS_RETIRED = {
+    CwhRBWXzGAHq8TQ4Fs17: 'gOupLcAkjEnguROwi4oS',   // Roger -> Darian
+    EXAVITQu4vr4xnSDxMaL: 'OZ0L6eISlOejga3XjDFt',   // Sarah -> Talia
+    FGY2WhTYpPnrIDTdsKH5: 'WQP7cQUF5aAS6Axh5yaa',   // Laura -> Elara
+    IKne3meq5aSn9XLyUdCD: 'jSuBIjxMKhqIfb0wCK1F',   // Charlie -> Baxter
+    JBFqnCBsd6RMkjVDRZzb: '6WwXjDDEMyNmFG95zycZ',   // George -> Eldrin
+    // Callum: the replacement id ElevenLabs gives (fs2OqxduwXgp9foh2xjK) answered
+    // "voice not found" on December 18 2026, so Callum goes to Warren instead.
+    N2lVS1w4EtoT3dr4eOWO: '7QN34D2r3hCNwbOYIeK0',   // Callum -> Warren
+    SAz9YHcvj6GT2YYXdXww: 'dvbL7qkNGZY1IqPGZAjM',   // River -> Elowen
+    SOYHLrjzK2X1ezoPC6cr: '10NkTYmU7tSz3Kkl3Lex',   // Harry -> Kaelen
+    TX3LPaxmHKxFdv7VOQHJ: 'ktkP7Nsj67dw2zcplQYt',   // Liam -> Lawrence
+    Xb7hH8MSUJpSbSDYk0k2: 'BFd5oBc2DDna33pSi4Gf',   // Alice -> Alicia
+    XrExE9yKIg1WjnnlVkGX: 'QtY3JBOUKEB5xzrRfOKc',   // Matilda -> Maisie
+    bIHbv24MWmeRgasZH58o: '7QN34D2r3hCNwbOYIeK0',   // Will -> Warren
+    cgSgspJ2msm6clMCkdW9: 'g7LVvkPWALzPxOQbF6OE',   // Jessica -> Jade
+    cjVigY5qzO86Huf0OWal: 'l7kNoIfnJKPg7779LI2t',   // Eric -> Eddie
+    iP95p4xoKVk53GoZ742B: 'AaOhDHYJ1XLZk74lXhdE',   // Chris -> Caleb
+    nPczCjzI2devNBz1zQrb: '8dEUmyPMdDdK91vboYih',   // Brian -> Sawyer
+    onwK4e9ZLuTAKqWW03F9: 'fnYMz3F5gMEDGMWcH1ex',   // Daniel -> Finley
+    pFZP5JQG7iQjIQuC4Bku: '22N9cF8z0o7y23njdyaY',   // Lily -> Florence
+    pqHfZKP75CvOlQylNhV4: 'FrS6cKLB1wg4WYgPa9GW',   // Bill -> Wyatt
+    '21m00Tcm4TlvDq8ikWAM': 'g7LVvkPWALzPxOQbF6OE', // the old starter voice -> Jade
+};
+
+/** A stored ElevenLabs voice, moved to its replacement if ElevenLabs retired it. */
+export function currentElevenLabsVoice(id) {
+    return (id && ELEVENLABS_RETIRED[id]) || id;
+}
+
+/** The account's voices first, then each starter voice not already among them. */
+function withStarters(own, starters) {
+    const seen = new Set(own.map((v) => v.id));
+    return own.concat(starters.filter((v) => !seen.has(v.id)));
+}
+
+TTS_PROVIDERS.elevenlabs.voices = ELEVENLABS_VOICES;
 
 // ---------------------------------------------------------------------------
 // Hearing

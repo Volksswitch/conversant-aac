@@ -26,6 +26,24 @@ Guide.docx` and its warnings (Azure: sign up as pay-as-you-go, not for the free 
 Google Cloud: upgrade to a paid account right after signing up), and with the User
 Manuals' steps for getting an Anthropic key.
 
+## 1b. Voices (added December 18 2026)
+
+ElevenLabs announced that its old built-in voices (Roger, Sarah, Eric, Charlie, River
+and others) switch off on December 31 2026. The review did not notice: it checked models
+and prices, and voices only for Deepgram. Ken heard about it from ElevenLabs' help
+center on December 18, and his account had not been told.
+
+Every month:
+
+- **Run `node --no-warnings scripts/check-service-voices.mjs`** and put its result in the
+  report. It asks each service whether every voice Conversant offers, and every voice the
+  videos use, still exists. A service whose key file is missing is skipped; say so.
+- **Read each speaking service's announcements for voices being retired, renamed or
+  replaced**, not only models: help center and changelog. For ElevenLabs start with
+  https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices.
+- Report a voice the app offers that is being retired, with its date and any named
+  replacement, under **Documents affected** if a document names it.
+
 ## 2. When a document needs changing
 
 Prices and terms change often, and users don't come back to re-read a document. So the

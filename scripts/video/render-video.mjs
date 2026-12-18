@@ -539,8 +539,8 @@ async function openApp(browser, script) {
     let live = null;
     class StandInRecognizer {
       constructor() { this.continuous = true; this.interimResults = true; this.lang = 'en-US'; }
-      start() { live = this; setTimeout(() => this.onstart?.(new Event('start')), 10); }
-      stop() { if (live === this) live = null; setTimeout(() => this.onend?.(new Event('end')), 10); }
+      start() { (window.__micLog ||= []).push(['start', performance.now() | 0, new Error().stack.split('\n').slice(2, 6).join(' | ')]); live = this; setTimeout(() => this.onstart?.(new Event('start')), 10); }
+      stop() { (window.__micLog ||= []).push(['stop', performance.now() | 0, new Error().stack.split('\n').slice(2, 6).join(' | ')]); if (live === this) live = null; setTimeout(() => this.onend?.(new Event('end')), 10); }
       abort() { this.stop(); }
     }
     window.SpeechRecognition = StandInRecognizer;

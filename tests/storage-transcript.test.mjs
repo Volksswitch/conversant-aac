@@ -911,6 +911,30 @@ test('a device set to OpenAI is moved back to the device, and its key is deleted
     localStorage.setItem('aac_settings', JSON.stringify(after));
 });
 
+// ElevenLabs switched its old built-in voices off on December 31 2026. A stored one is
+// read as its named replacement, including one brought back by an older backup, and a
+// saved voice list holding the old voices is not used.
+test('a retired ElevenLabs voice is read as its replacement', () => {
+    const st = JSON.parse(localStorage.getItem('aac_settings') || '{}');
+    Object.assign(st, { elevenlabsVoice: 'cjVigY5qzO86Huf0OWal', elevenlabsPartnerVoice: 'IKne3meq5aSn9XLyUdCD' });
+    localStorage.setItem('aac_settings', JSON.stringify(st));
+    assert.equal(storage.loadServiceVoice('elevenlabs'), 'l7kNoIfnJKPg7779LI2t', 'Eric -> Eddie');
+    assert.equal(storage.loadServicePartnerVoice('elevenlabs'), 'jSuBIjxMKhqIfb0wCK1F', 'Charlie -> Baxter');
+
+    st.elevenlabsVoice = 'a-clone'; st.googleVoice = 'cjVigY5qzO86Huf0OWal';
+    localStorage.setItem('aac_settings', JSON.stringify(st));
+    assert.equal(storage.loadServiceVoice('elevenlabs'), 'a-clone', 'any other voice is left alone');
+    assert.equal(storage.loadServiceVoice('google'), 'cjVigY5qzO86Huf0OWal', 'only ElevenLabs is mapped');
+
+    storage.saveServiceVoiceCatalog('elevenlabs', [{ id: 'SAz9YHcvj6GT2YYXdXww', name: 'River', detail: '' }]);
+    assert.equal(storage.loadServiceVoiceCatalog('elevenlabs'), null, 'an old saved list is not used');
+    storage.saveServiceVoiceCatalog('elevenlabs', [{ id: 'a-clone', name: 'Mine', detail: '' }]);
+    assert.equal(storage.loadServiceVoiceCatalog('elevenlabs').length, 1);
+    storage.clearServiceVoiceCatalog('elevenlabs');
+    delete st.elevenlabsVoice; delete st.elevenlabsPartnerVoice; delete st.googleVoice;
+    localStorage.setItem('aac_settings', JSON.stringify(st));
+});
+
 // CR-173. Two conversations started in the same second keep separate files.
 test('two conversations started in the same second do not share a file', async () => {
     await storage.restoreDataFolder();

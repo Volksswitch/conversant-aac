@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **If ElevenLabs speaks for you, your voice may sound different.** ElevenLabs is switching off its older voices (Roger, Sarah, Eric, Charlie, River and others) on December 31. If you chose one of those, Conversant now uses the replacement ElevenLabs names for it. The replacements don't sound exactly the same, so try yours with "Test this voice" in Settings > Speech, and choose another if you'd like. The list there now shows ElevenLabs' new voices, along with any voices you've made yourself.
+
 ## Version 0.15.44
 
 - **The spending figure in Settings > About is more accurate.** Three prices were out of date: Google Cloud's hearing price was a third too low, and Azure's speaking price and the AI's price for reused text were a little high.

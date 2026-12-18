@@ -6,6 +6,8 @@ import { resolveLayoutId } from './keyboard-layouts.js';
 import { normalizeCount, normalizeNumber, normalizeScan } from './switch-settings.js';
 // screen-measure.js imports only tablets.js, which imports nothing.
 import { isValidChoice as isValidScreenChoice } from './screen-measure.js';
+// speech-catalog.js imports nothing.
+import { currentElevenLabsVoice, ELEVENLABS_RETIRED } from './speech-catalog.js';
 
 const STORAGE_KEY = 'aac_settings';
 const IDB_NAME = 'aac-db';
@@ -1845,7 +1847,14 @@ export function saveServiceKey(id, key) {
 
 /** The chosen voice for a catalog service. Not secret; travels with a profile. */
 export function loadServiceVoice(id) {
-    return loadSettings()[id + 'Voice'] || null;
+    return currentVoice(id, loadSettings()[id + 'Voice'] || null);
+}
+
+// ElevenLabs switched its old built-in voices off on December 31 2026, so a stored one is
+// read as its named replacement. Done in the loader rather than once at start-up, because
+// restoring an older profile or backup can bring a retired voice back.
+function currentVoice(id, voice) {
+    return id === 'elevenlabs' ? currentElevenLabsVoice(voice) : voice;
 }
 
 export function saveServiceVoice(id, voice) {
@@ -1860,7 +1869,7 @@ export function saveServiceVoice(id, voice) {
  * whenever the user changes which service they speak with.
  */
 export function loadServicePartnerVoice(id) {
-    return loadSettings()[id + 'PartnerVoice'] || null;
+    return currentVoice(id, loadSettings()[id + 'PartnerVoice'] || null);
 }
 
 export function saveServicePartnerVoice(id, voice) {
@@ -1981,7 +1990,12 @@ export function loadServiceVoiceCatalog(id) {
         const raw = localStorage.getItem(`aac_${id}_voices`);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed && parsed.voices) && parsed.voices.length ? parsed.voices : null;
+        if (!Array.isArray(parsed && parsed.voices) || !parsed.voices.length) return null;
+        // A list saved before December 18 2026 holds ElevenLabs' retired voices and none
+        // of the replacements; ignore it so the picker uses the starter list until the
+        // next fetch.
+        if (id === 'elevenlabs' && parsed.voices.some((v) => v && ELEVENLABS_RETIRED[v.id])) return null;
+        return parsed.voices;
     } catch {
         return null;
     }

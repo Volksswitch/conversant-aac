@@ -16,8 +16,9 @@
 //
 // Shape (Ken, November 7 2026): Ken's cloned voice speaks the "to camera" parts
 // over title cards, AND narrates the demos: what is about to happen is said first,
-// then shown. Nothing is printed under the picture. Voices: Ken (narrator), Eric
-// (Marc), Charlie (Ramon), River (the barista).
+// then shown. Nothing is printed under the picture. Voices: Ken (narrator), Eddie
+// (Marc), Baxter (Ramon), Elowen (the barista). Until December 18 2026 these were
+// Eric, Charlie and River, which ElevenLabs switches off on December 31 2026.
 //
 // PACING (Ken, November 7 2026, second pass): slower voices with pauses between
 // the narrator's sentences, pictures held long enough to read, the holding phrase
@@ -140,6 +141,13 @@ const setSelect = (sel, pick) => async (page) => {
   }, pick.toString());
 };
 const closeSettings = '#closeSettingsBtn';
+// End conversation takes two taps for everyone since November 13 2026. One tap only
+// arms it, so the conversation went on, the microphone stayed open, and the Listen
+// tap that starts the next scene turned the microphone off instead of on.
+const endConversation = async (p) => {
+  await p.click('#endConversationBtn'); await pause(250); await p.click('#endConversationBtn'); await pause(500);
+  if (await p.evaluate(() => window.__videoMic.isOn())) throw new Error('End conversation did not close the microphone');
+};
 
 const TITLE = 'Conversant AAC';
 
@@ -176,9 +184,9 @@ export default {
     // in the same room (Ken, November 7 2026).
     narrator: { name: 'Ken Hackbarth (cloned)', eleven: { id: 'UjNdMHnAjJXQL1HGr4ry', model: 'eleven_multilingual_v2', speed: 0.9, gap: 1.1, clause: 0.5,
       oneTake: true, settings: { stability: 0.7, similarity_boost: 0.8, style: 0, use_speaker_boost: true }, seed: 1107, loudness: -18 } },
-    user: { name: 'Eric', eleven: { id: 'cjVigY5qzO86Huf0OWal', model: 'eleven_multilingual_v2', speed: 0.92 } },
-    partner: { name: 'Charlie', eleven: { id: 'IKne3meq5aSn9XLyUdCD', model: 'eleven_multilingual_v2', speed: 0.92 } },
-    barista: { name: 'River', eleven: { id: 'SAz9YHcvj6GT2YYXdXww', model: 'eleven_multilingual_v2', speed: 0.92 } },
+    user: { name: 'Eddie', eleven: { id: 'l7kNoIfnJKPg7779LI2t', model: 'eleven_multilingual_v2', speed: 0.92 } },
+    partner: { name: 'Baxter', eleven: { id: 'jSuBIjxMKhqIfb0wCK1F', model: 'eleven_multilingual_v2', speed: 0.92 } },
+    barista: { name: 'Elowen', eleven: { id: 'dvbL7qkNGZY1IqPGZAjM', model: 'eleven_multilingual_v2', speed: 0.92 } },
   },
   ai: { recording: 'scripts/video/demo/demo-ai-recording.json' },
 
@@ -223,7 +231,7 @@ export default {
     // ===== TO CAMERA 2: nothing on the screen moves =====
     narrate("Nothing on that screen moved, and that's on purpose. Many people who could use Conversant rely on a keyguard, a plastic sheet with a hole over each button, so a hand with limited control doesn't accidentally hit the wrong one. If the buttons moved, the keyguard would be useless.",
       { card: { title: 'Nothing on the screen moves', lines: ['Only the words change.', 'So a keyguard keeps working.'] },
-        after: (p) => p.click('#endConversationBtn') }),
+        after: (p) => endConversation(p) }),
 
     // ===== MONTAGE: layouts and colors =====
     tapIt('#settingsBtn', { hold: 1.4 }),
@@ -327,7 +335,7 @@ export default {
       waitFor: card(1) + ' .response-text', highlight: '#responseOptions', lead: 0.1,
       ...narrate("Then a goodbye.") },
     tapIt(optionWhere(/ramon|see you|later|bye/), { before: markSpoken }),
-    marcSays({ after: async (p) => { await p.click('#endConversationBtn'); await pause(400); await p.click(panelButtonWith('Pulp Comics')); } }),
+    marcSays({ after: async (p) => { await endConversation(p); await p.click(panelButtonWith('Pulp Comics')); } }),
 
     // Beat G: practice (Pulp Comics is switched off first: practice is a coffee shop)
     narrate("Marc can also practice. The AI plays the communication partner, so he can rehearse a conversation before he holds it for real.",
@@ -338,7 +346,7 @@ export default {
     { speaker: 'barista', until: untilNewSpeech, say: said },
     { waitFor: card(1) + ' .response-text', highlight: '#responseOptions', lead: 0.1, hold: 4 },
     tapIt(card(1), { before: markSpoken }),
-    marcSays({ after: async (p) => { await p.click('#endConversationBtn'); await pause(600); } }),
+    marcSays({ after: async (p) => { await endConversation(p); await pause(200); } }),
 
     // ===== TO CAMERA 3: sounding like you =====
     narrate("The options sound like Marc because he has told the app about himself. He answers a set of questions at his own pace: his interests, what matters to him, his sense of humor, the people in his life, and the places he goes. For each person, he can say how he talks with them. For example, he's relaxed and brief with Ramon, and more careful with his doctor.",

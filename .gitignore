@@ -129,6 +129,11 @@ Videos/.published/
 .elevenlabs-key.*
 *elevenlabs*key*
 
+# Same again for the Google Cloud key used by scripts/check-service-voices.mjs.
+.google-key
+.google-key.*
+*google*key*
+
 # Recordings and transcripts of Ken's talks: they hold audience members' voices
 scripts/qa-session-eval/sample QA*
 

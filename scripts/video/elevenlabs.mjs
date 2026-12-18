@@ -1,5 +1,5 @@
 // ElevenLabs speech for the video tools (the demo video's voices: Ken's cloned
-// narrator voice, Eric for Marc, Charlie for Ramon, River for the barista).
+// narrator voice, Eddie for Marc, Baxter for Ramon, Elowen for the barista).
 // Key file: .elevenlabs-key at the project root, the key alone on line 1.
 // The key is never printed.
 import fs from 'node:fs';
