@@ -26,6 +26,18 @@ Guide.docx` and its warnings (Azure: sign up as pay-as-you-go, not for the free 
 Google Cloud: upgrade to a paid account right after signing up), and with the User
 Manuals' steps for getting an Anthropic key.
 
+## 1a. Ask the services themselves (added December 18 2026)
+
+Run `node --no-warnings scripts/check-service-status.mjs` and put its output in the
+report. It uses the key files at the project root and the app's own requests to check
+that each key is accepted, that each service speaks and hears (every service transcribes
+the same test sentence, and a transcript that doesn't match is reported), and what the
+account shows about its plan or balance. A service whose key file is missing is skipped;
+say so. Report every line marked BAD, and anything an account line shows that needs
+Ken's attention: an account that isn't active, a plan nearly used up, or a balance
+running low. Azure and Google accounts can't be seen with these keys, and a Deepgram
+balance may not be either; say so rather than guessing.
+
 ## 1b. Voices (added December 18 2026)
 
 ElevenLabs announced that its old built-in voices (Roger, Sarah, Eric, Charlie, River
