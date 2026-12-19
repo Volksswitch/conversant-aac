@@ -4,6 +4,10 @@
     python scripts/wordpress/known-issues.py push <file.html>            # show the changes
     python scripts/wordpress/known-issues.py push <file.html> --apply    # publish them
 
+Any other hand-written page works the same way with --page <slug> (December 19 2026), for
+the pages "sync docs" reviews: conversant-faq, conversant (the home page), conversant-beta.
+    python scripts/wordpress/known-issues.py pull <file.html> --page conversant-faq
+
 THE PAGE IS THE ONLY COPY, and this script is built so it stays that way. There is no
 source file for it in the repo: "pull" fetches the live page into a scratch file, that
 file is edited, and "push" puts it back. A generator from a repo copy would silently
@@ -27,6 +31,17 @@ from wp import call
 PAGE = 23303
 
 
+def pick_page():
+    """--page <slug> picks another hand-written page; the default is Known Issues."""
+    global PAGE
+    if '--page' in sys.argv:
+        slug = sys.argv[sys.argv.index('--page') + 1]
+        found = call('GET', f'/wp/v2/pages?slug={slug}&_fields=id')
+        if not found:
+            raise SystemExit(f'No page with the slug {slug}.')
+        PAGE = found[0]['id']
+
+
 def fetch():
     return call('GET', f'/wp/v2/pages/{PAGE}?context=edit')
 
@@ -35,6 +50,7 @@ def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ('pull', 'push'):
         raise SystemExit(__doc__)
     cmd, path = sys.argv[1], sys.argv[2]
+    pick_page()
     stamp = path + '.modified'
     page = fetch()
 

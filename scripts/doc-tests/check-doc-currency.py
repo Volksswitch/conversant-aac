@@ -99,6 +99,23 @@ DESIGN_RECORDS = (
 )
 
 
+# ⚠ THE HAND-WRITTEN WEB PAGES ARE IN THE SYNC SET TOO (Ken, December 19 2026), after
+# the FAQ was found still naming "Generate Screen Openings" three weeks after that
+# button was replaced. Each page is the only copy (no .docx), so its DOC-SYNC row has no
+# commit; it is checked by the date it was last reviewed instead. Edit them with
+# scripts/wordpress/known-issues.py --page <slug>. Generated pages (documents, videos,
+# a document's fixed page) are left out: they are rebuilt from their sources.
+WEB_ROW = re.compile(r'^\|\s*(?P<doc>[^|]*?web page[^|]*?)\s*\|\s*(?P<status>[^|]*?)\s*\|'
+                     r'\s*(?P<date>\d{4}-\d{2}-\d{2})\s*\|', re.M)
+
+
+def releases_since_date(date):
+    out = git('log', '--oneline', '--grep', '^Release ', f'--since={date}T23:59:59', 'origin/main')
+    if out is None:
+        return None
+    return [ln for ln in out.splitlines() if re.search(r'\bRelease\s+\d', ln)]
+
+
 def git(*args):
     r = subprocess.run(['git'] + list(args), cwd=ROOT, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
@@ -141,6 +158,13 @@ def main():
             unknown.append((doc, commit))
         elif rels:
             behind.append((doc, commit, rels))
+    web = []
+    for m in WEB_ROW.finditer(text):
+        if 'RETIRED' in m.group('status'):
+            continue
+        rels = releases_since_date(m.group('date'))
+        if rels:
+            web.append((m.group('doc').strip(), m.group('date'), rels))
     if unknown:
         print('%d document(s) stamped at a commit git cannot resolve:' % len(unknown))
         for doc, c in unknown:
@@ -172,7 +196,14 @@ def main():
         if '--all' in sys.argv:
             for doc, commit, rels in sorted(other, key=lambda x: -len(x[2])):
                 print('    %-58s %d release(s) since %s' % (doc, len(rels), commit))
-    if not reader and not design and not unknown:
+    if web:
+        print('%d WEB PAGE(S) not reviewed since a release shipped - the public reads '
+              'these (edit with scripts/wordpress/known-issues.py --page <slug>):' % len(web))
+        for doc, date, rels in sorted(web, key=lambda x: -len(x[2])):
+            print('    %-58s %d release(s) since %s' % (doc, len(rels), date))
+        print('  Run "sync docs".')
+        rc = 1
+    if not reader and not design and not unknown and not web:
         print('Every reader-facing and architecture/design document has been reviewed '
               'since the last release.')
     return rc
