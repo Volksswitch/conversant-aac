@@ -72,6 +72,7 @@ the high and medium entries; update it whenever a priority changes or an entry c
   - Security items for beta and public release (before public release)
   - Public-facing documents move to a user-manual tone, with no justification (before public release)
   - Delete the weekly reports when the beta ends (promised in writing) (when the beta ends)
+  - The Beta page promises testers credit on the About tab (when the beta ends)
   - Beta record: connect the inputs and run it every Monday
   - Pronunciation Guide examples: Ken to listen on the four paid voices
   - Keyguard layout file: manuals, and a first real request
