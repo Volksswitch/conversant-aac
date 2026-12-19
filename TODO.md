@@ -97,6 +97,17 @@ the high and medium entries; update it whenever a priority changes or an entry c
   - Check that OpenAI, Google Cloud and ElevenLabs hearing are really used where hearing must be paid for
   - Sounds like me: what the October 6 2026 evaluation left to do
 
+### Possible: remembering what was said in past conversations with a person
+- **Priority: low (waits on Phase 3, cross-session memory).**
+- **Raised 2026-12-19 (Ken), from asking whether the AI sees past conversations with the selected partner.** It doesn't. Within a conversation the AI sees everything said so far; afterwards, only these carry over: review rewrites made with that person (newest 12), Reframe requests repeated with that person, what About Me holds about them, and the user's own sentences as general examples of how they talk. What was talked about does not carry over, so if Mom mentioned a doctor's appointment last week, the AI can't suggest "How did your appointment go?" this week.
+- **What is wanted:** decide whether, and how, the AI should be told what was said in earlier conversations with the person the user is talking with, so the suggestions can pick up where those conversations left off.
+- **Questions to settle first:**
+  - **Privacy:** the other person's words would be sent to the AI again, possibly weeks later. They never agreed to that, and "Don't save this conversation" must keep a conversation out of it.
+  - **Cost:** every conversation with that person sends more text. A short summary per conversation would cost far less than whole transcripts.
+  - **Honesty:** something said months ago may no longer be true. The app must not present it as current, or fill in an outcome nobody stated (the no-fabricated-events rule).
+  - **Mishearing:** a misheard sentence would be remembered as said, unless the user can see and correct what is kept.
+- **Why not now:** it is the cross-session memory the worldview plan puts in Phase 3, and the questions above need Ken's decisions before any design. In the meantime the user can type what they want to bring up in "In my own words" and tap Reframe.
+
 ### Possible: a Deepgram key that can read the account balance
 - **Priority: low.**
 - **Raised 2026-12-18 (Ken), from the first run of `scripts/check-service-status.mjs`.** The check speaks and hears through Deepgram with the key in `.deepgram-key`, but asking for the balance came back refused (403): that key isn't allowed to read it. Azure and Google accounts can't be seen with their keys at all, so Deepgram is the one where a different key would help.
