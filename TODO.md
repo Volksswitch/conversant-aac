@@ -97,6 +97,12 @@ the high and medium entries; update it whenever a priority changes or an entry c
   - Check that OpenAI, Google Cloud and ElevenLabs hearing are really used where hearing must be paid for
   - Sounds like me: what the October 6 2026 evaluation left to do
 
+### The Beta page promises testers credit on the About tab
+- **Priority: medium.** When the beta ends.
+- **Raised 2026-12-19, during "sync docs" for the web pages.** The Beta sign-up page lists, under "What testers get": "Recognized as a contributor on the About tab when it goes public." Nothing in the app, the Beta Test Plan or the beta record backs this: the About tab has no list of contributors, and there's no record of which testers want to be named.
+- **What is wanted:** Ken decides whether to keep the promise. If so: ask each tester whether and how they want to be named (a name in a public app is their choice), keep the answer in the beta record, and add a contributors list to Settings > About before public release. If not, take the line off the Beta page before more testers sign up.
+- **Why not now:** it's Ken's promise to keep or withdraw, and nothing is due until the app goes public.
+
 ### Possible: remembering what was said in past conversations with a person
 - **Priority: low (waits on Phase 3, cross-session memory).**
 - **Raised 2026-12-19 (Ken), from asking whether the AI sees past conversations with the selected partner.** It doesn't. Within a conversation the AI sees everything said so far; afterwards, only these carry over: review rewrites made with that person (newest 12), Reframe requests repeated with that person, what About Me holds about them, and the user's own sentences as general examples of how they talk. What was talked about does not carry over, so if Mom mentioned a doctor's appointment last week, the AI can't suggest "How did your appointment go?" this week.

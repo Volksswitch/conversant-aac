@@ -158,7 +158,7 @@ const body = [
     ...QA("What does it cost a family each month?",
         "The app is free, with no subscription. The user pays the AI company and any speech service directly, for what they use. We haven’t measured a typical monthly cost with real users yet, because it depends on how much the person talks.",
         "In our September 2026 test, each set of response options cost about half a cent. The app may write more than one set in a turn. Express Panel buttons, typing and holding phrases don’t use the AI. Settings, on the About tab, shows a running total.",
-        "Speech services, where needed, cost roughly 22 cents to $1 an hour for hearing, counting only the time someone is talking, and roughly 2 to 8 cents per 1,000 characters for speaking. Microsoft Azure has a free monthly allowance."),
+        "Speech services, where needed, cost roughly 22 cents to $1.44 an hour for hearing, counting only the time someone is talking, and roughly 1.5 to 8 cents per 1,000 characters for speaking. Microsoft Azure has a free monthly allowance."),
     ...QA("Is it covered by Medicaid or insurance?",
         "The app itself is free, so there’s nothing to bill for it. We don’t know whether any funding source would pay for the AI and speech charges, and we haven’t looked into it yet."),
     ...QA("How is the project funded, and will it last?",
