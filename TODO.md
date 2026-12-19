@@ -479,7 +479,7 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **What is wanted:**
   1. *(Done: OpenAI and the one-copy item were gone by November 23 2026. On December 7 2026 the page was checked against the app and updated: "Backup settings" in place of Export, "New 4", the iPad microphone being off while the app speaks, "Just listening", iPadOS 26 for saving, Bluetooth speakers, and no more "the beta has only just started".)*
   2. *(Done November 8 2026: Private by Design now names the speech services.)*
-  3. **Keeping Costs Down:** lists only Deepgram and Azure for speech, and quotes a holding phrase the app no longer uses.
+  3. *(Done December 19 2026: the old Keeping Costs Down web page, unlinked since August, was moved to the WordPress trash with the two August copies of the User Manuals. The Keeping Costs Down document on the documents page is synced.)*
   4. **Cost wording:** the home page, At a Glance and the Product Overview say a fraction of a cent per reply. The September 30 2026 measurement was about half a cent per set of options, and one turn can write several sets. The FAQ uses the measured figure.
   5. **Staying with text is now a hypothesis (Ken, November 3 2026):** the Product Overview roadmap promises symbol support, and the Staying With Text draft says we plan to get there without symbols. Both should say the question is open and will be tested.
   6. **"No license" wording:** the home page and Product Overview say "no license", meaning no fee. Now that the code has an Apache 2.0 license, that should read "no license fee". The home page's "anyone is welcome to take it and build on it" could also mention the credit requirement.
