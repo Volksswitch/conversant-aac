@@ -3714,7 +3714,16 @@ Ken: *"There will be times when the user is the center of attention and longer r
 - **A topic now only picks the MATERIAL.** Any role can use any topic: taking questions on a paper, overhearing a panel and joining in from it, or ordinary conversation with the documents in the background. This replaces the November 26 per-topic brief/in-depth setting.
 - **Why:** in-depth was a role riding on a topic, and the overload already produced a fault. With an in-depth topic and "Just listening" both on, the app wrote four paragraph answers to an overheard conversation, refreshed every 8 seconds, and the overhearing instruction never reached the AI (the answer path does not use the situation block). Found December 20 2026, not fixed.
 - **Still a choice the user makes, never inferred** from who they are with or where they are. That part of the November 26 decision stands.
-- **Other behavior buttons were discussed and NOT decided** (in a hurry, take my time, be careful, on a call). They would add to a role rather than replace it. Open questions in TODO.md ("Role as its own dimension").
+- **Settled December 20 2026 (Ken):**
+  - **One button per role**, required by positional stability (a button that steps through roles would change what a hole means).
+  - **A fixed set, built into the app.** Each role is behavior in code, so users choose which role buttons go on their panel (as "Just listening" is added today) but cannot invent one.
+  - **Roles are NOT a function of topic, so they go in the Context band, not Flex.** "Just listening" is useful with no topic (the tester's speakerphone call), and taking questions can draw on About Me alone (an interview). By the band rule, a role is something the user supplies, not something derived from another selection.
+  - **Existing in-depth topics: the setting is dropped quietly.** Nobody but Ken has used it.
+  - **Taking questions switches off at End conversation.** A Q&A is one conversation, just a structured one.
+  - **What separates the roles is chiefly ANSWER LENGTH**, following how much of the floor the user has: a participant in a group gets the shortest, ordinary conversation a sentence or two, taking questions the longest.
+  - **Presenting is postponed.** Ken: *"It's not really 'conversation' at all."* Done well it would work with other apps, such as Google Slides in slide-show mode.
+  - **No other behavior buttons** (in a hurry, take my time, be careful, on a call) until someone asks.
+- **Names to avoid:** "overhearing" (Ken: sounds creepy) and "being spoken to" (all conversation involves that). Final names, and whether a topic should now stay on at End conversation, are open in TODO.md ("Role as its own dimension").
 
 ## Error reporting — audited against expectation and three faults fixed (Ken, August 21 2026)
 

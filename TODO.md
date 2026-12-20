@@ -253,14 +253,13 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Priority: medium.**
 - **Raised 2026-12-20 (Ken).** Decided: the user's role in a conversation (being spoken to, overhearing, taking questions, presenting) is its own Context dimension, and a topic only picks the material. Decision and reasoning in CLAUDE.md, "The user's role in a conversation is its own dimension".
 - **A fault this fixes, found the same day and not yet fixed:** with an in-depth topic and "Just listening" both on, the app writes four paragraph answers to an overheard conversation every 8 seconds, and the AI is never told the user is overhearing.
-- **To settle before building:**
-  1. **How the roles appear on the panel:** one button per role (as "Just listening" is now), or one button that steps through them.
-  2. **What happens to existing in-depth topics:** leave them alone and ignore the setting, or switch "taking questions" on the first time such a topic is tapped.
-  3. **What a topic gives in each role:** taking questions = today's paragraph answers; overhearing = short join-in options drawn from the documents; being spoken to = today's brief topic.
-  4. **When taking questions switches off:** at End conversation like a partner, or only when tapped off, since a question session runs across several questioners.
-  5. **Presenting:** build now or later. Nothing does it today.
-  6. **The other behavior buttons** (in a hurry, take my time, be careful, on a call): whether any is wanted, and whether they belong in the Context band or elsewhere.
-- **Why not now:** the design questions above are Ken's to settle first.
+- **Settled 2026-12-20 (Ken):** one button per role; a fixed set built into the app; roles go in the Context band, not Flex; the in-depth topic setting is dropped quietly; taking questions switches off at End conversation; presenting and the other behavior buttons are postponed. Details in CLAUDE.md.
+- **Still to settle:**
+  1. **Names for the three roles.** Not "overhearing" or "being spoken to".
+  2. **Answer length for each role**, the main thing that separates them.
+  3. **Should a topic now stay on at End conversation, like a place?** It was cleared at End so a forgotten topic couldn't turn "How was your weekend?" into paragraph answers; that risk now belongs to the role. Ken's case for keeping it: after a talk, people come up to the speaker and the conversation is often still about the topic.
+- **Presenting, postponed (Ken):** not really conversation. Done well it would work with other apps, such as Google Slides in slide-show mode. Needs its own design.
+- **Why not now:** the three questions above are Ken's to settle first.
 
 ### Should a person or place shape the NATURE of a topic's responses?
 - **Priority: low.**
