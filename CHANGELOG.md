@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.46
+
 - **A new "Taking questions" button for the Context band.** Tap it when you're the center of attention and answering questions, such as after a talk. With a topic switched on, each question gets four answers drawn from that topic's documents: a short one first, then longer ones you can choose to go deeper. Add the button in Settings > Express Panel and Keyboard > Context. It switches off at End conversation, and "Just listening" and "Taking questions" switch each other off.
 - **Topics no longer have a "Brief" or "In depth" setting.** A topic now just chooses which documents the AI uses. Whether you get your usual short options or longer answers depends on whether "Taking questions" is on. If you had a topic set to "In depth", tap "Taking questions" along with it to get the same longer answers.
 - **A topic now stays on after End conversation,** like a place. After a talk, people often come up to keep talking about the same subject. Tap the topic again to switch it off.
