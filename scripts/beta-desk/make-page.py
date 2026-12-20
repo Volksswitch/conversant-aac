@@ -189,9 +189,20 @@ def build(wb, today, answers=None, live=False):
                 + act('Needs Ken', r, r['What'], answers, live) + '</li>')
     needs_html = f'<ol>{"".join(map(need, needs[:MAX_NEEDS]))}</ol>' if needs else '<p>Nothing needs you right now.</p>'
     if shelf:
-        back = min(r['Shelved until'] for r in shelf)
-        needs_html += (f'<p class="muted">{len(shelf)} on the shelf until nearer '
-                       f'{"its" if len(shelf) == 1 else "their"} date. The next comes back {day(back, today)}.</p>')
+        # The sentence opens a list of what is shelved (Ken, December 20 2026: "Provide a way
+        # for me to see what was shelved"). A click-to-open list, the same as "more, not as
+        # soon" below, rather than a tooltip, which shows only while the pointer rests on it.
+        # Read-only: an item gets its Done box and notes again when it comes back.
+        shelf.sort(key=lambda r: r['Shelved until'])
+        back = shelf[0]['Shelved until']
+        def shelved(r):
+            return (f'<li><div class="what">{e(r["What"])}</div><div class="why">{e(r["Why"])}</div>'
+                    f'<div class="meta">Comes back {day(r["Shelved until"], today)} &middot; By {due(r["By"], today)}'
+                    + (f' &middot; {e(r["Who can help"])}' if r['Who can help'] else '') + '</div></li>')
+        needs_html += (f'<details class="shelf"><summary class="muted">{len(shelf)} on the shelf until nearer '
+                       f'{"its" if len(shelf) == 1 else "their"} date. The next comes back {day(back, today)}.'
+                       f' Show {"it" if len(shelf) == 1 else "them"}</summary>'
+                       f'<ul>{"".join(map(shelved, shelf))}</ul></details>')
     more = len(needs) - MAX_NEEDS
     if more > 0:
         needs_html += (f'<details><summary>{more} more, not as soon</summary>'
