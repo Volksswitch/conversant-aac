@@ -54,7 +54,6 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Ranked December 7 2026 (Ken: "rank it").** Every open entry below carries a priority line; this list repeats the high and medium ones. Low ones are listed only in their entries.
 - **High:**
   - Beta tester agreement: review, then have every tester accept it (before more testers join)
-  - Schools and workplaces that don't allow a device to listen: tell testers and users (before more testers join)
   - Weekly reports must become opt-in at public release (before public release)
   - Partner Privacy: decide what replaces it publicly, and fix the internal record
   - Stale statements found while writing the FAQ
@@ -172,16 +171,6 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **What is wanted:** run `scripts/doc-generators/apply-table-style.py` on each affected document when it is next synced. The script was fixed 2026-12-04, so running it is the whole repair.
 - **Why not now:** it changes about 35 documents for looks only, and each is easier to do with its next sync.
 
-### Schools and workplaces that don't allow a device to listen: tell testers and users
-- **Priority: high.** Before more testers join.
-- **Raised 2026-12-02 (Ken, after a therapist asked about a 14-year-old student).** Conversant has to hear the other person to suggest replies, and some schools, perhaps many, prohibit that. It affects adults too, wherever the place has such a rule. Partner Privacy (section 8) says a school's or workplace's own policy can be stricter than the law; the User Manuals, the Product Overview and the beta emails say nothing about it.
-- **To do:**
-  1. **User Manuals (all three) and Product Overview, at the next "sync docs":** a short passage. Conversant listens only after the user turns listening on; the other person's speech goes to an online speech service that turns it into text; Conversant doesn't keep the sound, and saves the text on the device unless the user chooses "Don't save". Check the place's rules before using it there. Where listening isn't allowed, the Express Panel and "In my own words" still work, without suggested replies to what people say.
-  2. **Beta Test Plan, at the same sync:** mention it. The question to each new tester is DONE (2026-12-02): since 2026-12-04 it is in email 0, the first answer to a sign-up, and the invitation (`BETA-EMAILS.md`).
-  3. **Cover both kinds of rule (Ken, 2026-12-02):** rules against recording at all, even with no speech to text, and rules against turning speech into text. A place may count what Conversant does as recording although no sound is kept.
-  4. Never say the app meets any recording law or policy (Partner Privacy's rule). Not keeping the sound may not satisfy a school.
-- **Why not now:** it goes with the next "sync docs", which Ken times. New testers are asked by email meanwhile.
-
 ### "Gaps between buttons" moved to the Keyguard Design tab: one review document
 - **Priority: low.**
 - **Raised 2026-12-01.** The app, spoken help, User Manuals, Architecture Overview and videos 4.1 and 4.6 are all updated. The Settings Defaults Review, an October review document outside the sync set, still describes the spacing slider on Screen Layout.
@@ -257,10 +246,11 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Also settled 2026-12-20 (Ken):** names Joining in, Chatting, Taking questions; answer length by role; a topic stays on at End conversation. Details in CLAUDE.md.
 - **Built 2026-12-20.** What remains:
   1. **Taking questions with no topic** (an interview, where About Me is the material). It gives ordinary options for now. The tested answer prompt uses only documents; answering from About Me needs its own live test.
-  2. **Documents still describe the brief/in-depth topic setting:** the User Manuals, the Express Panel Design and question-session design records. For the next "sync docs".
+  2. *(Done 2026-12-20, "sync docs": the three User Manuals, the Product Overview, "Taking Questions After a Talk" and the design records now describe the role.)*
+  4. **Two how-to videos show the setting that no longer exists**, and both scripts would now stop when re-made, since they wait for the topic form's "Response options" choice: 3.11 "Taking Questions After a Talk" (says the topic is set to In depth, and that End conversation switches the topic off) and 3.12 "Using Topics" (says to leave Response options on Brief, and the same End claim). Both need the "Taking questions" button in place of the choice, then "sync videos".
   3. **Not checked with the real AI:** the shorter join-in wording, with and without a topic's documents.
 - **Presenting, postponed (Ken):** not really conversation. Done well it would work with other apps, such as Google Slides in slide-show mode. Needs its own design.
-- **Why not now:** item 1 needs a live test; item 2 waits for Ken's sync timing; item 3 waits on a real conversation to test with.
+- **Why not now:** item 1 needs a live test; item 3 waits on a real conversation to test with; item 4 waits for Ken's go-ahead to re-make and publish the two videos.
 
 ### Should a person or place shape the NATURE of a topic's responses?
 - **Priority: low.**
@@ -3044,6 +3034,15 @@ about to fall by an order of magnitude is the trap.
   testers ask for the same thing.
 
 ## Done
+
+### Schools and workplaces that don't allow a device to listen: tell testers and users (moved to Done December 20 2026)
+- **Raised 2026-12-02 (Ken, after a therapist asked about a 14-year-old student).** Conversant has to hear the other person to suggest replies, and some schools, perhaps many, prohibit that. It affects adults too, wherever the place has such a rule. Partner Privacy (section 8) says a school's or workplace's own policy can be stricter than the law; the User Manuals, the Product Overview and the beta emails say nothing about it.
+- **To do:**
+  1. **User Manuals (all three) and Product Overview, at the next "sync docs":** a short passage. Conversant listens only after the user turns listening on; the other person's speech goes to an online speech service that turns it into text; Conversant doesn't keep the sound, and saves the text on the device unless the user chooses "Don't save". Check the place's rules before using it there. Where listening isn't allowed, the Express Panel and "In my own words" still work, without suggested replies to what people say.
+  2. **Beta Test Plan, at the same sync:** mention it. The question to each new tester is DONE (2026-12-02): since 2026-12-04 it is in email 0, the first answer to a sign-up, and the invitation (`BETA-EMAILS.md`).
+  3. **Cover both kinds of rule (Ken, 2026-12-02):** rules against recording at all, even with no speech to text, and rules against turning speech into text. A place may count what Conversant does as recording although no sound is kept.
+  4. Never say the app meets any recording law or policy (Partner Privacy's rule). Not keeping the sound may not satisfy a school.
+- **Done 2026-12-20 ("sync docs" for 0.15.46):** a note in section 4.5 of all three User Manuals, a paragraph under Private by Design in the Product Overview, and a note in section 5.2 of the Beta Test Plan, all republished. Each covers devices that listen and those that turn speech into text, and none says the app meets any rule.
 
 ### Documents still say "Number of switches" is on the General tab (moved to Done December 7 2026)
 - **Raised 2026-11-17 (Ken):** the setting moved to the top of the Switch Access tab. Still saying General: the Switch Access Design document (sections 2.7 and 3, generator `generate-switch-access-design-doc.js`) and the Switch Device Test Plan (generator `generate-switch-device-test-plan-doc.js`, several steps say Settings > General).
