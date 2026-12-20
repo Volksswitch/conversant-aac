@@ -8,9 +8,9 @@
       "title": "Beta Test Plan",
       "fixedPage": "beta-test-plan",
       "fixedIntro": "The Beta Test Plan explains what we ask of beta testers, what we’re trying to learn, and how to tell us when something goes wrong.",
-      "date": "2026-12-02",
-      "mediaId": 25807,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Beta-Test-Plan-1.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27860,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Beta-Test-Plan.pdf"
     },
     {
       "file": "Conversant AAC Beta Tester Responsibilities.docx",
@@ -29,37 +29,37 @@
     {
       "file": "Conversant AAC Product Overview.docx",
       "title": "Product Overview",
-      "date": "2026-12-19",
-      "mediaId": 27857,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Product-Overview.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27861,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Product-Overview-1.pdf"
     },
     {
       "file": "Conversant AAC How Conversant Works.docx",
       "title": "How Conversant Works",
-      "date": "2026-12-11",
-      "mediaId": 26126,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-How-Conversant-Works-1.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27862,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-How-Conversant-Works.pdf"
     },
     {
       "file": "Conversant AAC User Manual (Windows Chromebook Mac).docx",
       "title": "User Manual (Windows, Mac, Chromebook)",
-      "date": "2026-12-07",
-      "mediaId": 25897,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-User-Manual-Windows-Chromebook-Mac.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27863,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-User-Manual-Windows-Chromebook-Mac-1.pdf"
     },
     {
       "file": "Conversant AAC User Manual (iPad).docx",
       "title": "User Manual (iPad)",
-      "date": "2026-12-07",
-      "mediaId": 25898,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-User-Manual-iPad.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27864,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-User-Manual-iPad-1.pdf"
     },
     {
       "file": "Conversant AAC User Manual (Android).docx",
       "title": "User Manual (Android)",
-      "date": "2026-12-07",
-      "mediaId": 25899,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-User-Manual-Android.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27865,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-User-Manual-Android-1.pdf"
     },
     {
       "file": "Conversant AAC Practice Mode.docx",
@@ -78,9 +78,9 @@
     {
       "file": "Conversant AAC Taking Questions After a Talk.docx",
       "title": "Taking Questions After a Talk",
-      "date": "2026-11-26",
-      "mediaId": 25585,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/11/Conversant-AAC-Taking-Questions-After-a-Talk-1.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27866,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Taking-Questions-After-a-Talk.pdf"
     },
     {
       "file": "Conversant AAC Keeping Costs Down.docx",
@@ -130,9 +130,9 @@
       "title": "Response Option Guardrails",
       "fixedPage": "response-option-guardrails",
       "fixedIntro": "Response Option Guardrails explains what the AI isn’t allowed to put in a response option, why, and how the user can still say anything they want.",
-      "date": "2026-12-02",
-      "mediaId": 25816,
-      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Response-Option-Guardrails-1.pdf"
+      "date": "2026-12-20",
+      "mediaId": 27867,
+      "url": "https://volksswitch.org/wp-content/uploads/2026/12/Conversant-AAC-Response-Option-Guardrails.pdf"
     }
   ]
 }
