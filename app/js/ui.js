@@ -534,6 +534,7 @@ export function renderExpressPanel(layoutRows, items, opts = {}) {
         categories = {}, influencerColors = {},
         activePartnerId = null, activeFeelingId = null, activePlaceId = null, activeTopicId = null,
         justListening = false, onToggleListening,
+        takingQuestions = false, onToggleQuestions,
         onSpeak, onTogglePartner, onToggleFeeling, onTogglePlace, onToggleTopic, onInMyOwnWords,
         // Choice chips take the leading cells for exactly as long as the partner has
         // a closed set on the table, and only as many cells as there are choices
@@ -641,9 +642,8 @@ export function renderExpressPanel(layoutRows, items, opts = {}) {
             return b;
         }
         if (item.type === 'topic') {
-            // A topic and its documents (November 9 2026). Switched on, a brief topic lends
-            // its documents to the ordinary options and an in-depth one answers questions.
-            // The name says neither, since this renderer does not know which it is.
+            // A topic and its documents (November 9 2026). Switched on, it lends its
+            // documents to the options; with "Taking questions" on, it answers questions.
             const label = item.name || 'Topic';
             const ic = influencerColors.topic || {};
             const on = !!item.id && item.id === activeTopicId;
@@ -668,6 +668,19 @@ export function renderExpressPanel(layoutRows, items, opts = {}) {
             b.setAttribute('aria-pressed', String(justListening));
             b.innerHTML = '<span class="ep-text">Just listening</span>';
             b.addEventListener('click', () => onToggleListening && onToggleListening(item));
+            return b;
+        }
+        if (item.type === 'questions') {
+            // "Taking questions" (December 20 2026): the user is the center of attention.
+            // With a topic on, each question gets four answers from its documents.
+            setColor(b);
+            b.classList.add('ep-questions');
+            if (takingQuestions) b.classList.add('ep-on');
+            b.title = 'Taking questions: longer answers drawn from the topic that is on';
+            b.setAttribute('aria-label', `Taking questions${takingQuestions ? ' (on)' : ''}`);
+            b.setAttribute('aria-pressed', String(takingQuestions));
+            b.innerHTML = '<span class="ep-text">Taking questions</span>';
+            b.addEventListener('click', () => onToggleQuestions && onToggleQuestions(item));
             return b;
         }
         if (item.type === 'feeling') {

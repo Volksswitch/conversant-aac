@@ -255,9 +255,12 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **A fault this fixes, found the same day and not yet fixed:** with an in-depth topic and "Just listening" both on, the app writes four paragraph answers to an overheard conversation every 8 seconds, and the AI is never told the user is overhearing.
 - **Settled 2026-12-20 (Ken):** one button per role; a fixed set built into the app; roles go in the Context band, not Flex; the in-depth topic setting is dropped quietly; taking questions switches off at End conversation; presenting and the other behavior buttons are postponed. Details in CLAUDE.md.
 - **Also settled 2026-12-20 (Ken):** names Joining in, Chatting, Taking questions; answer length by role; a topic stays on at End conversation. Details in CLAUDE.md.
-- **Still to do:** build it. One open point: Taking questions with no topic switched on (an interview, where About Me is the material). The tested answer prompt uses only documents, so a first build would fall back to ordinary options; answering from About Me needs its own live test.
+- **Built 2026-12-20.** What remains:
+  1. **Taking questions with no topic** (an interview, where About Me is the material). It gives ordinary options for now. The tested answer prompt uses only documents; answering from About Me needs its own live test.
+  2. **Documents still describe the brief/in-depth topic setting:** the User Manuals, the Express Panel Design and question-session design records. For the next "sync docs".
+  3. **Not checked with the real AI:** the shorter join-in wording, with and without a topic's documents.
 - **Presenting, postponed (Ken):** not really conversation. Done well it would work with other apps, such as Google Slides in slide-show mode. Needs its own design.
-- **Why not now:** waiting on Ken's go-ahead to build.
+- **Why not now:** item 1 needs a live test; item 2 waits for Ken's sync timing; item 3 waits on a real conversation to test with.
 
 ### Should a person or place shape the NATURE of a topic's responses?
 - **Priority: low.**

@@ -192,10 +192,11 @@ function addContext(type) {
     const list = bandList('context').slice();
     // One "Just listening" button is all anybody needs: a second would only be a
     // second place for the same switch, so adding again selects the one there is.
-    if (type === 'listening') {
-        const there = list.find((x) => x && x.type === 'listening');
+    // The same for "Taking questions" (December 20 2026).
+    if (type === 'listening' || type === 'questions') {
+        const there = list.find((x) => x && x.type === type);
         if (there) { pickedId = there.id; render(); revealPicked(); return; }
-        list.push({ id: makeId(), type: 'listening' });
+        list.push({ id: makeId(), type });
         pickedId = list[list.length - 1].id;
         saveBand('context', list);
         render();
@@ -299,6 +300,7 @@ function labelOf(item) {
         return String((t && t.name) || item.name || '').trim();
     }
     if (item.type === 'listening') return 'Just listening';
+    if (item.type === 'questions') return 'Taking questions';
     return String(item.text || item.label || item.name || '').trim();
 }
 
@@ -324,6 +326,33 @@ function mkBtn(label, cls, onClick, title) {
     if (title) { b.title = title; b.setAttribute('aria-label', title); }
     if (onClick) b.addEventListener('click', onClick);
     return b;
+}
+
+// "Show only the short label", on the Taking questions row. A checkbox that always
+// shows the current state (Ken, November 26 2026). It changes every conversation, so it
+// goes through the Conversation tab's own control and that control stays in step.
+// What the options showed before it was checked, so unchecking puts that back.
+let cardModeBefore = null;
+function shortLabelOffer() {
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = storage.loadCardTextMode() === 'condensed';
+    box.addEventListener('change', () => {
+        let next;
+        if (box.checked) {
+            const cur = storage.loadCardTextMode();
+            if (cur !== 'condensed') cardModeBefore = cur;
+            next = 'condensed';
+        } else {
+            next = cardModeBefore || 'both-full';
+        }
+        const sel = document.getElementById('cardTextModeInput');
+        if (sel) { sel.value = next; sel.dispatchEvent(new Event('change')); }
+        else storage.saveCardTextMode(next);
+    });
+    const label = el('label', 'ee-short-label');
+    label.append(box, el('span', null, ' Show only the short label'));
+    return label;
 }
 
 function textInput(value, placeholder, oninput, opts = {}) {
@@ -548,10 +577,18 @@ function contextRow(item) {
     row.addEventListener('focusin', () => markPicked(row, item.id));
     row.appendChild(el('span', 'ee-kind', item.type === 'partner' ? 'Partner'
         : item.type === 'place' ? 'Place' : item.type === 'topic' ? 'Topic'
-            : item.type === 'listening' ? 'Switch' : 'Feeling'));
+            : (item.type === 'listening' || item.type === 'questions') ? 'Switch' : 'Feeling'));
     // "Just listening" has nothing to set: its face and what it does are fixed.
     if (item.type === 'listening') {
         row.appendChild(el('span', 'ee-fixed-label', 'Just listening'));
+        return row;
+    }
+    // "Taking questions" neither, but its answers are long, so it carries the offer to
+    // show only the short label (Ken, November 8 2026: suggested, not forced). Moved here
+    // from the topic form when taking questions stopped being a topic setting.
+    if (item.type === 'questions') {
+        row.appendChild(el('span', 'ee-fixed-label', 'Taking questions'));
+        row.appendChild(shortLabelOffer());
         return row;
     }
 
@@ -810,13 +847,14 @@ function situationName(partnerId, placeId) {
 function contextSection(composed) {
     return section('context', 'Context — describing the conversation context', (body) => {
         body.appendChild(el('p', 'ee-note',
-            'Partners, places, topics, Just listening and feelings, always in that order. This is also where the choices the other person offers appear, at the far end, for one exchange.'));
+            'Partners, places, topics, Just listening, Taking questions and feelings, always in that order. This is also where the choices the other person offers appear, at the far end, for one exchange.'));
         body.appendChild(toolbar('context', [
             mkBtn('Add a partner', 'ee-add', () => addContext('partner')),
             mkBtn('Add a place', 'ee-add', () => addContext('place')),
             mkBtn('Add a topic', 'ee-add', () => addContext('topic')),
             mkBtn('Add a feeling', 'ee-add', () => addContext('feeling')),
             mkBtn('Add Just listening', 'ee-add', () => addContext('listening')),
+            mkBtn('Add Taking questions', 'ee-add', () => addContext('questions')),
         ]));
         const list = el('div', 'ee-list');
         const items = bandList('context');

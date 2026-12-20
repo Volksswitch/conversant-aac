@@ -2679,6 +2679,7 @@ body.opts-grid-below #responseArea { flex-direction: column; }
 .ep-btn.ep-band-context.ep-place,
 .ep-btn.ep-band-context.ep-topic,
 .ep-btn.ep-band-context.ep-listening,
+.ep-btn.ep-band-context.ep-questions,
 .ep-btn.ep-band-context.ep-feeling {
     background: var(--band-tint);
     color: var(--ink);
@@ -4341,8 +4342,6 @@ dialog label.radio-label.radio-disabled {
 .wv-talk-empty, .wv-talk-status { color: var(--ink-muted); margin: 0; }
 .wv-talk-status:empty { display: none; }
 .wv-talk-status-bad { color: var(--danger-ink); }
-.wv-talk-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--ink-muted); }
-.wv-talk-offer:empty { display: none; }
 
 .wv-partner-profile > *:not(summary) {
     margin-top: 0.5rem;
@@ -5666,6 +5665,7 @@ body.switch-access-on :is(button, summary, select, [role="button"], .settings-ta
     .ep-btn.ep-band-context.ep-place:hover,
     .ep-btn.ep-band-context.ep-topic:hover,
     .ep-btn.ep-band-context.ep-listening:hover,
+    .ep-btn.ep-band-context.ep-questions:hover,
     .ep-btn.ep-band-context.ep-feeling:hover {
         background: var(--surface-raised);
         color: var(--ink);
@@ -5828,6 +5828,7 @@ body.switch-access-on :is(button, summary, select, [role="button"], .settings-ta
 #expressEditor .ee-row { flex-direction: row; align-items: center; padding: 0.35rem; }
 #expressEditor .ee-input { flex: 1 1 8rem; min-width: 0; font: inherit; padding: 0.35rem 0.45rem; border: 1px solid var(--edge); border-radius: 6px; }
 #expressEditor .ee-kind { flex: 0 0 auto; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--band-context); min-width: 4.2rem; }
+#expressEditor .ee-short-label { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 0.3rem; margin-left: 0.6rem; }
 #expressEditor .ee-note { font-size: 0.85rem; color: var(--ink-muted); margin: 0.2rem 0 0.5rem; }
 
 /* Which situation is being edited. Two selects that read as a sentence, sized to be

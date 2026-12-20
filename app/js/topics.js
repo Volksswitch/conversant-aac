@@ -1,5 +1,5 @@
 /*
- * MY TOPICS — subjects the user takes questions on (Ken, November 9 2026).
+ * MY TOPICS — the user's documents, grouped by subject (Ken, November 9 2026).
  *
  * "These topic-focused conversations warrant their own dimension - topic. This
  * information is actually independent of place and has few of the properties
@@ -7,26 +7,23 @@
  * talk about Conversant at a conference, in a Zoom call, with a colleague."
  *
  * A topic is switched on from its button in the Context band, beside the partner,
- * place and feeling buttons. While it is on, each question the app hears gets four
- * answers drawn from the topic's documents (question sessions; see app.js
- * generateTalkAnswers and question-session.js). It switches off at End conversation,
- * like a partner: forgetting to switch it back on costs one tap, while forgetting to
- * switch it off would give the next conversation four paragraph answers to "How was
- * your weekend?".
+ * place and feeling buttons. A topic only picks the DOCUMENTS (Ken, December 20 2026).
+ * What the app does with them is decided by the user's ROLE: with "Taking questions" on,
+ * each question gets four answers drawn from them (question sessions; see app.js
+ * generateTalkAnswers and question-session.js); otherwise they are given to the AI as
+ * background for the ordinary options. A topic stays on at End conversation, like a
+ * place, now that the paragraph answers belong to the role, which does switch off.
  *
- *   { id, name, pronunciation, sources: [source-material ids], note, depth }
+ *   { id, name, pronunciation, sources: [source-material ids], note }
  *
  *   sources  documents in the shared source-material folder, in the order chosen. A
  *            document is kept once, so replacing it reaches every topic using it.
  *   note     how the user relates to the material, in their words (rule 10 of the
  *            prompt: who "I" is). Blank means the user is NOT one of the people the
  *            material describes.
- *   depth    'brief' or 'indepth' (Ken, November 26 2026), set explicitly per topic
- *            and never inferred from who the user is with or where they are.
- *            In depth: four answers drawn from the documents (question sessions).
- *            Brief: the ordinary four response options, with the documents given to
- *            the AI as background facts about the user. A topic saved before this
- *            field existed is in depth, so nobody's topic changes behavior.
+ *
+ * A topic saved between November 26 and December 20 2026 may carry a 'depth' field
+ * (brief or in depth). It is dropped when read: that choice is now the role's.
  *
  * "Talking about it" (everyday conversation drawing on the user's writing) is a
  * separate future project, not a mode of a topic (TODO.md).
@@ -63,7 +60,6 @@ function normalizeTopic(t) {
         sources: [...new Set((Array.isArray(t.sources) ? t.sources : [])
             .filter((x) => typeof x === 'string' && x))].slice(0, SOURCES_MAX),
         note: String(t.note ?? '').trim().slice(0, NOTE_MAX),
-        depth: t.depth === 'brief' ? 'brief' : 'indepth',
     };
 }
 
@@ -140,16 +136,15 @@ export function count() {
     return ensureLoaded().topics.length;
 }
 
-// A NEW topic starts brief (Ken, November 26 2026: everyday use is the commoner case).
-export async function addTopic({ name = '', pronunciation = '', sources = [], note = '', depth = 'brief' } = {}) {
+export async function addTopic({ name = '', pronunciation = '', sources = [], note = '' } = {}) {
     const m = ensureLoaded();
-    const t = normalizeTopic({ id: newId(), name, pronunciation, sources, note, depth });
+    const t = normalizeTopic({ id: newId(), name, pronunciation, sources, note });
     m.topics.push(t);
     await save();
     return t.id;
 }
 
-export async function updateTopic(id, { name, pronunciation, sources, note, depth } = {}) {
+export async function updateTopic(id, { name, pronunciation, sources, note } = {}) {
     const m = ensureLoaded();
     const i = m.topics.findIndex((x) => x.id === id);
     if (i < 0) return;
@@ -160,7 +155,6 @@ export async function updateTopic(id, { name, pronunciation, sources, note, dept
         ...(pronunciation !== undefined ? { pronunciation } : {}),
         ...(sources !== undefined ? { sources } : {}),
         ...(note !== undefined ? { note } : {}),
-        ...(depth !== undefined ? { depth } : {}),
     });
     await save();
 }

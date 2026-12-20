@@ -26,6 +26,12 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **A new "Taking questions" button for the Context band.** Tap it when you're the center of attention and answering questions, such as after a talk. With a topic switched on, each question gets four answers drawn from that topic's documents: a short one first, then longer ones you can choose to go deeper. Add the button in Settings > Express Panel and Keyboard > Context. It switches off at End conversation, and "Just listening" and "Taking questions" switch each other off.
+- **Topics no longer have a "Brief" or "In depth" setting.** A topic now just chooses which documents the AI uses. Whether you get your usual short options or longer answers depends on whether "Taking questions" is on. If you had a topic set to "In depth", tap "Taking questions" along with it to get the same longer answers.
+- **A topic now stays on after End conversation,** like a place. After a talk, people often come up to keep talking about the same subject. Tap the topic again to switch it off.
+- **"Just listening" now suggests shorter ways to join in,** a few words to one sentence, and uses the documents of any topic that's switched on.
+- **"Show only the short label" moved** from the topic form to the "Taking questions" button's row in Settings > Express Panel and Keyboard > Context.
+
 ## Version 0.15.45
 
 - **If ElevenLabs speaks for you, your voice may sound different.** ElevenLabs is switching off its older voices (Roger, Sarah, Eric, Charlie, River and others) on December 31. If you chose one of those, Conversant now uses the replacement ElevenLabs names for it. The replacements don't sound exactly the same, so try yours with "Test this voice" in Settings > Speech, and choose another if you'd like. The list there now shows ElevenLabs' new voices, along with any voices you've made yourself.

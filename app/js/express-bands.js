@@ -490,8 +490,9 @@ export function litFirst(list, litIds) {
 // 'listening' is the "Just listening" switch (December 7 2026): it describes the
 // situation (the user is overhearing, not being spoken to), so it is Context; it sits
 // before the feelings so the partner's offered choices, which cover the far end, reach
-// it last.
-export const CONTEXT_ORDER = ['partner', 'place', 'topic', 'listening', 'feeling'];
+// it last. 'questions' is the "Taking questions" switch (December 20 2026), the other
+// ROLE; the two roles sit together.
+export const CONTEXT_ORDER = ['partner', 'place', 'topic', 'listening', 'questions', 'feeling'];
 
 export function sortContext(list) {
     return (list || []).filter(Boolean).slice().sort((x, y) => {

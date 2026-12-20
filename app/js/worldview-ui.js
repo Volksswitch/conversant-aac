@@ -1778,8 +1778,7 @@ function renderTopics(editingId = null) {
         'A topic lets the AI use your own documents, such as test results at a doctor\'s visit '
         + 'or notes for a talk you give. Add the documents in My Documents, then add a topic and '
         + 'check the ones it uses. Put the topic\'s button on the Express Panel and tap it when '
-        + 'the subject comes up. Brief topics give your usual options; in-depth topics give four '
-        + 'answers to each question.' }));
+        + 'the subject comes up. To answer questions about it at length, also tap Taking questions.' }));
     // My Documents sits at the top of My Topics (Ken, November 26 2026): documents belong
     // to the topics concept, so they are administered inside it, not beside it.
     const docsMeta = el('div', { class: 'wv-module-meta',
@@ -1868,7 +1867,7 @@ function buildTopicForm(existing) {
             name: nameIn.value, pronunciation: pronIn.value.trim(), ...docsEd.read(),
         });
     }
-    const docsEd = buildTopicDocsEditor(existing || (held ? { sources: held.sources, note: held.note, depth: held.depth } : null), {
+    const docsEd = buildTopicDocsEditor(existing || (held ? { sources: held.sources, note: held.note } : null), {
         onChange: commitNow,
         onOpenDocuments: async (docs) => {
             if (existing) {
@@ -2086,70 +2085,14 @@ function renderDocuments({ back = null, backLabel = '‹ My Topics' } = {}) {
 // they are added, replaced and removed in My Documents (renderDocuments), since one
 // document can serve several topics (Ken, November 26 2026). (Built first on a place,
 // then moved to topics the same day: a topic is independent of where the user is.)
-// What the response options showed before "Show only the short label" was checked here,
-// so unchecking it puts back the user's own choice rather than a default.
-let topicCardModeBefore = null;
-
+// "Brief or in depth" and the short-label offer left this form on December 20 2026:
+// taking questions is now a role, a button of its own, and the offer moved with it
+// (express-editor.js, the Taking questions row).
 function buildTopicDocsEditor(saved, opts = {}) {
     const onChange = opts.onChange || (() => {});
     const draft = {
         sources: saved ? [...saved.sources] : [],
         note: saved ? saved.note : '',
-        // A new topic starts brief; a saved one keeps what it has (Ken, November 26 2026).
-        depth: saved && saved.depth ? saved.depth : 'brief',
-    };
-
-    // Brief or in depth, chosen explicitly for each topic (Ken, November 26 2026) and
-    // never worked out from who the user is with or where they are.
-    const depthName = 'wvtopicdepth-' + Math.random().toString(36).slice(2, 8);
-    const depthChoice = (value, label) => {
-        const r = el('input', { type: 'radio', name: depthName, value });
-        r.checked = draft.depth === value;
-        r.addEventListener('change', () => {
-            if (!r.checked) return;
-            draft.depth = value;
-            renderOffer();
-            onChange();
-        });
-        return el('label', { class: 'wv-person-checkbox-row' }, [r, el('span', { text: label })]);
-    };
-    const depthBox = el('div', { class: 'wv-talk-depth', role: 'radiogroup', 'aria-label': 'Response options' }, [
-        el('div', { class: 'wv-talk-heading', text: 'Response options' }),
-        depthChoice('brief', 'Brief: the usual short response options, using these documents when they help'),
-        depthChoice('indepth', 'In depth: four answers drawn from these documents, for taking questions'),
-    ]);
-
-    // The short-label suggestion (Ken, November 8 2026: suggested, not forced). A checkbox
-    // that is ALWAYS shown and shows the current state (Ken, November 26 2026): a one-time
-    // button vanished once pressed, left no record of the choice and no way to undo it here,
-    // and was missing altogether on the next topic.
-    const offer = el('div', { class: 'wv-talk-offer' });
-    const renderOffer = () => {
-        offer.innerHTML = '';
-        // Only in-depth answers are long; brief options don't need it.
-        if (draft.depth !== 'indepth') return;
-        const isShort = storage.loadCardTextMode() === 'condensed';
-        const box = el('input', { type: 'checkbox' });
-        box.checked = isShort;
-        box.addEventListener('change', () => {
-            let next;
-            if (box.checked) {
-                const cur = storage.loadCardTextMode();
-                if (cur !== 'condensed') topicCardModeBefore = cur;
-                next = 'condensed';
-            } else {
-                next = topicCardModeBefore || 'both-full';
-            }
-            // Through the Settings control itself, so the setting, the cards and the
-            // control on the Conversation tab all change together.
-            const sel = document.getElementById('cardTextModeInput');
-            if (sel) { sel.value = next; sel.dispatchEvent(new Event('change')); }
-            else storage.saveCardTextMode(next);
-        });
-        offer.append(
-            el('span', { text: 'Answers to questions are long. Showing only the short label on each response option makes them quicker to choose. This changes every conversation, not only this topic, and is the same as "What a response option shows" on the Conversation tab.' }),
-            el('label', { class: 'wv-talk-offer-check' }, [
-                box, el('span', { text: ' Show only the short label' })]));
     };
 
     // The topic's own phrases and the "What do you mean by...?" buttons appear in the Flex
@@ -2210,17 +2153,16 @@ function buildTopicDocsEditor(saved, opts = {}) {
     noteIn.addEventListener('change', () => { draft.note = noteIn.value.trim(); onChange(); });
 
     const node = el('div', { class: 'wv-talk-body' }, [
-        depthBox, offer, flexNote,
-        el('div', { class: 'wv-talk-heading', text: 'Documents the answers come from' }),
+        flexNote,
+        el('div', { class: 'wv-talk-heading', text: 'Documents this topic uses' }),
         docList,
         el('div', { class: 'wv-talk-add' }, [openDocs]),
         noteIn,
     ]);
-    renderOffer();
     renderFlexNote();
     renderDocs();
 
-    function read() { return { note: noteIn.value.trim(), sources: [...draft.sources], depth: draft.depth }; }
+    function read() { return { note: noteIn.value.trim(), sources: [...draft.sources] }; }
     return { node, read };
 }
 

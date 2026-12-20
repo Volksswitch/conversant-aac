@@ -24,6 +24,11 @@
  *                 spoken to. While on, no holding phrases play and the options are
  *                 ways to join in, replaced no faster than the user can read them.
  *                 Saying anything turns it off. Its face is fixed: "Just listening".
+ *   - questions : { type:'questions' }                 the "Taking questions" switch
+ *                 (December 20 2026): the user is the center of attention, answering
+ *                 questions. With a topic on, each question gets four answers drawn
+ *                 from the topic's documents. Excludes "Just listening"; ends at End
+ *                 conversation. Its face is fixed: "Taking questions".
  *   - empty   : { type:'empty' }                        a cell the user has NOT yet
  *                 defined. It holds a POSITION and nothing else: it renders as an
  *                 outlined, text-less button and carries no words, so it is never

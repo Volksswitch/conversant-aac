@@ -255,6 +255,12 @@ let activePlace = null;
 // conversation. Without telling speakers apart the app cannot know who is being
 // addressed, so the user says so.
 let justListening = false;
+// "Taking questions" (Ken, December 20 2026): the other ROLE. The user is the center of
+// attention, so a question gets four answers drawn from the topic that is on, up to a
+// paragraph long. A role is its own Context dimension, separate from the topic, which
+// only picks the documents. The two roles exclude each other; the default role
+// ("Chatting") needs no button.
+let takingQuestions = false;
 let jlTimer = null;      // a request waiting for the set on screen to have been up long enough
 let jlBusy = false;      // a request is on its way
 let jlAgain = false;     // the other people said more while it was on its way
@@ -2199,6 +2205,8 @@ function resetJustListeningTiming() {
 function setJustListening(on) {
     if (justListening === !!on) return;
     justListening = !!on;
+    // The roles exclude each other (Ken, December 20 2026).
+    if (justListening && takingQuestions) setTakingQuestions(false);
     placeholders.setQuiet(justListening);
     resetJustListeningTiming();
     storage.logEvent(justListening ? 'just listening on' : 'just listening off');
@@ -2218,6 +2226,39 @@ async function handleToggleListening(item) {
     if (justListening && currentPartnerText) jlShownAt = Date.now();
     ui.setStatus(justListening ? 'Just listening' : 'Listening normally');
     await noteContextSet('listening', justListening);
+}
+
+function takingQuestionsButtonId() {
+    const it = (expressPanel.getModel().context || []).find((x) => x && x.type === 'questions');
+    return it ? it.id : null;
+}
+
+function setTakingQuestions(on) {
+    if (takingQuestions === !!on) return;
+    takingQuestions = !!on;
+    if (takingQuestions && justListening) setJustListening(false);
+    // A question session starts with nothing said and no word to explain.
+    talkSaid = [];
+    talkUnclear = [];
+    talkClarify = null;
+    storage.logEvent(takingQuestions ? 'taking questions on' : 'taking questions off');
+    renderExpressPanel();
+}
+
+/*
+ * The "Taking questions" button. Unlike "Just listening", switching it OFF asks again
+ * too, the same rule as a topic: the options on screen were answers built for a
+ * question session, and switching it off is a request for ordinary options.
+ */
+async function handleToggleQuestions(item) {
+    if (editedInSettings(item)) return;
+    setTakingQuestions(!takingQuestions);
+    await syncTopicDocs();   // the topic's documents move between the two ways of being sent
+    ui.setStatus(takingQuestions
+        ? (activeTopic ? `Taking questions on ${activeTopic.name || 'this topic'}` : 'Taking questions')
+        : 'Chatting');
+    metrics.event(metrics.EV.CONTEXT_SET, { kind: 'questions' });
+    if (await refreshForContextChange()) metrics.event(metrics.EV.CONTEXT_REFRESH, { kind: 'questions' });
 }
 
 // Audio uploaded to the paid transcription service, in seconds. Reported per
@@ -3010,16 +3051,17 @@ function failureEvent(err) {
 // The talk settings of the place the user has tapped, or null when that is not a talk
 // that is switched on. Read fresh each time, so switching the talk on or off in My
 // Places takes effect at the next question.
-// Only an IN-DEPTH topic takes questions (Ken, November 26 2026). A BRIEF topic leaves
-// the ordinary response options in place and lends them its documents instead (below).
+// A topic takes questions only while "Taking questions" is on (Ken, December 20 2026,
+// replacing the per-topic brief/in-depth setting of November 26). Otherwise, in either
+// other role, the topic lends its documents to the ordinary response options (below).
 function activeTalk() {
     const t = activeTopic && activeTopic.topicId ? topics.getTopic(activeTopic.topicId) : null;
-    return t && t.depth !== 'brief' ? { sources: t.sources, note: t.note, name: t.name } : null;
+    return t && takingQuestions ? { sources: t.sources, note: t.note, name: t.name } : null;
 }
 
 function activeBriefTopic() {
     const t = activeTopic && activeTopic.topicId ? topics.getTopic(activeTopic.topicId) : null;
-    return t && t.depth === 'brief' ? t : null;
+    return t && !takingQuestions ? t : null;
 }
 
 // Give the AI a brief topic's documents as background facts, or none. Read again only
@@ -4090,11 +4132,11 @@ async function commitExchange(raw, userText, index, opts = {}) {
     }
 }
 
-// Whether listening restarts by itself after the user speaks. The setting, except at a
-// talk: there each answer is followed by a deliberate Listen tap for the next question,
-// which is what clears the answers (Ken, November 8 2026).
+// Whether listening restarts by itself after the user speaks. The setting, except while
+// taking questions: there each answer is followed by a deliberate Listen tap for the next
+// question, which is what clears the answers (Ken, November 8 2026).
 function autoResumeOn() {
-    return storage.loadAutoRelisten() && !activeTalk();
+    return storage.loadAutoRelisten() && !takingQuestions;
 }
 
 // Auto-resume only if the user has manually started listening this session (and
@@ -5697,8 +5739,13 @@ function clearInfluencers() {
     justListening = false;
     placeholders.setQuiet(false);
     resetJustListeningTiming();
-    activeTopic = null;   // like a partner (Ken, November 9 2026)
-    llm.setTopicDocs([]); topicDocsKey = '';   // and its documents with it
+    // Taking questions ends with the conversation (Ken, December 20 2026): a Q&A is one
+    // conversation, just a structured one. Set directly, for the same reason as above.
+    takingQuestions = false;
+    // THE TOPIC STAYS ON, like a place (Ken, December 20 2026, reversing November 9).
+    // It was cleared so a forgotten topic could not turn small talk into paragraph
+    // answers; that now belongs to Taking questions, cleared just above. After a talk,
+    // people come up to the speaker and the conversation is often still about it.
     // EVERY goal goes, whichever list it came from. A conversation goal is a property
     // OF the conversation by definition, so it cannot outlive it - which is also why
     // the general list is the only one of the three that survives a change of partner
@@ -6226,6 +6273,7 @@ function composedPanel(ctx = null) {
             !ctx && activeTopic && activeTopic.id,
             feeling && feeling.id,
             !ctx && justListening && listeningButtonId(),
+            !ctx && takingQuestions && takingQuestionsButtonId(),
             ...goalKeys,
         ].filter(Boolean),
         paging: expressPaging ? { ...expressPaging, scope: storage.loadExpressMoreScope() } : null,
@@ -6434,6 +6482,8 @@ function drawExpressPanel() {
         activeTopicId: activeTopic ? activeTopic.id : null,
         justListening,
         onToggleListening: handleToggleListening,
+        takingQuestions,
+        onToggleQuestions: handleToggleQuestions,
         onSpeak: handleSpeakExpressItem,
         onTogglePartner: handleTogglePartner,
         onToggleFeeling: handleToggleFeeling,
@@ -6547,7 +6597,7 @@ function buildSituationBlock() {
     // JUST LISTENING (Ken, December 7 2026): the user is overhearing, not being spoken
     // to, so nothing is owed. Offer ways to JOIN IN rather than answers.
     if (justListening) {
-        lines.push('The user is NOT being spoken to: they are overhearing other people talk with each other and may want to join in. What you see as the partner\'s turn may mix several speakers. Do not answer questions that were asked of someone else. Keep the four kinds of reply, but make every one a natural way for the user to join in about what is being discussed: a short comment, a reaction, a different view, or a question to the group.');
+        lines.push('The user is NOT being spoken to: they are overhearing other people talk with each other and may want to join in. What you see as the partner\'s turn may mix several speakers. Do not answer questions that were asked of someone else. Keep the four kinds of reply, but make every one a natural way for the user to join in about what is being discussed: a short comment, a reaction, a different view, or a question to the group. Keep each one short, a few words to one sentence: the user is one voice among several and a longer reply would interrupt.');
     }
     if (activeFeeling && activeFeeling.text) {
         lines.push(`The user is currently feeling ${activeFeeling.text.toLowerCase()}. Let this color the tone of the suggested responses, while keeping them authentic to the user.`);
@@ -6848,8 +6898,8 @@ async function handleTogglePlace(item) {
 // One place all three toggles end, so the "set, not cleared" rule and the counting
 // cannot drift apart between them - three copies of a condition is how one of them
 // ends up saying something different by accident.
-// A TOPIC button (November 9 2026): switches its documents on or off. An in-depth topic
-// takes questions; a brief one lends its documents to the ordinary response options.
+// A TOPIC button (November 9 2026): switches its documents on or off. With "Taking
+// questions" on it answers questions; otherwise it lends its documents to the options.
 async function handleToggleTopic(item) {
     if (editedInSettings(item)) return;
     activeTopic = (activeTopic && activeTopic.id === item.id) ? null : item;

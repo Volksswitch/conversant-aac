@@ -1,7 +1,8 @@
 // Question sessions in the REAL app, in a real browser (November 9 2026).
 //
 // app.js cannot be loaded by a unit test, so this drives the whole path the user takes:
-// a topic with a document, the topic tapped on the Express Panel, a question heard
+// a topic with a document, the topic and "Taking questions" tapped on the Express Panel
+// (December 20 2026: taking questions is a role, separate from the topic), a question heard
 // through a stand-in microphone, four answers on screen, one spoken, the answers kept,
 // no automatic listening, New 4, Listen clearing them, a second question, and the place
 // switched off giving ordinary suggestions again.
@@ -151,10 +152,11 @@ try {
         const topics = await import('/js/topics.js');
         await topics.load();
         const id = await topics.addTopic({ name: 'At my talk',
-            sources: [doc.id], note: 'NOTE-SENTINEL I lead the project.', depth: 'indepth' });
+            sources: [doc.id], note: 'NOTE-SENTINEL I lead the project.' });
         const ep = await import('/js/express-panel.js');
         const m = ep.getModel();
-        ep.setBand('context', [...m.context, { type: 'topic', name: 'At my talk', topicId: id }]);
+        ep.setBand('context', [...m.context, { type: 'topic', name: 'At my talk', topicId: id },
+            { type: 'listening' }, { type: 'questions' }]);
         ep.setFlexList(null, null, [{ type: 'phrase', text: 'Thank you, next question.' }], id);
         // One row of Flex band, where the "What do you mean by...?" buttons go.
         const m2 = ep.getModel();
@@ -179,6 +181,11 @@ try {
     await pace(300);
     check(await page.$eval('#expressPanel .ep-btn::-p-text(At my talk)', (b) => (b.closest('.ep-btn') || b).getAttribute('aria-pressed') === 'true'),
         'the topic is switched on');
+    const pressed = (text) => page.$eval(`#expressPanel .ep-btn::-p-text(${text})`,
+        (b) => (b.closest('.ep-btn') || b).getAttribute('aria-pressed') === 'true');
+    await page.click('#expressPanel .ep-btn::-p-text(Taking questions)');
+    await pace(300);
+    check(await pressed('Taking questions'), 'Taking questions is switched on');
     check(!!(await page.$('#expressPanel .ep-btn::-p-text(Thank you, next question)')), "the topic's own phrase is in the Flex band");
 
     const cards = () => page.$$eval('#responseOptions .response-card:not(.response-card-empty)',
@@ -349,27 +356,22 @@ try {
     shown = await cards();
     check(shown.some((c) => /Everyday reply/.test(c.label)), 'the ordinary cards are on screen');
 
-    // 8. A topic switches off at End conversation, like a partner (Ken, November 9 2026).
+    // 8. End conversation switches Taking questions off and leaves the topic ON, like a
+    //    place (Ken, December 20 2026, reversing November 9).
     await page.click('#expressPanel .ep-btn::-p-text(At my talk)');
     await pace(400);
-    const isOn = () => page.$eval('#expressPanel .ep-btn::-p-text(At my talk)',
-        (b) => (b.closest('.ep-btn') || b).getAttribute('aria-pressed') === 'true');
+    const isOn = () => pressed('At my talk');
     check(await isOn(), 'the topic can be switched back on');
+    check(await pressed('Taking questions'), 'Taking questions is still on');
     await page.click('#endConversationBtn');
     await pace(800);
     // Two taps where the setting asks for them; harmless otherwise.
-    if (await isOn()) { await page.click('#endConversationBtn'); await pace(800); }
-    check(!(await isOn()), 'End conversation switches the topic off');
+    if (await pressed('Taking questions')) { await page.click('#endConversationBtn'); await pace(800); }
+    check(!(await pressed('Taking questions')), 'End conversation switches Taking questions off');
+    check(await isOn(), 'and leaves the topic on');
 
-    // 9. A BRIEF topic (Ken, November 26 2026): ordinary response options, with the
+    // 9. A topic without Taking questions (Chatting): ordinary response options, with the
     //    topic's documents sent as background. Switching it off asks again without them.
-    await page.evaluate(async (id) => {
-        const topics = await import('/js/topics.js');
-        await topics.updateTopic(id, { depth: 'brief' });
-    }, placeId);
-    await page.click('#expressPanel .ep-btn::-p-text(At my talk)');
-    await pace(400);
-    check(await isOn(), 'the brief topic is switched on');
     let before = await page.evaluate(() => window.__requests.length);
     await page.click('#listenBtn');
     await pace(800);
@@ -378,7 +380,7 @@ try {
     await pace(800);
     reqs = await requests();
     let last = reqs[reqs.length - 1];
-    check(!last.talk, 'a brief topic gets ordinary response options, not talk answers');
+    check(!last.talk, 'without Taking questions a topic gets ordinary response options, not talk answers');
     check(/MATERIAL-SENTINEL/.test(last.system), 'and its document is sent as background');
     shown = await cards();
     check(shown.some((c) => /Everyday reply/.test(c.label)), 'the ordinary options are on screen');
@@ -387,9 +389,38 @@ try {
     await page.waitForFunction((n) => window.__requests.length > n, { timeout: 8000 }, before).catch(() => {});
     await pace(800);
     reqs = await requests();
-    check(reqs.length > before, 'switching the brief topic off asks the AI again');
+    check(reqs.length > before, 'switching the topic off asks the AI again');
     last = reqs[reqs.length - 1];
     check(last && !last.talk && !/MATERIAL-SENTINEL/.test(last.system), 'and the new request leaves the document out');
+
+    // 10. Just listening with a topic (December 20 2026). It switches Taking questions off,
+    //     and an overheard conversation gets short ways to join in drawn from the
+    //     documents, never paragraph answers. (Before, an in-depth topic answered the
+    //     overheard talk as if it were a question to the user.)
+    await page.click('#expressPanel .ep-btn::-p-text(At my talk)');
+    await pace(400);
+    await page.click('#expressPanel .ep-btn::-p-text(Taking questions)');
+    await pace(400);
+    check(await pressed('Taking questions'), 'Taking questions is back on with the topic');
+    await page.click('#expressPanel .ep-btn::-p-text(Just listening)');
+    await pace(600);
+    check(await pressed('Just listening'), 'Just listening is on');
+    check(!(await pressed('Taking questions')), 'and it switched Taking questions off');
+    before = await page.evaluate(() => window.__requests.length);
+    if (!(await page.evaluate(() => window.__mic.isOn()))) { await page.click('#listenBtn'); await pace(800); }
+    await page.evaluate(() => window.__mic.hear('So what did everyone think of the keynote this morning?'));
+    await page.waitForFunction((n) => window.__requests.length > n, { timeout: 15000 }, before).catch(() => {});
+    await pace(800);
+    reqs = await requests();
+    last = reqs[reqs.length - 1];
+    check(reqs.length > before && !last.talk, 'the overheard conversation gets ordinary options, not talk answers');
+    check(last && /NOT being spoken to/.test(last.system) && /a few words to one sentence/.test(last.system),
+        'the AI is told the user is joining in, and to keep it short');
+    check(last && /MATERIAL-SENTINEL/.test(last.system), "and it has the topic's document");
+    await page.click('#expressPanel .ep-btn::-p-text(Taking questions)');
+    await pace(400);
+    check(await pressed('Taking questions') && !(await pressed('Just listening')),
+        'Taking questions switches Just listening off too');
 } finally {
     await browser.close();
     server.kill();
