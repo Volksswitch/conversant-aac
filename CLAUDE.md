@@ -3723,7 +3723,9 @@ Ken: *"There will be times when the user is the center of attention and longer r
   - **What separates the roles is chiefly ANSWER LENGTH**, following how much of the floor the user has: a participant in a group gets the shortest, ordinary conversation a sentence or two, taking questions the longest.
   - **Presenting is postponed.** Ken: *"It's not really 'conversation' at all."* Done well it would work with other apps, such as Google Slides in slide-show mode.
   - **No other behavior buttons** (in a hurry, take my time, be careful, on a call) until someone asks.
-- **Names to avoid:** "overhearing" (Ken: sounds creepy) and "being spoken to" (all conversation involves that). Final names, and whether a topic should now stay on at End conversation, are open in TODO.md ("Role as its own dimension").
+- **Names (Ken, December 20 2026): Joining in, Chatting, Taking questions.** "Overhearing" sounded creepy and "being spoken to" fits every conversation. The Joining in button keeps its label, "Just listening". Chatting is the default and needs no button.
+- **Answer length follows how much of the floor the user has:** Joining in the shortest (a few words to one sentence: a comment, reaction or question to the group); Chatting a sentence or two; Taking questions a short answer first, then deeper ones up to a paragraph.
+- **A topic now STAYS ON at End conversation, like a place (Ken, December 20 2026), reversing November 9.** The reason it was cleared (a forgotten topic turning small talk into paragraph answers) now belongs to Taking questions, which still clears at End. Ken's case: after a talk people come to the front and the conversation is often still about the topic. Cost accepted: a topic forgotten afterward keeps steering suggestions toward its material until tapped off.
 
 ## Error reporting — audited against expectation and three faults fixed (Ken, August 21 2026)
 
