@@ -2,8 +2,9 @@
 //
 // LIVE. Marc gives a talk to his class about how he uses Conversant. His topic and
 // its two documents are already saved (written into the app's own storage before the
-// first step), so the video shows the topic, adds its button to the Express Panel,
-// and takes two questions. The answers are fixed in the script; the second question
+// first step), so the video shows the topic, adds its button and the "Taking questions"
+// button to the Express Panel (December 20 2026: taking questions is its own button, no
+// longer a setting on the topic), and takes two questions. The answers are fixed in the script; the second question
 // is one his documents don't cover, to show the "I don't know" answer.
 
 import { settingsTab, card, cardSays, onScreen, hear, choose, fieldByHint, buttonText, untilListenOff,
@@ -71,7 +72,7 @@ export default {
   inBrowserStorage: true,
   storage: {
     aac_topics: { version: 1, topics: [{ id: 'tp-talk', name: TOPIC, pronunciation: '',
-      sources: DOCS.map((d) => d.id), note: 'I use Conversant every day. This is a talk I give to my class.', depth: 'indepth' }] },
+      sources: DOCS.map((d) => d.id), note: 'I use Conversant every day. This is a talk I give to my class.' }] },
   },
   ai: {
     answerSets: [
@@ -90,7 +91,7 @@ export default {
     ],
   },
   trouble: [
-    "No answers appear? Check that the topic's button is switched on and that the topic has documents checked.",
+    "No answers appear? Check that both the topic's button and Taking questions are switched on, and that the topic has documents checked.",
     "A PDF that's a scan of printed pages has no text in it. Copy the text from somewhere else and use Paste text.",
   ],
   steps: [
@@ -109,10 +110,8 @@ export default {
       say: "Below it, Marc has already added a topic for his talk." },
     { speaker: 'narrator', tap: editBtn, press: true,
       say: "Tap Edit to see what's in it." },
-    { speaker: 'narrator', waitFor: '.wv-talk-depth', highlight: '.wv-talk-depth',
-      page: "Set Response options to In depth (new topics start as Brief). Say how you relate to the material.",
-      say: "His topic's response options are set to In depth. That's what gives four answers to each question. New topics start as Brief, which keeps your everyday response options." },
     { speaker: 'narrator', waitFor: docList, highlight: docList,
+      page: "Check its documents and say how you relate to the material.",
       say: "These are the documents it uses: his talk notes, and a page of questions people often ask him. You check the ones each topic needs." },
     { speaker: 'narrator', highlight: fieldByHint('How you relate'),
       say: "The note says how Marc relates to the material. He uses Conversant every day, so his answers can say so." },
@@ -123,15 +122,21 @@ export default {
     { speaker: 'narrator', highlight: contextSection, press: true,
       say: "and the Context section." },
     { speaker: 'narrator', highlight: addBtn('Add a topic'), press: true,
-      page: "In Express Panel and Keyboard, Context, tap Add a topic and choose your topic.",
+      page: "In Express Panel and Keyboard, Context, add your topic and Taking questions.",
       say: "Tap Add a topic," },
     { speaker: 'narrator', waitFor: lastPicker, before: (p) => choose(p, lastPicker, TOPIC), highlight: panelButton(TOPIC),
       say: "and choose his talk. Its button is on the panel now." },
+    { speaker: 'narrator', highlight: addBtn('Add Taking questions'), press: true,
+      say: "Then tap Add Taking questions." },
+    { speaker: 'narrator', waitFor: panelButton('Taking questions'), highlight: panelButton('Taking questions'),
+      say: "That button tells Conversant you're the center of attention and answering questions. With a topic on, each question gets answers drawn from its documents." },
     { speaker: 'narrator', highlight: '#closeSettingsBtn', press: true,
       say: "Close Settings." },
     { speaker: 'narrator', tap: panelButton(TOPIC), press: true,
-      page: "At the talk, tap your topic's button, then Listen for each question. End conversation switches the topic off.",
+      page: "At the talk, tap your topic and Taking questions, then Listen for each question.",
       say: "When the questions start, Marc taps his topic's button," },
+    { speaker: 'narrator', tap: panelButton('Taking questions'), press: true,
+      say: "then Taking questions," },
     { speaker: 'narrator', highlight: '#listenBtn', press: true,
       say: "and Listen." },
     { speaker: 'partner', before: (p) => hear(p, Q1), waitFor: cardSays(1, 'It suggests, I pick'), say: Q1 },
@@ -156,7 +161,11 @@ export default {
       say: "Marc says so," },
     { speaker: 'user', waitFor: onScreen(A2), say: A2 },
     { speaker: 'narrator', highlight: '#endConversationBtn', press: 2,
-      say: "When the questions are over, he taps End conversation twice. That switches his topic off too, so his next conversation gets everyday options again." },
+      say: "When the questions are over, he taps End conversation twice. That switches Taking questions off, so his next conversation gets everyday options again." },
+    { speaker: 'narrator', highlight: panelButton(TOPIC),
+      say: "His topic stays on, because people often come up afterward to talk about the same thing." },
+    { speaker: 'narrator', tap: panelButton(TOPIC), press: true,
+      say: "When he's done with it, he taps it to switch it off." },
     { speaker: 'narrator',
       say: "The guide called Taking Questions After a Talk has more on getting ready. {next}" },
   ],

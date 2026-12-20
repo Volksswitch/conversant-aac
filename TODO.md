@@ -247,10 +247,10 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Built 2026-12-20.** What remains:
   1. **Taking questions with no topic** (an interview, where About Me is the material). It gives ordinary options for now. The tested answer prompt uses only documents; answering from About Me needs its own live test.
   2. *(Done 2026-12-20, "sync docs": the three User Manuals, the Product Overview, "Taking Questions After a Talk" and the design records now describe the role.)*
-  4. **Two how-to videos show the setting that no longer exists**, and both scripts would now stop when re-made, since they wait for the topic form's "Response options" choice: 3.11 "Taking Questions After a Talk" (says the topic is set to In depth, and that End conversation switches the topic off) and 3.12 "Using Topics" (says to leave Response options on Brief, and the same End claim). Both need the "Taking questions" button in place of the choice, then "sync videos".
+  4. *(Done 2026-12-20: videos 3.11 and 3.12 re-made for the “Taking questions” button and published with their guides; the FAQ gained a question on using your own documents, linking both.)*
   3. **Not checked with the real AI:** the shorter join-in wording, with and without a topic's documents.
 - **Presenting, postponed (Ken):** not really conversation. Done well it would work with other apps, such as Google Slides in slide-show mode. Needs its own design.
-- **Why not now:** item 1 needs a live test; item 3 waits on a real conversation to test with; item 4 waits for Ken's go-ahead to re-make and publish the two videos.
+- **Why not now:** item 1 needs a live test; item 3 waits on a real conversation to test with.
 
 ### Should a person or place shape the NATURE of a topic's responses?
 - **Priority: low.**

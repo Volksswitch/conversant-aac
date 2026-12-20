@@ -1,8 +1,8 @@
 // How-to video 3.12: using topics (December 5 2026).
 //
-// LIVE. Video 3.11 shows a topic set to "In depth", for taking questions after a
-// talk. This one shows the everyday use: a "Brief" topic at a doctor's visit, whose
-// documents feed Marc's ordinary response options. His two documents are already in
+// LIVE. Video 3.11 shows a topic with the "Taking questions" button, for answering
+// questions after a talk. This one shows the everyday use: a topic at a doctor's visit,
+// whose documents feed Marc's ordinary response options. His two documents are already in
 // My Documents (written into the app's own storage before the first step); the video
 // adds the topic, gives it an Express Panel button, and shows the options before and
 // after the button is tapped. The options are fixed in the script, one set per request.
@@ -35,7 +35,6 @@ const DOCS = [
 const P1 = "Hi Marc. Are you still taking the baclofen? How much are you taking now?";
 const REPLY = 'Yes, 10 milligrams, three times a day.';
 
-const addFormDepth = '::-p-xpath(//h3[normalize-space(.)="Add a topic"]/following-sibling::div[contains(@class,"wv-card")][1]//div[contains(@class,"wv-talk-depth")])';
 const docBox = (title) => `::-p-xpath(//label[contains(normalize-space(.),${JSON.stringify(title)})]/input[@type="checkbox"])`;
 const contextSection = '::-p-xpath(//summary[contains(normalize-space(.),"Context — describing")])';
 const addBtn = (what) => `::-p-xpath(//button[contains(@class,"ee-add")][normalize-space(.)=${JSON.stringify(what)}])`;
@@ -98,10 +97,8 @@ export default {
       say: "At the top is My Documents. That's where you add a PDF, or paste in text. Marc has already added his medicine list and his questions for the doctor." },
     { speaker: 'narrator', waitFor: fieldByHint('Topic (e.g.'),
       before: (p) => typeInto(p, fieldByHint('Topic (e.g.'), TOPIC), highlight: fieldByHint('Topic (e.g.'),
-      page: "Under Add a topic, type a name. Leave Response options on Brief, check the documents the topic uses, and tap Add topic.",
+      page: "Under Add a topic, type a name, check the documents the topic uses, and tap Add topic.",
       say: "Under Add a topic, he types a name." },
-    { speaker: 'narrator', highlight: addFormDepth,
-      say: "Response options starts as Brief. That keeps his usual short options, and Conversant uses his documents when they help." },
     { speaker: 'narrator', highlight: docBox('My medicines'), press: true,
       say: "He checks the documents this topic uses:" },
     { speaker: 'narrator', highlight: docBox('Questions for Dr. Lee'), press: true,
@@ -133,9 +130,13 @@ export default {
       say: "He picks the dose." },
     { speaker: 'user', waitFor: onScreen(REPLY), say: REPLY },
     { speaker: 'narrator', highlight: '#endConversationBtn', press: 2,
-      page: "End conversation switches the topic off, so your next conversation gets everyday options again.",
-      say: "When the visit is over, he taps End conversation twice. That switches the topic off too." },
+      say: "When the visit is over, he taps End conversation twice." },
+    { speaker: 'narrator', highlight: panelButton(TOPIC),
+      page: "A topic stays on after End conversation, like a place. Tap it again when you're done with it.",
+      say: "A topic stays on after the conversation ends, like a place, in case the next person wants to talk about it too." },
+    { speaker: 'narrator', tap: panelButton(TOPIC), press: true,
+      say: "Marc's done with it, so he taps it to switch it off." },
     { speaker: 'narrator',
-      say: "To answer questions after a talk you give, set a topic to In depth instead. Taking Questions After a Talk shows how. {next}" },
+      say: "To answer questions after a talk you give, use a topic with the Taking questions button. Taking Questions After a Talk shows how. {next}" },
   ],
 };
