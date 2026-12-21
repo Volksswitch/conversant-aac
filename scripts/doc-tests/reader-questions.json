@@ -102,6 +102,15 @@
       "a": "The app is free. The user sets up their own account with an AI provider, enters their own key, and pays the provider directly for what they use."
     },
     {
+      "id": "cost-per-set",
+      "docs": [
+        "*"
+      ],
+      "mustCover": true,
+      "q": "About how much does the AI charge for one set of response options, and is there always just one set per turn?",
+      "a": "About two-thirds of a cent for each set. There can be more than one set in a turn, because the app writes a new one each time the other person pauses."
+    },
+    {
       "id": "switch-scanning",
       "docs": [
         "*"
@@ -175,8 +184,8 @@
         "*"
       ],
       "mustCover": true,
-      "q": "What does switching on a topic do to the response options, and how is that decided?",
-      "a": "It depends on the topic's own setting, which the user chooses for each topic. An in-depth topic replaces the usual response options with four answers drawn only from its documents, a short one first, for taking questions such as after a talk. A brief topic keeps the usual response options and lets the AI use the topic's documents when they help. New topics start as brief. The app does not decide it from who the user is talking with or where they are. Switching a brief topic off asks the AI again without its documents."
+      "q": "What does switching on a topic do to the response options, and who decides whether questions get the longer answers?",
+      "a": "A topic chooses which documents the AI can use. With a topic on, the user keeps the usual response options, and the AI uses the topic's documents when they help. If the user also switches on the separate \"Taking questions\" button, each question gets four answers drawn only from those documents, a short one first. The user decides both; the app never decides from who they are talking with or where they are. Switching a topic off asks the AI again without its documents. A topic stays on after End conversation; \"Taking questions\" switches off."
     },
     {
       "id": "keyguard",
