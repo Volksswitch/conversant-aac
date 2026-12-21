@@ -22,6 +22,9 @@ import * as platform from './platform.js';
 // (major.minor.patch). Versions with no user-visible change simply have no key.
 // @@RELEASE_NOTES_START@@
 const RELEASE_NOTES = {
+  "0.15.47": [
+    "Suggestions now come from a newer AI model, Claude Sonnet 5.6. In our tests its suggestions were shorter and fit the conversation better, and they arrived about as quickly. Each set costs slightly more than before, a little over half a cent. There's nothing for you to change."
+  ],
   "0.15.46": [
     "A new \"Taking questions\" button for the Context band. Tap it when you're the center of attention and answering questions, such as after a talk. With a topic switched on, each question gets four answers drawn from that topic's documents: a short one first, then longer ones you can choose to go deeper. Add the button in Settings > Express Panel and Keyboard > Context. It switches off at End conversation, and \"Just listening\" and \"Taking questions\" switch each other off.",
     "Topics no longer have a \"Brief\" or \"In depth\" setting. A topic now just chooses which documents the AI uses. Whether you get your usual short options or longer answers depends on whether \"Taking questions\" is on. If you had a topic set to \"In depth\", tap \"Taking questions\" along with it to get the same longer answers.",
