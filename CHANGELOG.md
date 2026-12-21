@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Suggestions now come from a newer AI model, Claude Sonnet 5.6.** In our tests its suggestions were shorter and fit the conversation better, and they arrived about as quickly. Each set costs slightly more than before, a little over half a cent. There's nothing for you to change.
+
 ## Version 0.15.46
 
 - **A new "Taking questions" button for the Context band.** Tap it when you're the center of attention and answering questions, such as after a talk. With a topic switched on, each question gets four answers drawn from that topic's documents: a short one first, then longer ones you can choose to go deeper. Add the button in Settings > Express Panel and Keyboard > Context. It switches off at End conversation, and "Just listening" and "Taking questions" switch each other off.

@@ -8703,7 +8703,7 @@ async function loadPricing() {
         // ⚠ MUST MOVE WITH app/data/pricing.json AND suggest-anthropic.js's MODEL
         // (CR-139). Not kept for the session, so a later call tries the file again.
         return {
-            model: 'claude-sonnet-5-5',
+            model: 'claude-sonnet-5-6',
             inputCostPerMillionTokens: 2, outputCostPerMillionTokens: 10,
             cacheWriteMultiplier: 1.25, cacheReadMultiplier: 0.05,
         };

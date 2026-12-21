@@ -117,10 +117,13 @@ test('regenerate "avoid" list is injected so the model takes a different angle',
 
 test('perCategory:2 requests 8 responses and a larger token budget', async () => {
     mockFetch(structured);
-    await llm.generateResponses([{ role: 'partner', text: 'How are you?' }], {}, { perCategory: 2 });
-    const body = getFetchCalls()[0].body;
-    assert.equal(body.max_tokens, 1000);
-    assert.match(sysText(getFetchCalls()[0]), /8 responses total/);
+    const ask = [{ role: 'partner', text: 'How are you?' }];
+    await llm.generateResponses(ask, {}, { perCategory: 1 });
+    await llm.generateResponses(ask, {}, { perCategory: 2 });
+    const [one, two] = getFetchCalls();
+    // Compared with each other: the provider adds the same room for thinking to both.
+    assert.equal(two.body.max_tokens - one.body.max_tokens, 300);
+    assert.match(sysText(two), /8 responses total/);
 });
 
 test('conversation history maps partner→user and user→assistant roles', async () => {
@@ -573,9 +576,9 @@ test('the generation request carries a cache breakpoint on the stable block only
     await llm.generateResponses([{ role: 'partner', text: 'How are you?' }]);
     const sys = getFetchCalls()[0].body.system;
     assert.ok(Array.isArray(sys), 'system must be an array of blocks to carry a breakpoint');
-    assert.equal(sys.length, 2);
+    assert.ok(sys.length >= 2);
     assert.deepEqual(sys[0].cache_control, { type: 'ephemeral' });
-    assert.equal(sys[1].cache_control, undefined, 'the volatile tail must not be cached');
+    assert.ok(sys.slice(1).every((b) => !b.cache_control), 'nothing after the stable block may be cached');
     assert.ok(sys.every(b => b.type === 'text' && b.text.length > 0), 'no empty blocks (the API rejects them)');
 });
 

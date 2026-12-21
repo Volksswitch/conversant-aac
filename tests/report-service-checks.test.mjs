@@ -163,7 +163,9 @@ test('the AI check makes a real, tiny request with the suggestions model', async
     assert.equal(sent.length, 1);
     assert.match(sent[0].url, /\/v1\/messages/);
     assert.equal(sent[0].body.model, llm.providerInfo().model);
-    assert.ok(sent[0].body.max_tokens <= 20);
+    // The answer asked for is one word; the rest is room for the model to think.
+    const { MODELS } = await import('../app/js/suggest-anthropic.js');
+    assert.ok(sent[0].body.max_tokens - (MODELS[res.model]?.room || 0) <= 20);
 });
 
 test('an AI refusal such as an empty credit balance is reported, key removed', async () => {

@@ -21,25 +21,42 @@
  * {"type":"between_tools"} at all. So the setting cannot be a constant — it belongs
  * to the model, which is why it sits in the table below rather than in the request.
  *
- * If a future pass changes MODEL, change its row too, and re-measure: the tell is
- * `thinking` appearing in the returned block types, and output tokens jumping for the
- * same prompt.
+ * ⚠ SONNET 5.6 CANNOT BE TOLD NOT TO THINK AT ALL (Ken, December 21 2026). It refuses
+ * both of the settings above with a 400, so three things stand in for them, and each was
+ * measured on 48 moments with the app's real prompt (scripts/model-trial):
+ *   - `effort: 'low'`, the least thinking it does. Alone it is not enough: a typical
+ *     wait of 4.3 s against 2.5 s on 5.5, over four seconds in 29 sets of 48.
+ *   - `endWith`, Anthropic's own line for requests that cannot afford the wait. With it
+ *     the typical wait is 2.6 s and none passed four. It goes LAST and uncached, after
+ *     the per-turn part, so the cached prefix is untouched.
+ *   - `room`, because thinking is charged against max_tokens. A request that allows 10
+ *     or 200 tokens would spend them all thinking and return nothing. Added here, to
+ *     every request, so the limits in llm.js go on meaning "how long an answer".
+ *
+ * If a future pass changes MODEL, change its row too, and re-measure the WAIT: the tell
+ * is output tokens jumping for the same prompt.
  */
 import { joinSystem } from './suggest-provider.js';
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
-const MODEL = 'claude-sonnet-5-5';
+const MODEL = 'claude-sonnet-5-6';
 
 /*
  * Per-model request settings. `thinking` is sent verbatim when present and omitted
- * when null — the two current entries need opposite treatment to reach the same
- * behavior, which is the entire reason this table exists.
+ * when null — the entries need different treatment to reach the same behavior, which is
+ * the entire reason this table exists. The rest are optional; see the note above.
  *
  * Any model not listed falls back to sending nothing, which is the safe direction: a
  * wrong thinking field is a 400 and a dead app, while a missing one is at worst
  * slower and costlier and still works.
  */
-const MODELS = {
+export const MODELS = {
+    'claude-sonnet-5-6': {
+        thinking: { type: 'adaptive' },
+        effort: 'low',
+        room: 3000,
+        endWith: 'Use zero thinking. Go on instinct and reply immediately. Even one line of thinking is too slow. The one exception is arithmetic that takes several steps: always work that out in your thinking, using only numbers. Your reply should still be complete.',
+    },
     'claude-sonnet-5-5': { thinking: { type: 'between_tools' } },
     'claude-sonnet-4-6': { thinking: null },
 };
@@ -207,12 +224,13 @@ function textFrom(data) {
 async function complete({ system, messages, maxTokens, schema }) {
     if (!apiKey) throw new Error('API key not set');
 
-    const blocks = systemBlocks(system);
     const settings = MODELS[MODEL] || {};
+    const blocks = systemBlocks(system);
+    if (settings.endWith) blocks.push({ type: 'text', text: settings.endWith });
 
     const body = {
         model: MODEL,
-        max_tokens: maxTokens,
+        max_tokens: maxTokens + (settings.room || 0),
         // ⚠ A LONE CACHED BLOCK MUST STAY AN ARRAY. Collapsing a single block to a
         // plain string is tidier and would silently drop its cache_control, turning
         // caching off for the one call that has it — a change that looks like nothing
@@ -224,7 +242,12 @@ async function complete({ system, messages, maxTokens, schema }) {
     if (settings.thinking) body.thinking = settings.thinking;
     // A reply shape the service ENFORCES, so the model cannot answer in plain prose
     // instead. See GENERATION_SCHEMA in llm.js for why this was needed.
-    if (schema) body.output_config = { format: { type: 'json_schema', schema } };
+    if (schema || settings.effort) {
+        body.output_config = {
+            ...(settings.effort ? { effort: settings.effort } : {}),
+            ...(schema ? { format: { type: 'json_schema', schema } } : {}),
+        };
+    }
 
     const response = await fetch(API_URL, {
         method: 'POST',

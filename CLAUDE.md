@@ -188,6 +188,15 @@ Ken: *"we can gradually reduce the literacy requirements but never have to leave
 - **Still outside the seam, so a second provider touches them:** the `apiKey` storage slot (the Settings label now reads "API Key"), and `pricing.json`'s single rate pair.
 - **On-device is NOT buildable today and the evidence is already in this file** — the September 2026 speech measurements: both tablets ran out of memory, and the one that finished took 64s a sentence. A language model is 10-40× larger than those. Laptops are the plausible first target. **Re-run that measurement yearly rather than tracking announcements**; the capability that decides it is whether a small model will follow eight standing rules at once, which the existing live-test tier can answer in an afternoon.
 
+## The suggestions run on Claude Sonnet 5.6 (Ken, December 21 2026)
+
+**5.6 cannot be told not to think**, and it refuses the setting 5.5 needed. Three things in its row of `MODELS` (`suggest-anthropic.js`) stand in for "don't think", and all three are needed:
+- **Low effort AND the closing line "Use zero thinking…".** Low effort alone took 4.3 s a set, over 4 s in 29 of 48. Together: 2.6 s, against 2.4-2.5 s on 5.5. The line is the last, uncached part of the instructions, so code or a test that reads "the last system block" gets it instead of the per-turn part.
+- **`room`: 3000 tokens added to every request's limit**, because thinking is charged against it. The limits in `llm.js` still mean "how long an answer"; don't raise them for thinking.
+- **What it bought:** two blind AI judges preferred its options in 31 of 48 moments, 5.5's in 7. **What it costs:** the same rates, but about 0.65¢ a set against 0.58¢, since thinking is billed. Limits: one made-up user, and the judges are Claude too.
+- **For the next model change:** `scripts/model-trial/run.mjs` (the four options, with blind judging) and `other-requests.mjs` (every other request) compare any two models in a few minutes. Run both.
+- **Going back to 5.5** is `MODEL` plus the model name in `pricing.json` and `loadPricing`; its row is still in the table. Available until at least September 28 2027.
+
 ## ⚠ A MODEL STRING IS NOT A SETTING — SONNET 5.5 THINKS BY DEFAULT AND IT BROKE THE PALETTE COMPLETELY (measured September 30 2026)
 
 Moved `claude-sonnet-4-6` → `claude-sonnet-5-5` (newer, and $2/$10 against $3/$15). **A bare string swap would have shipped an app that produces NO suggestions at all.**

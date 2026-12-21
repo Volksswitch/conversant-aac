@@ -41,13 +41,42 @@ afterEach(() => restoreFetch());
  * unparsable every time. Not slower and pricier — no suggestions, reported to the
  * user as an ordinary generation failure. A model change that forgets the matching
  * row in MODELS resurrects exactly that.
+ *
+ * Sonnet 5.6 (December 21 2026) cannot be told not to think: both of those are a 400.
+ * What keeps it quick is low effort AND the closing line together - low effort alone
+ * was 4.3 s a set against 2.6 - so losing either is slow, with nothing reporting it.
  */
-test('the request tells the model not to think', async () => {
+test('the request keeps the model from thinking for long', async () => {
     mockFetch(PALETTE);
     await llm.generateResponses([{ role: 'partner', text: 'how are you?' }], {}, {});
     const body = getFetchCalls()[0].body;
-    assert.deepEqual(body.thinking, { type: 'between_tools' },
-        'the shipped model needs thinking switched off explicitly');
+    assert.equal(body.model, 'claude-sonnet-5-6');
+    assert.deepEqual(body.thinking, { type: 'adaptive' }, 'this model refuses every way of turning thinking off');
+    assert.equal(body.output_config.effort, 'low');
+    const last = body.system.at(-1);
+    assert.match(last.text, /^Use zero thinking\./, 'the closing line is the last thing in the instructions');
+    assert.ok(!last.cache_control, 'and it is after the cached part');
+});
+
+/*
+ * ⚠ THINKING IS CHARGED AGAINST THE REPLY LIMIT. The connection check allows 10 tokens
+ * and a practice partner's line 200; without extra room the model can spend them all
+ * thinking and send back nothing.
+ */
+test('every request leaves room for thinking on top of the answer', async () => {
+    mockFetch('ready');
+    await llm.testSuggestions();
+    const body = getFetchCalls()[0].body;
+    assert.ok(body.max_tokens >= 3000, `only ${body.max_tokens} allowed`);
+    assert.equal(body.output_config.effort, 'low', 'low effort without a reply shape too');
+});
+
+test('the price list and the app agree about the model', async () => {
+    const { readFileSync } = await import('node:fs');
+    const pricing = JSON.parse(readFileSync(new URL('../app/data/pricing.json', import.meta.url), 'utf8'));
+    assert.equal(pricing.model, llm.providerInfo().model);
+    const app = readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
+    assert.ok(app.includes(`model: '${pricing.model}',`), 'the fallback price in app.js names the same model');
 });
 
 /*
@@ -119,10 +148,11 @@ test('the stable half of the prompt is still marked cacheable', async () => {
 });
 
 /* The uncached calls are not made into blocks for the sake of it. */
-test('a call with nothing to cache sends a plain prompt', async () => {
+test('a call with nothing to cache marks nothing as cached', async () => {
     mockFetch('a line the partner says');
     await llm.generatePartnerUtterance({ partnerPersona: 'a friend', register: 'casual' }, []);
-    assert.equal(typeof getFetchCalls()[0].body.system, 'string');
+    const { system } = getFetchCalls()[0].body;
+    assert.ok([].concat(system).every((b) => !b.cache_control));
 });
 
 /*

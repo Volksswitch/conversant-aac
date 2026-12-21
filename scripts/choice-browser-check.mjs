@@ -41,7 +41,7 @@ function stubs() {
         const u = String(url);
         if (u.startsWith('https://api.anthropic.com/v1/messages')) {
             const body = JSON.parse(init.body);
-            const tail = body.system[body.system.length - 1].text;
+            const tail = body.system.filter((b) => !b.cache_control).map((b) => b.text).join('');
             const last = body.messages[body.messages.length - 1];
             const focus = (/picked out "([^"]+)"/.exec(tail) || [])[1];
             const open = /"open_question":\{/.test(tail);

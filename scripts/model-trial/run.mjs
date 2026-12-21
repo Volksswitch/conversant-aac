@@ -69,6 +69,11 @@ globalThis.fetch = async (url, init) => {
         const body = JSON.parse(init.body);
         body.model = ARMS[arm].model;
         body.thinking = ARMS[arm].thinking;
+        // Take off what the app adds for its own model, so each arm gets only its own.
+        const own = MODELS[llm.providerInfo().model] || {};
+        body.max_tokens -= own.room || 0;
+        if (body.output_config) delete body.output_config.effort;
+        if (own.endWith && Array.isArray(body.system)) body.system = body.system.filter((b) => b.text !== own.endWith);
         if (ARMS[arm].effort) body.output_config = { ...(body.output_config || {}), effort: ARMS[arm].effort };
         if (ARMS[arm].maxTokens) body.max_tokens = ARMS[arm].maxTokens;
         if (ARMS[arm].endWith) {
@@ -102,6 +107,7 @@ const expressPanel = await imp('app/js/express-panel.js');
 const engine = await imp('app/js/engine.js');
 const convLogic = await imp('app/js/conversation-logic.js');
 const llm = await imp('app/js/llm.js');
+const { MODELS } = await imp('app/js/suggest-anthropic.js');
 
 await worldview.loadRegistry();
 await worldview.load();
@@ -220,6 +226,14 @@ for (const p of PROBES) {
 }
 
 // ---- run ---------------------------------------------------------------------
+
+// `--part 2/4` runs a quarter of the moments, so four copies can run at once (give each
+// its own --label). Every model still meets every moment under the same conditions.
+const part = argOf('--part');
+if (part) {
+    const [k, of] = part.split('/').map(Number);
+    moments.splice(0, moments.length, ...moments.filter((_, i) => i % of === k - 1));
+}
 
 function cost(a, u) {
     if (!u) return null;
