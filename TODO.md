@@ -3034,10 +3034,9 @@ about to fall by an order of magnitude is the trap.
   testers ask for the same thing.
 
 ### Claude Sonnet 5.6: after the move
-- **Priority: Medium.** The move itself was made December 21, 2026 (Ken: "Make the change") and tested; see CLAUDE.md. Not released yet.
-- **Before release:** Ken tries it in the app (serve.bat). The tests cover every kind of request, but they send them from a script, not from the app's own page.
-- **At the release:** change Anthropic's row in the beta record's Paid services sheet from Sonnet 5.5 to 5.6.
-- **At the next "sync docs" after the release:** a set of options costs about 0.65 cents, not "about half a cent, measured in September 2026", in the Product Overview, How Conversant Works, ATIA Questions and Answers and Question Sessions Design; the Architecture Overview and The Suggestion Layer name Sonnet 5.5. Check the FAQ and the cost guide too.
+- **Priority: Medium.** The move itself was made December 21, 2026 (Ken: "Make the change") and tested; see CLAUDE.md. Released in 0.15.47 the same day.
+- **Still to confirm:** one real conversation in the live app. The tests cover every kind of request, but they send them from a script, not from the app's own page.
+- **At the next "sync docs":** a set of options costs about 0.65 cents, not "about half a cent, measured in September 2026", in the Product Overview, How Conversant Works, ATIA Questions and Answers and Question Sessions Design; the Architecture Overview and The Suggestion Layer name Sonnet 5.5. Check the FAQ and the cost guide too.
 - **Watch for:** jokes that don't suit the person. In the trial 5.6 joked "my brain's still buffering" to strangers at a counter, twice. One made-up user, so wait for testers before changing the instructions.
 
 ## Done
