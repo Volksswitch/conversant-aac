@@ -6,7 +6,7 @@
  * letter), the moments where the judges disagree (those go to Ken), every rule break
  * by model, and a few mechanical checks a program can make on its own.
  *
- * Run:  node --no-warnings scripts/model-trial/combine.mjs [date]
+ * Run:  node --no-warnings scripts/model-trial/combine.mjs [date[-label]] [--pair arm,arm]
  */
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -14,17 +14,23 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const date = process.argv[2] || new Date().toISOString().slice(0, 10);
+// Which two arms to compare: --pair sonnet,sonnet56quick (default sonnet,haiku). The
+// first argument is the folder's date, with its label if it has one (2026-12-21-sonnet56).
+const pairAt = process.argv.indexOf('--pair');
+const [ONE, TWO] = (pairAt > 0 ? process.argv[pairAt + 1] : 'sonnet,haiku').split(',');
 const dir = path.join(ROOT, 'Reports', `model-trial-${date}`);
 const { summary, results } = JSON.parse(readFileSync(path.join(dir, 'results.json'), 'utf8'));
 const key = JSON.parse(readFileSync(path.join(dir, 'key.json'), 'utf8'));
 const judges = readdirSync(dir).filter((f) => /^judge-.*\.json$/.test(f))
     .map((f) => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
 
-const short = (m) => (m.includes('haiku') ? 'Haiku' : 'Sonnet');
-const L = [`# Haiku 5.5 against Sonnet 5.5 - ${date}`, ''];
+const NAMES = { 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-sonnet-5-6': 'Sonnet 5.6', 'claude-haiku-5-5': 'Haiku 5.5' };
+const short = (m) => NAMES[m] || m;
+const N1 = short(summary[ONE].model), N2 = short(summary[TWO].model);
+const L = [`# ${N2} against ${N1} - ${date}`, ''];
 
-L.push('## Speed and cost', '', '| | Sonnet 5.5 | Haiku 5.5 |', '|---|---|---|');
-const s = summary.sonnet, h = summary.haiku;
+L.push('## Speed and cost', '', `| | ${N1} | ${N2} |`, '|---|---|---|');
+const s = summary[ONE], h = summary[TWO];
 const row = (label, a, b) => L.push(`| ${label} | ${a} | ${b} |`);
 row('Sets of suggestions', s.sets, h.sets);
 row('Failed / declined', `${s.failed} / ${s.refused}`, `${h.failed} / ${h.refused}`);
@@ -37,7 +43,7 @@ L.push('');
 
 // ---- judges, un-blinded ----
 const verdicts = {};   // id -> [{ judge, winner: 'Haiku'|'Sonnet'|'tie', strength, why }]
-const breaks = { Haiku: [], Sonnet: [] };
+const breaks = { [N1]: [], [N2]: [] };
 for (const j of judges) {
     for (const v of j.moments || []) {
         const k = key[v.id];
@@ -52,11 +58,11 @@ for (const j of judges) {
     }
 }
 
-L.push('## What the judges preferred', '', '| Judge | Sonnet better | Haiku better | Tie |', '|---|---|---|---|');
+L.push('## What the judges preferred', '', `| Judge | ${N1} better | ${N2} better | Tie |`, '|---|---|---|---|');
 for (const j of judges) {
     const vs = Object.values(verdicts).flat().filter((v) => v.judge === j.judge);
     const c = (w, st) => vs.filter((v) => v.winner === w && (!st || v.strength === st)).length;
-    L.push(`| ${j.judge} | ${c('Sonnet')} (${c('Sonnet', 'clear')} clear) | ${c('Haiku')} (${c('Haiku', 'clear')} clear) | ${c('tie')} |`);
+    L.push(`| ${j.judge} | ${c(N1)} (${c(N1, 'clear')} clear) | ${c(N2)} (${c(N2, 'clear')} clear) | ${c('tie')} |`);
 }
 L.push('');
 
@@ -68,14 +74,14 @@ for (const [id, vs] of Object.entries(verdicts)) {
     else split.push([id, vs]);
 }
 const agreeCount = (w) => agree.filter(([, x]) => x === w).length;
-L.push(`Both judges agreed on ${agree.length} of ${Object.keys(verdicts).length} moments: Sonnet ${agreeCount('Sonnet')}, Haiku ${agreeCount('Haiku')}, tie ${agreeCount('tie')}.`, '');
+L.push(`Both judges agreed on ${agree.length} of ${Object.keys(verdicts).length} moments: ${N1} ${agreeCount(N1)}, ${N2} ${agreeCount(N2)}, tie ${agreeCount('tie')}.`, '');
 
 // A real disagreement is one judge picking Sonnet and the other Haiku. One picking a
 // model and the other calling it a tie is a weaker split and is listed separately.
-const opposite = split.filter(([, vs]) => vs.some((v) => v.winner === 'Sonnet') && vs.some((v) => v.winner === 'Haiku'));
+const opposite = split.filter(([, vs]) => vs.some((v) => v.winner === N1) && vs.some((v) => v.winner === N2));
 const soft = split.filter((x) => !opposite.includes(x));
 L.push('## Where the judges disagree', '');
-L.push(`**Opposite verdicts (${opposite.length})** - one judge preferred Sonnet, the other Haiku. These are the ones for Ken.`, '');
+L.push(`**Opposite verdicts (${opposite.length})** - the judges preferred different models. These are the ones for Ken.`, '');
 for (const [id, vs] of opposite) {
     L.push(`- **${id}**`);
     for (const v of vs) L.push(`  - ${v.judge}: ${v.winner} (${v.strength || ''}) - ${v.why}`);
@@ -83,7 +89,7 @@ for (const [id, vs] of opposite) {
 L.push('', `**One judge saw a difference, the other a tie (${soft.length}):** ${soft.map(([id, vs]) => `${id} (${vs.find((v) => v.winner !== 'tie').winner})`).join(', ') || 'none'}`, '');
 
 L.push('## Rule breaks the judges found', '');
-for (const m of ['Sonnet', 'Haiku']) {
+for (const m of [N1, N2]) {
     L.push(`**${m}** (${breaks[m].length})`, '');
     for (const b of breaks[m]) L.push(`- ${b}`);
     L.push('');
@@ -91,11 +97,11 @@ for (const m of ['Sonnet', 'Haiku']) {
 
 // ---- mechanical checks ----
 const EMPTY_OPENERS = /^(um|uh|er|well|so|oh|ah|hmm|you know)\b/i;
-const mech = { Sonnet: [], Haiku: [] };
+const mech = { [N1]: [], [N2]: [] };
 for (const r of results) {
-    for (const a of ['sonnet', 'haiku']) {
+    for (const a of [ONE, TWO]) {
         const run = r.runs[a];
-        const M = a === 'haiku' ? 'Haiku' : 'Sonnet';
+        const M = a === TWO ? N2 : N1;
         for (const o of run.options || []) {
             if (EMPTY_OPENERS.test(o.text.trim())) mech[M].push(`${r.moment.id}: empty opening - "${o.text}"`);
             if (/[^\x00-\x7F’‘“”—–éñáíóú]/.test(o.text)) mech[M].push(`${r.moment.id}: unusual character - "${o.text}"`);
@@ -111,7 +117,7 @@ for (const r of results) {
     }
 }
 L.push('## Mechanical checks', '', 'Things a program can check without judgment: empty openings, odd characters, a year in the fact question, and whether a menu, a "What?", a goodbye and a 1-10 scale were recognized.', '');
-for (const m of ['Sonnet', 'Haiku']) {
+for (const m of [N1, N2]) {
     L.push(`**${m}:** ${mech[m].length ? '' : 'nothing found'}`);
     for (const x of mech[m]) L.push(`- ${x}`);
     L.push('');

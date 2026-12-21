@@ -18,7 +18,7 @@
  * Measured here: the wait for each set, its cost, and whether it failed, could not be
  * read, or was declined. Quality is judged separately, blind (see blind.mjs).
  *
- * Run:  node --no-warnings scripts/model-trial/run.mjs
+ * Run:  node --no-warnings scripts/model-trial/run.mjs [--arms sonnet,sonnet56,sonnet56quick]
  * Needs .anthropic-key and test-data-folder/ ("reset test data" makes it). Writes
  * Reports/model-trial-<date>/ (git-ignored). Roughly 90 requests, well under a dollar.
  */
@@ -40,13 +40,20 @@ if (!key) { console.error('No API key: add .anthropic-key or set ANTHROPIC_API_K
 const ARMS = {
     sonnet: { model: 'claude-sonnet-5-5', thinking: { type: 'between_tools' }, inPerM: 2.00, outPerM: 10.00 },
     haiku:  { model: 'claude-haiku-5-5',  thinking: { type: 'disabled' },      inPerM: 0.10, outPerM: 0.50 },
+    // Sonnet 5.6 (Ken, December 21 2026). Its thinking CANNOT be turned off: disabled and
+    // between_tools are both refused. Low effort is the least it does, and the second arm
+    // adds the line Anthropic suggests for routes that cannot afford the wait. Thinking
+    // counts against the reply limit, so both get more room than the app asks for.
+    sonnet56: { model: 'claude-sonnet-5-6', thinking: { type: 'adaptive' }, effort: 'low', maxTokens: 4000, inPerM: 2.00, outPerM: 10.00 },
+    sonnet56quick: { model: 'claude-sonnet-5-6', thinking: { type: 'adaptive' }, effort: 'low', maxTokens: 4000, inPerM: 2.00, outPerM: 10.00,
+        endWith: 'Use zero thinking. Go on instinct and reply immediately. Even one line of thinking is too slow. The one exception is arithmetic that takes several steps: always work that out in your thinking, using only numbers. Your reply should still be complete.' },
 };
 // Optional: `--arms sonnet` runs only the named models, and `--label after` writes to
 // Reports/model-trial-<date>-<label>/, so a before-and-after on one model is possible.
 const argv = process.argv.slice(2);
 const argOf = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
-const only = argOf('--arms');
-if (only) for (const k of Object.keys(ARMS)) if (!only.split(',').includes(k)) delete ARMS[k];
+const only = argOf('--arms') || 'sonnet,haiku';
+for (const k of Object.keys(ARMS)) if (!only.split(',').includes(k)) delete ARMS[k];
 const label = argOf('--label');
 let arm = Object.keys(ARMS)[0];
 let last = null;   // what the network saw for the most recent request
@@ -62,6 +69,12 @@ globalThis.fetch = async (url, init) => {
         const body = JSON.parse(init.body);
         body.model = ARMS[arm].model;
         body.thinking = ARMS[arm].thinking;
+        if (ARMS[arm].effort) body.output_config = { ...(body.output_config || {}), effort: ARMS[arm].effort };
+        if (ARMS[arm].maxTokens) body.max_tokens = ARMS[arm].maxTokens;
+        if (ARMS[arm].endWith) {
+            const blocks = typeof body.system === 'string' ? [{ type: 'text', text: body.system }] : (body.system || []);
+            body.system = [...blocks, { type: 'text', text: ARMS[arm].endWith }];
+        }
         const t0 = performance.now();
         const res = await realFetch(url, { ...init, body: JSON.stringify(body) });
         const ms = Math.round(performance.now() - t0);
@@ -211,7 +224,7 @@ for (const p of PROBES) {
 function cost(a, u) {
     if (!u) return null;
     const A = ARMS[a];
-    const inp = (u.input_tokens || 0) + 1.25 * (u.cache_creation_input_tokens || 0) + 0.1 * (u.cache_read_input_tokens || 0);
+    const inp = (u.input_tokens || 0) + 1.25 * (u.cache_creation_input_tokens || 0) + 0.05 * (u.cache_read_input_tokens || 0);
     return (inp * A.inPerM + (u.output_tokens || 0) * A.outPerM) / 1e6;
 }
 

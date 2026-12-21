@@ -8,7 +8,7 @@
  *                  what "sounds like Marc" and what Marc has actually told the app;
  *   - key.json     which of A and B is which model. Judges must not be shown this.
  *
- * Run:  node --no-warnings scripts/model-trial/blind.mjs [date]
+ * Run:  node --no-warnings scripts/model-trial/blind.mjs [date[-label]] [--pair arm,arm]
  */
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,6 +17,10 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TD = path.join(ROOT, 'test-data-folder');
 const date = process.argv[2] || new Date().toISOString().slice(0, 10);
+// Which two arms to compare: --pair sonnet,sonnet56quick (default sonnet,haiku). The
+// first argument is the folder's date, with its label if it has one (2026-12-21-sonnet56).
+const pairAt = process.argv.indexOf('--pair');
+const [ONE, TWO] = (pairAt > 0 ? process.argv[pairAt + 1] : 'sonnet,haiku').split(',');
 const dir = path.join(ROOT, 'Reports', `model-trial-${date}`);
 const { results } = JSON.parse(readFileSync(path.join(dir, 'results.json'), 'utf8'));
 
@@ -40,8 +44,8 @@ const fmt = (run) => {
 for (const row of results) {
     const m = row.moment;
     const flip = rand() < 0.5;
-    const A = flip ? 'haiku' : 'sonnet';
-    const B = flip ? 'sonnet' : 'haiku';
+    const A = flip ? TWO : ONE;
+    const B = flip ? ONE : TWO;
     key[m.id] = { A: row.runs[A].model, B: row.runs[B].model };
     L.push(`## ${m.id}`, '');
     L.push(`*Talking with:* ${m.who}${m.placeId ? ` · *at:* ${m.placeId.replace(/^pl-/, '').replace(/-/g, ' ')}` : ''}${m.practice ? ` · *practice role-play:* ${m.practice}` : ''}`, '');

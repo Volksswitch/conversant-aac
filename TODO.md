@@ -3033,6 +3033,14 @@ about to fall by an order of magnitude is the trap.
 - **Why not now:** one tester so far, and the keyguard covers his need. Revisit if other
   testers ask for the same thing.
 
+### Move the suggestions to Claude Sonnet 5.6
+- **Priority: Medium.** Waiting on Ken's yes. No deadline: Sonnet 5.5 stays until at least September 28, 2027.
+- **Raised 2026-12-21, by Ken**, the day 5.6 came out.
+- **Measured the same day** (`scripts/model-trial/run.mjs --arms sonnet,sonnet56,sonnet56quick`, 48 moments, the app's real prompt; `Reports/model-trial-2026-12-21-sonnet56/`). The price per word is the same, but 5.6 always thinks before answering and cannot be told not to. Typical wait: 5.5 is 2.5 s; 5.6 at low effort is 4.3 s, with 29 of 48 over 4 s; 5.6 at low effort plus Anthropic's "Use zero thinking" line is 2.6 s, longest 3.8 s. Cost per set: 0.58, 0.87 and 0.65 cents. Two blind AI judges both preferred 5.6 with the line in 31 moments and 5.5 in 7. Limits of that: one made-up user, one run, and the judges are Claude too.
+- **What to do:** in `suggest-anthropic.js`, model `claude-sonnet-5-6`, thinking `adaptive`, effort `low`, and the "Use zero thinking" line as the last, uncached part of the instructions. A bare change of name fails: 5.6 refuses the thinking setting 5.5 needs. Change `pricing.json` and the fallback in `loadPricing` (app.js) with it.
+- **Thinking counts against each request's length limit.** The trial allowed 4000 tokens; the app allows 700 for the options and as little as 10 to 400 elsewhere. Raise every limit in `llm.js`, or replies will be cut off.
+- **Test before release, since only the four everyday options were tried:** two options per category, talk answers with documents, brief topics, Reframe, choice buttons, the repair options, the practice partner, and the distress check. Watch waits on another day too: the trial ran on launch day.
+
 ## Done
 
 ### Schools and workplaces that don't allow a device to listen: tell testers and users (moved to Done December 20 2026)
