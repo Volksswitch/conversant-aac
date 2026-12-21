@@ -3034,8 +3034,8 @@ about to fall by an order of magnitude is the trap.
   testers ask for the same thing.
 
 ### Claude Sonnet 5.6: after the move
-- **Priority: Medium.** The move itself was made December 21, 2026 (Ken: "Make the change") and tested; see CLAUDE.md. Released in 0.15.47 the same day.
-- **Still to confirm:** one real conversation in the live app. The tests cover every kind of request, but they send them from a script, not from the app's own page.
+- **Priority: Low.** The move itself was made December 21, 2026 (Ken: "Make the change") and tested; see CLAUDE.md. Released in 0.15.47 the same day.
+- *(Confirmed December 21, 2026: Ken used the live app and suggestions appear.)*
 - *(Documents done December 21, 2026, "sync docs": twelve documents.)*
 - **Watch for:** jokes that don't suit the person. In the trial 5.6 joked "my brain's still buffering" to strangers at a counter, twice. One made-up user, so wait for testers before changing the instructions.
 
