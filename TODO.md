@@ -2629,7 +2629,7 @@ about to fall by an order of magnitude is the trap.
 - **Raised:** 2026-09-10 - Ken asked for a review of Weinberg et al., *"I, Robot? Exploring
   Ultra-Personalized AI-Powered AAC; an Autoethnographic Account"* (Cornell Tech, arXiv
   2509.13671), and then for all six findings to go on this list. The source is in
-  `Other/Docs and URLs to Review/`. **Read the paper with its limits in mind:** one user,
+  `AAC reference/Docs and URLs to Review/`, beside this project folder. **Read the paper with its limits in mind:** one user,
   who types fast with minor motor impairment, mostly SHOWS his screen rather than having
   the device speak, and whose system only completed his sentences, with no partner speech
   and no conversation history. The identity and privacy findings transfer; the usage
