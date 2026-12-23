@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Clearer wording when you delete Conversant from a device** (Settings, About). The button now says "Delete Conversant", because your data folder is kept unless you check the box. The message that follows lists what is still in that folder.
+
 ## Version 0.15.47
 
 - **Suggestions now come from a newer AI model, Claude Sonnet 5.6.** In our tests its suggestions were shorter and fit the conversation better, and they arrived about as quickly. Each set costs slightly more than before, a little over half a cent. There's nothing for you to change.

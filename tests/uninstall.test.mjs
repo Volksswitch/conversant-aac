@@ -1,4 +1,4 @@
-/* "Delete everything on this device" (Ken, November 22 2026) - uninstall.js.
+/* "Delete Conversant from this device" (Ken, November 22 2026) - uninstall.js.
  *
  * What is checked here: that everything the browser keeps for the app goes; that in a
  * data folder the user can see, only what the app made goes and the user's own files
@@ -271,7 +271,7 @@ test('every file the app writes at the top of a data folder is one this deletes'
     // The nine files a backup carries.
     for (const m of source('data-transfer.js').matchAll(/\{\s*file:\s*'([^']+)'/g)) written.add(m[1]);
     assert.ok(written.size >= 11, `expected the app's files, found ${[...written].join(', ')}`);
-    for (const name of written) assert.ok(un.isAppFile(name), `${name} is written to the data folder but would survive "Delete everything"`);
+    for (const name of written) assert.ok(un.isAppFile(name), `${name} is written to the data folder but would survive "Delete Conversant"`);
     // And the monthly usage log, whose name carries the month.
     assert.ok(/metrics-\$\{now\.toISOString\(\)\.slice\(0, 7\)\}\.log/.test(source('storage.js')));
     assert.ok(un.isAppFile('metrics-2026-11.log'));

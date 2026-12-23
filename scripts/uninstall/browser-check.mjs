@@ -1,4 +1,4 @@
-/* "Delete everything on this device", checked in the real app (Ken, November 22 2026).
+/* "Delete Conversant from this device", checked in the real app (Ken, November 22 2026).
  *
  * Run: node scripts/uninstall/browser-check.mjs
  *
@@ -204,7 +204,7 @@ try {
 
     // Cancel on the first card.
     await pressDelete(page);
-    let c = await waitForCard(page, /Delete everything Conversant keeps/);
+    let c = await waitForCard(page, /Delete Conversant from this device[?]/);
     check(!!c && c.buttons.join('|') === 'Cancel|Save a backup first|Continue', `the first card offers Cancel, a backup, and Continue (${c && c.buttons.join('|')})`);
     check(!!c && /saved conversations, backups, sounds and documents go too/.test(c.body), 'it says the conversations go too, since they are kept inside the app');
     check(await cardFits(page), 'the first card fits without scrolling, its three buttons in one row');
@@ -214,7 +214,7 @@ try {
 
     // A backup first.
     await pressDelete(page);
-    await waitForCard(page, /Delete everything Conversant keeps/);
+    await waitForCard(page, /Delete Conversant from this device[?]/);
     await press(page, 'Save a backup first');
     c = await waitForCard(page, /Backup saved|couldn’t be made/, 60000);
     check(!!c && c.title === 'Backup saved' && /Nothing has been deleted/.test(c.body), `the backup is saved and says nothing was deleted (${c && c.title})`);
@@ -235,7 +235,7 @@ try {
     for (let i = 0; i < 30 && !(await other.evaluate(() => !!document.getElementById('singleInstanceOverlay'))); i++) await pace(200);
     await page.bringToFront();
     await pressDelete(page);
-    c = await waitForCard(page, /Close the other copy first|Delete everything/);
+    c = await waitForCard(page, /Close the other copy first|Delete Conversant from this device[?]/);
     check(!!c && c.title === 'Close the other copy first', `with a second copy waiting, it asks for that one to be closed (${c && c.title})`);
     if (c) await press(page, c.buttons.includes('OK') ? 'OK' : 'Cancel');
     await other.close();
@@ -244,20 +244,20 @@ try {
 
     // The second card, refused.
     await pressDelete(page);
-    await waitForCard(page, /Delete everything Conversant keeps/);
+    await waitForCard(page, /Delete Conversant from this device[?]/);
     await press(page, 'Continue');
     c = await waitForCard(page, /Are you sure/);
-    check(!!c && c.buttons.join('|') === 'Keep everything|Delete everything' && /saved conversations/.test(c.body),
+    check(!!c && c.buttons.join('|') === 'Keep everything|Delete' && /saved conversations/.test(c.body),
         `the second card asks again (${c && c.buttons.join('|')})`);
     await press(page, 'Keep everything');
     check(summary(await held(page)) === summary(before), '"Keep everything" deletes nothing');
 
     // The real thing.
     await pressDelete(page);
-    await waitForCard(page, /Delete everything Conversant keeps/);
+    await waitForCard(page, /Delete Conversant from this device[?]/);
     await press(page, 'Continue');
     await waitForCard(page, /Are you sure/);
-    await press(page, 'Delete everything');
+    await press(page, 'Delete');
     let heading = null;
     for (let i = 0; i < 100 && !heading; i++) {
         heading = await page.evaluate(() => { const h = document.querySelector('.deleted-page h1'); return h ? h.textContent : null; });
@@ -295,9 +295,14 @@ try {
     check(await page2.evaluate(() => !document.getElementById('deleteFolderTooRow').hidden
         && !document.getElementById('deleteFolderTooInput').checked), 'with a data folder, the checkbox is offered, unchecked');
     await pressDelete(page2);
-    c = await waitForCard(page2, /Delete everything Conversant keeps/);
+    c = await waitForCard(page2, /Delete Conversant from this device[?]/);
     check(!!c && /Your data folder “Conversant Data” is kept/.test(c.body), 'unchecked: the first card says the folder is kept');
-    await press(page2, 'Cancel');
+    check(!!c && /copies of your About Me answers/.test(c.body), 'unchecked: it says what the kept folder still holds');
+    check(await cardFits(page2), 'unchecked: the first card fits');
+    await press(page2, 'Continue');
+    c = await waitForCard(page2, /Are you sure/);
+    check(!!c && /Your data folder “Conversant Data” is kept/.test(c.body), 'unchecked: the second card says the folder is kept too');
+    await press(page2, 'Keep everything');
 
     // Checked, then Settings closed and opened again: the check does not carry over.
     await tap(page2, () => document.getElementById('deleteFolderTooInput'));
@@ -309,14 +314,14 @@ try {
 
     await tap(page2, () => document.getElementById('deleteFolderTooInput'));
     await pressDelete(page2);
-    c = await waitForCard(page2, /Delete everything Conversant keeps/);
+    c = await waitForCard(page2, /Delete Conversant from this device[?]/);
     check(!!c && /It also deletes what Conversant saved in your data folder “Conversant Data”/.test(c.body)
         && /Anything else in that folder is left alone/.test(c.body), 'checked: the first card says what goes from the folder, and what stays');
     check(await cardFits(page2), 'with the folder paragraph too, the first card still fits');
     await press(page2, 'Continue');
     c = await waitForCard(page2, /Are you sure/);
     check(!!c && /in “Conversant Data”/.test(c.body), 'the second card names the folder');
-    await press(page2, 'Delete everything');
+    await press(page2, 'Delete');
     heading = null;
     for (let i = 0; i < 100 && !heading; i++) {
         heading = await page2.evaluate(() => { const h = document.querySelector('.deleted-page h1'); return h ? h.textContent : null; });

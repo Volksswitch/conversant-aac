@@ -9743,7 +9743,7 @@ function wireBackupControls() {
     renderBackupList();
 }
 
-// ── Delete everything on this device (Ken, November 22 2026) ────────────────────
+// ── Delete Conversant from this device (Ken, November 22 2026) ────────────────────
 //
 // For someone who has decided to stop using Conversant. Settings > About. It asks
 // twice: the first red card says what goes and what cannot be reached, and offers a
@@ -9787,9 +9787,10 @@ function deleteCardText({ onDevice, folderName, alsoFolder, folderAway }) {
             + 'Dropbox keeps that folder, Conversant’s files go there too, and on any other '
             + 'device that uses it.');
     } else if (folderName) {
-        parts.push(`Your data folder “${folderName}” is kept, with your saved conversations and `
-            + 'backups in it. To delete those too, cancel, then check “Also delete what '
-            + 'Conversant saved in my data folder”.');
+        parts.push(`Your data folder “${folderName}” is kept. It still has your saved `
+            + 'conversations, backups, sounds and documents, and copies of your About Me answers, '
+            + 'people, places, topics and Express Panel. To delete those too, cancel, then check '
+            + '“Also delete what Conversant saved in my data folder”.');
     } else if (folderAway) {
         parts.push('Your data folder isn’t connected right now, so it’s kept. You can delete it '
             + 'yourself afterwards.');
@@ -9822,7 +9823,7 @@ async function handleDeleteEverything() {
     const ctx = { onDevice, folderName, alsoFolder, folderAway };
 
     const first = await chooseDanger({
-        title: 'Delete everything Conversant keeps on this device?',
+        title: 'Delete Conversant from this device?',
         body: deleteCardText(ctx),
         altLabel: 'Save a backup first',
         confirmLabel: 'Continue',
@@ -9834,10 +9835,11 @@ async function handleDeleteEverything() {
 
     if (!(await confirmDanger({
         title: 'Are you sure?',
-        body: 'Everything listed on the last screen will be deleted. This can’t be undone.'
+        body: 'This deletes Conversant’s data as the last screen described. It can’t be undone.'
             + (onDevice ? '\n\nThat includes your saved conversations.' : '')
-            + (alsoFolder ? `\n\nThat includes your saved conversations in “${folderName}”.` : ''),
-        confirmLabel: 'Delete everything',
+            + (alsoFolder ? `\n\nThat includes your saved conversations in “${folderName}”.` : '')
+            + (folderName && !alsoFolder ? `\n\nYour data folder “${folderName}” is kept.` : ''),
+        confirmLabel: 'Delete',
         cancelLabel: 'Keep everything',
     }))) return;
 
@@ -9847,7 +9849,7 @@ async function handleDeleteEverything() {
         browser: 'Deleting what Conversant keeps in this browser…',
         checking: 'Checking that nothing is left…',
     };
-    const busy = showBusy({ title: 'Deleting everything', body: 'Don’t close Conversant until this finishes.' });
+    const busy = showBusy({ title: 'Deleting Conversant', body: 'Don’t close Conversant until this finishes.' });
     let result;
     try {
         stopAppForDeleting();
@@ -9901,8 +9903,8 @@ async function saveBackupBeforeDeleting() {
             title: 'Backup saved',
             body: 'Your browser is saving it now. Keep it somewhere that isn’t only on this '
                 + 'device.\n\nIt contains:\n\n• ' + dataTransfer.summarize(pkg).join('\n• ')
-                + '\n\nNothing has been deleted. When the backup is safe, tap “Delete everything '
-                + 'on this device” again.',
+                + '\n\nNothing has been deleted. When the backup is safe, tap “Delete '
+                + 'Conversant” again.',
             buttonLabel: 'OK',
         });
     } catch (err) {

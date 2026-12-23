@@ -61,7 +61,7 @@ the high and medium entries; update it whenever a priority changes or an entry c
   - iPads below iPadOS 26 can't save: documents, iPadOS 27, and a possible fix (before more testers join)
   - Question sessions after a talk: open items from the November 8-9 2026 tests (before ATIA, January 2027)
   - Uninstall instructions in the User Manuals: check the steps on real devices (before public release)
-  - "Delete everything on this device": built, still to try on the devices (before public release)
+  - "Delete Conversant from this device": built, still to try on the devices (before public release)
   - Video: creating an Anthropic account and copying the API key (before public release)
   - Video: setting up an Azure speech account and copying the key and region (before public release)
   - Security and privacy review, October 25 2026: files from outside, and the rest (before public release)
@@ -278,9 +278,9 @@ the high and medium entries; update it whenever a priority changes or an entry c
   5. **Chromebook:** right-click in the launcher, Uninstall, with "Also delete browsing data".
 - **Why not now:** needs Ken's devices. The manuals reach the website at the next publish; a same-day republish needs `python scripts/wordpress/publish-documents.py --apply --force --only "User Manual"`.
 
-### "Delete everything on this device": built, still to try on the devices
+### "Delete Conversant from this device": built, still to try on the devices
 - **Priority: medium.** Before public release.
-- **Built 2026-11-22 (Ken: "add support for complete uninstall to the About tab along with a couple of 'are you sure' checkpoints").** Settings > About > "Delete Conversant from this device". How it works, and why, is in CLAUDE.md under "Delete everything on this device".
+- **Built 2026-11-22 (Ken: "add support for complete uninstall to the About tab along with a couple of 'are you sure' checkpoints").** Settings > About > "Delete Conversant from this device". How it works, and why, is in CLAUDE.md under "Delete Conversant from this device".
 - **Still to do:**
   1. **Try it on each device.** The automatic check (`node scripts/uninstall/browser-check.mjs`) drives it in Chrome only, and its data folder is one the browser keeps privately, not a real folder on disk. Worth seeing: on an iPad, in the Home Screen app and in Safari, that Safari's Website Data list no longer shows the app afterwards; on Android, that the folder permission question doesn't get in the way; on a computer with a real data folder and the box checked, that only Conversant's files go and the folder's other files stay.
   2. **Rewrite section 11 of all three User Manuals around the button:** back up, tap the button, remove the app, delete the data folder if the button kept it, delete the keys. On an iPad, use the button in the Home Screen app before deleting the icon, so clearing that copy no longer depends on iOS. Also a line in the Security and Privacy document's practical advice.

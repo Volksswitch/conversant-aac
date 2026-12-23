@@ -1,5 +1,5 @@
 /*
- * "Delete everything on this device" (Ken, November 22 2026), for someone who has
+ * "Delete Conversant from this device" (Ken, November 22 2026), for someone who has
  * decided to stop using Conversant. Settings > About. app.js asks twice, stops the app
  * and shows what happened; this module does the deleting.
  *
