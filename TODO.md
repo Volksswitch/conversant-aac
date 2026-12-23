@@ -3365,3 +3365,19 @@ hearing setting, to see which explanation it is.
   words' provenance, not a category label. The Architecture Overview and Configuration
   Model were corrected; UI-Design already said "double-coded" and needed nothing.
 
+
+## Delete the holding folder of old project files after March 31, 2027 (December 23 2026)
+
+**Priority:** Low
+
+- **From:** Ken, asking for irrelevant files to be cleared out of the project.
+- **What is wanted:** delete `AI-driven AAC - delete after 2027-03-31`, the folder beside this project, if nothing in it has been missed. It holds 1,108 files (648 MB): raw recordings of the August demo, document backups from before October 24 2026, and old copies. Its "READ ME" file lists every one, each at the place it had in the project. Check with Ken first.
+- **Why not now:** Ken wanted a delete-by date, and March 31 is after ATIA.
+
+## A test of the error log can fail when the computer is busy (December 23 2026)
+
+**Priority:** Low
+
+- **From:** the full test run after the clear-out. It failed once there and passed three times out of three on its own.
+- **What is wanted:** "two errors logged together both reach errors.log" (`tests/storage-transcript.test.mjs`) waits a fixed 80 ms for two writes. Have it wait until the second line arrives, up to a couple of seconds. The app is not at fault.
+- **Why not now:** it was outside the clear-out Ken asked for, and it does not affect anyone using the app.
