@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.48
+
 - **Clearer wording when you delete Conversant from a device** (Settings, About). The button now says "Delete Conversant", because your data folder is kept unless you check the box. The message that follows lists what is still in that folder.
 
 ## Version 0.15.47
