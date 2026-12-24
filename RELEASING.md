@@ -213,6 +213,11 @@ The ritual:
 6. **Push `origin main`.** GitHub Actions redeploys `app/` to Pages within ~1 minute.
    Users get the new app on their next reload (the service worker swaps it in on one
    load and serves it on the next).
+
+   **Then clear the problem reports this release answers.** Once the new version is seen
+   live on the site, delete each one's row from the beta Sheet's `problems` tab, without
+   asking (Ken, December 24 2026). The rules for finding the right row are in `CLAUDE.md`,
+   under "The beta record".
 7. **Start the next cycle — pre-bump.** Immediately bump `APP_VERSION` and
    `CACHE_VERSION` to the next **patch** (`<final>` + 1 patch), commit that locally,
    and **do not push.** The dev copy now leads public by one patch again. Same rule as
