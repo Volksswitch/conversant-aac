@@ -138,7 +138,7 @@ const doc = new Document({
             }),
             new Paragraph({
                 spacing: { before: 0, after: 240 },
-                children: [new TextRun({ text: "Kenneth R. Hackbarth  |  Volksswitch.org  |  June 2026  |  Last updated September 4, 2026", color: "808080", size: 20, font: "Arial" })]
+                children: [new TextRun({ text: "Kenneth R. Hackbarth  |  Volksswitch.org  |  June 2026  |  Last updated December 24, 2026", color: "808080", size: 20, font: "Arial" })]
             }),
 
             // ===== 1 =====
@@ -192,7 +192,7 @@ const doc = new Document({
                 ["Written as", "Respelled", "What actually changed"],
                 [
                     ["Volksswitch", "Folks-switch",
-                     "The opening sound moved from a V to an F, and the vowel with it. Confirmed on two different voices"],
+                     "The opening sound moved from a V to an F, and the vowel with it. Confirmed on two different voices. This was a test of the voice: the name is really said with a V"],
                     ["rendezvous", "rahn-day-voo",
                      "The middle vowel became “day”, as intended"],
                     ["Siobhan", "Shiv-awn",
@@ -271,7 +271,7 @@ const doc = new Document({
                     ["Her name is Siobhan.", "Shiv-awn",
                      "Whether it is needed at all - some voices already say it right"],
                     ["I work with Volksswitch.", "Folks-switch",
-                     "The known-good case, confirmed on two voices. Your control"],
+                     "The known-good case, confirmed on two voices. A test only: the name is really said with a V. Your control"],
                     ["She's from Worcester.", "Wooster",
                      "A place name where the real spelling actively misleads"],
                     ["I was talking to Nguyen.", "Win",

@@ -194,11 +194,6 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Emphasis, a separate question:** asterisks around a word ("Speak *as* me!") to stress it in a sentence, in "In my own words" and Express Panel phrases. Measured so far: capitals lengthen a word on Deepgram (August 8 2026); Azure's emphasis tag works on only a few voices; Google's and ElevenLabs' are unmeasured; the device's own voice has nothing. **Needs a short test before deciding**, measured by word length and by ear, since a transcription can't hear emphasis. The asterisks would have to be removed before any voice that can't use them, and from the screen and the saved conversation.
 - **Why not now:** Ken chose the respelling guide first; building this is his decision once the guide is in use.
 
-### Old documents offer "Folks-switch" for Volksswitch
-- **Priority: low.**
-- **Raised 2026-11-30 (Ken): he says Volksswitch with a V, not the German F.** "Folks-switch" was a test respelling. It appears as a suggested respelling in `Shaping-Speech-Through-Text.docx` (generator `generate-tts-pronunciation-doc.js`, two tables), and the Speech Provider Guide's pronunciation section describes the test with it.
-- **To do:** at the next "sync docs", reword those so it reads as a test of the voice, not as how the name is said, or swap in another example. Test data in `tests/` and the probes can stay.
-
 ### IPA pronunciations: a few device voices still to hear, and whether to build it
 - **Priority: low.**
 - **Raised 2026-11-30 (Ken asked for a manual on using IPA with each speech service).** Written: `Documents/Conversant AAC IPA Pronunciation Manual.docx`, every service form tested (`scripts/ipa-pronunciation-probe.mjs`).
@@ -235,7 +230,7 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Priority: medium.**
 - **Raised 2026-11-26 (Ken, first request for a Conversant keyguard).** Built: "Keyguard layout file" on the Keyguard Design tab (save and load; keyguard-layout.js; checked in the real app by `node scripts/keyguard-layout/browser-check.mjs`).
 - **Still to do:**
-  1. **Manuals:** describe the section in all three User Manuals' Keyguard Design part (the device box, Save, Load, and the "matches" line), and how to email the file on each device.
+  1. *(Done, confirmed 2026-12-24: the manuals describe “Save keyguard design”, which replaced it.)* **Manuals:** describe the section in all three User Manuals' Keyguard Design part (the device box, Save, Load, and the "matches" line), and how to email the file on each device.
   2. **Try it with the person who asked**, then adjust from what happens, especially whether they can find the file to attach it (iPad: the Files app; a computer: the data folder or Downloads).
 - **Why not now:** documents wait for "sync docs" (Ken's timing), and the feature may still change after its first real use.
 
@@ -263,7 +258,7 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Priority: medium.** Before more testers join.
 - **Raised 2026-11-23 (Ken's iPad mini 6 on iPadOS 18.4.1; his problem reports).** Safari before 26 can't write files the way Conversant does, in a tab or a Home Screen app (Ken tried both). 0.15.23 detects it, stops using the storage, and warns at Start and in Settings. Details in CLAUDE.md, iPad section.
 - **Still to do:**
-  1. **Documents:** state "iPadOS 26 or later" as a requirement in the iPad User Manual (What You Need), the Beta Test Plan, the Product Overview and the Speech Provider Guide's device notes where relevant, and describe the new start-screen warning in the iPad manual. Possibly a Known Issues entry for iPads that can't update (the 7th-generation iPad and older).
+  1. *(Done, confirmed 2026-12-24.)* **Documents:** state "iPadOS 26 or later" as a requirement in the iPad User Manual (What You Need), the Beta Test Plan, the Product Overview and the Speech Provider Guide's device notes where relevant, and describe the new start-screen warning in the iPad manual. Possibly a Known Issues entry for iPads that can't update (the 7th-generation iPad and older).
   2. **iPadOS 27: DONE on the iPad mini (Ken, 2026-11-23, 27.2.1).** Saving works (report: "canSave: yes"), and hearing, speaking and holding phrases all work. Not yet tried on 27: switch access (Switch Control entry, item 5) and the iPad 10.
   3. **Saving on iPadOS 18 (not built):** Safari 18 can write through `createSyncAccessHandle` inside a Worker. A real change to every save path.
 - **Why not now:** documents wait for "sync docs" (Ken's timing); 27 needs Ken's device; the Worker path is only worth building if real testers are stuck below 26.
@@ -355,13 +350,6 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **How it is made:** a picture video from Ken's screenshots, at the end of Getting started (1.9). **Decided (Ken, 2026-11-17): it uses the pre-filled "create my free speech service" link**, not the regular Azure screens.
 - **Needs from Ken:** the same kind of screenshots, in `Videos/hand-captured screenshots/Azure/`, from a brand-new Microsoft account.
 - **Why not now:** waiting for the screenshots.
-
-### Switch documents say touch does nothing with switch access on; for now it works
-- **Priority: low.**
-- **Raised 2026-11-21 (Ken):** "touch does nothing while switch access is on" waits until switch access is finished and reliable, so touch now works alongside the switches, and the start screen has "Switches not working? Turn switch access off" while switch access is on.
-- **Out of date:** the Switch Access Design (section 2.3 "Touch does nothing", and the passages on Settings, "Pause" and a supporter's mouse that rest on it), and the Switch Device Test Plan (the overview of what to expect, the Chromebook note, and a step whose expected result is "Nothing happens. Touch does nothing while switch access is on"). Both are marked "update needed" in DOC-SYNC.md. The three User Manuals never say touch stops working, so they need nothing for this; their switch paragraph could mention the new link.
-- **Done 2026-11-21 (Ken asked):** the Switch Access Decisions draft for the therapists records the interim behavior: touch works for now, "Switches not working?", and the first-launch question hidden for now.
-- **Why not now:** document syncs are run when Ken chooses ("sync docs"); this is the record of what they owe.
 
 ### iPad Switch Control (Apple's own scanning) lands on the wrong things in Conversant
 - **Priority: medium.**
@@ -726,7 +714,7 @@ a supported platform; this was a first look.
 **Raised October 31 2026.** Ken dropped OpenAI entirely (decision in CLAUDE.md, "OpenAI
 was dropped as a speech service"). The app change is done; these are not.
 
-- **Documents, at the next "sync docs":** the three User Manuals, the Speech Provider
+- *(Done, confirmed 2026-12-24.)* **Documents, at the next "sync docs":** the three User Manuals, the Speech Provider
   Guide (it still prices OpenAI hearing at $0.36 an hour and ranks it), and any other
   document that lists the speech services. The order is now Azure, Google Cloud,
   Deepgram, ElevenLabs.
@@ -845,12 +833,6 @@ Safari uses is not published. Ken can live with it.
 - **Raised:** 2026-10-13 - Ken agreed. Beta testers may be set up on Deepgram (simplest key, continuous hearing, the credit lasts), but public users are told to use Azure, so its sign-up and phrase-at-a-time hearing need trying by a real tester before release. Recorded in CLAUDE.md beside the Azure recommendation.
 - **What is wanted:** at least one beta tester whose speech service is Azure. Also check whether Deepgram's $200 credit expires.
 - **Why not now:** depends on which testers come on board and which devices they use.
-
-### Documents: Deepgram sign-up tip - use a private window
-- **Priority: low.**
-- **Raised:** 2026-10-13 - Ken's Deepgram sign-up stalled with Create Account disabled; the page was crashing (likely Grammarly). A private Chrome window (Ctrl+Shift+N) worked. Recorded in CLAUDE.md ("SECOND CAUSE, CONFIRMED").
-- **What is wanted:** wherever the Speech Provider Guide (and any manual) gives Deepgram sign-up steps, add: if Create Account stays grayed out, try a private window, or sign in with Google, GitHub or Azure; the password needs a number.
-- **Why not now:** document changes wait for Ken's next "sync docs".
 
 ### Cloned voices: confirm in Conversant, then tell users and therapists
 - **Priority: low.**
