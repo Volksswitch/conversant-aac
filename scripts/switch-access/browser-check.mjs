@@ -346,8 +346,38 @@ try {
     await pace(1200);
     rep = await report();
     check(/, racing/.test(rep), 'holding races again once releases arrive');
+    // Select while it is running stops it and chooses nothing (Ken's iPad, December 24
+    // 2026: "Select didn't work, it just started cycling in the selected region").
+    const rightClick = async () => {
+        for (const t of ['pointerdown', 'pointerup']) {
+            await page.evaluate((x) => document.body.dispatchEvent(new PointerEvent(x, { bubbles: true, cancelable: true, composed: true,
+                button: 2, pointerType: 'mouse', pointerId: 1, isPrimary: true, buttons: x === 'pointerdown' ? 2 : 0 })), t);
+            await pace(60);
+        }
+    };
+    await rightClick();
+    h1 = await hl(); await pace(1200); h2 = await hl();
+    rep = await report();
+    check(same(h1, h2) && !/, racing/.test(rep) && /mouse right {2}switch 2 {2}-> stopped the race/.test(rep)
+        && !/mouse right {2}switch 2 {2}-> (pressed|went into)/.test(rep),
+        'Select stops a running highlight and chooses nothing');
+    await ipadPress('pointerdown');             // Next again, that release never having come
+    await pace(1200);
+    rep = await report();
+    check(!same(h2, await hl()) && !/, racing/.test(rep) && /no more racing this session/.test(rep),
+        'after a second lost release, Next moves one stop and does not race');
     await ipadPress('pointerup');
-    await pace(300);
+    await pace(400);
+    const atOne = await hl();
+    await ipadPress('pointerdown');
+    await pace(1200);
+    check(!same(atOne, await hl()) && !/, racing/.test(await report()), 'a release that arrives later does not bring racing back, and Next still moves');
+    await ipadPress('pointerup');
+    await pace(400);
+    await rightClick();
+    await pace(400);
+    check(/mouse right {2}switch 2 {2}-> (pressed|went into|waiting)/.test(await report()),
+        'Select chooses normally again once the highlight has stopped');
 
     // ---- Options: Listen, the other person speaks, and the options region is highlighted.
     h = await moveUntil((x) => x.id === 'listenControls', 40);

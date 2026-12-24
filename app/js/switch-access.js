@@ -62,7 +62,7 @@ let lastSetMouse = -1;        // the mouse button just used to set a switch: its
 let lastAccept = -1e12;
 // `src` is what pressed it ("key Space", "mouse left"): a release only ends the press
 // it belongs to. `lastBeat` and `beatTimer` follow a held key's repeats (see beat()).
-const mkSw = () => ({ down: false, src: '', t: 0, lastBeat: 0, beatTimer: null, minTimer: null, raceTimer: null, raced: false });
+const mkSw = () => ({ down: false, src: '', stoppedSrc: '', t: 0, lastBeat: 0, beatTimer: null, minTimer: null, raceTimer: null, raced: false });
 const sw = { 1: mkSw(), 2: mkSw(), 3: mkSw() };
 const BUTTON = { 0: 'left', 1: 'middle', 2: 'right' };
 // Which switch a mouse button is: the starting buttons (left 1, right 2, middle 3) unless
@@ -814,19 +814,34 @@ function schedule() {
  *
  * So the first time a press arrives with the last one from the same source never let go,
  * that source stops racing: its presses step or choose and nothing waits on a release.
- * One runaway is the worst that can happen, and the next press stops it. A release that
- * does arrive from that source ends this, since releases are working again.
+ * A release that does arrive from that source ends this, since releases are working again -
+ * ONCE. After a second lost release in a session the source never races again (Ken's iPad,
+ * December 24 2026: releases came and went, so each one that arrived set up the next
+ * runaway).
+ *
+ * ANY PRESS OF ANY SWITCH STOPS A RACE AND DOES NOTHING ELSE (same report: "Select didn't
+ * work, it just started cycling in the selected region"). The choose switch used to act on
+ * whatever the running highlight was passing, and the race went on inside it. The switch
+ * that was racing is let go, and if its release never does arrive, its next press counts
+ * that release as lost (stoppedSrc).
  *
  * Inverse scanning is not covered: it needs releases to choose at all, and a source whose
  * releases are lost cannot drive it.
  */
 const noReleaseFrom = new Set();
+const lostReleases = new Map();   // source -> how many of its releases have gone missing
+const LOST_LIMIT = 2;
 function stopTrusting(src, n) {
     if (!src || noReleaseFrom.has(src)) return;
     noReleaseFrom.add(src);
-    note('tap only', { src, n, did: 'its releases are not arriving: no racing until one does' });
+    const lost = (lostReleases.get(src) || 0) + 1;
+    lostReleases.set(src, lost);
+    note('tap only', { src, n, did: lost >= LOST_LIMIT
+        ? 'a second release went missing: no more racing this session'
+        : 'its releases are not arriving: no racing until one does' });
 }
 function trustAgain(src, n) {
+    if ((lostReleases.get(src) || 0) >= LOST_LIMIT) return;
     if (!noReleaseFrom.delete(src)) return;
     note('releases back', { src, n, did: 'a release arrived: holding races again' });
 }
@@ -858,6 +873,24 @@ function rawDown(n, src) {
         return;
     }
     const s = sw[n];
+    // The highlight is racing: this press stops it, whichever switch it is, and that is
+    // all it does. The user pressed to make it stop, not to choose what it was passing.
+    if (raceTimer) {
+        const racer = [1, 2, 3].find((k) => sw[k].down && sw[k].raced);
+        const racerSrc = racer ? sw[racer].src : '';
+        const again = racer === n && racerSrc === src;
+        if (racer) release(racer, again ? 'pressed again with no release in between' : 'another press stopped the race');
+        stopRace();
+        if (again) stopTrusting(src, n);
+        else if (racer) sw[racer].stoppedSrc = racerSrc;
+        lastAccept = performance.now();   // a bounce of this press must not act either
+        note('press', { src, n, did: 'stopped the race' });
+        draw();
+        schedule();
+        return;
+    }
+    // Stopped by another switch, and pressed again with its release still not here.
+    if (s.stoppedSrc && s.stoppedSrc === src) { s.stoppedSrc = ''; stopTrusting(src, n); }
     if (s.down) {
         // One interface that sends a key AND a click for the same switch: the first one
         // is the press, the other is the same press arriving twice.
@@ -924,6 +957,7 @@ function rawDown(n, src) {
 function rawUp(n, src) {
     lightTest(n, false);
     const s = sw[n];
+    if (s.stoppedSrc === src) s.stoppedSrc = '';   // it was being held after all
     if (!s.down) { note('release', { src, n, did: 'no press to end' }); return; }
     // Only the press it belongs to: a key and a click from one interface are one press.
     if (src && s.src && s.src !== src) { note('release', { src, n, did: 'ignored: the press came from ' + s.src }); return; }
@@ -1362,7 +1396,7 @@ export function configure() {
     readingNext = false; readOnOptions = false;
     clearInterval(inverseTimer); stopRace();
     for (const s of Object.values(sw)) {
-        s.down = false; s.src = '';
+        s.down = false; s.src = ''; s.stoppedSrc = '';
         clearTimeout(s.minTimer); clearTimeout(s.raceTimer); clearTimeout(s.beatTimer);
     }
     if (!on) { heldOptions = null; closeList(); clearMarks(); return; }
