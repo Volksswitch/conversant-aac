@@ -1231,6 +1231,29 @@ function whileOff(e) {
     if (e.type === 'pointerup' && e.pointerType === 'mouse') previewPress('Mouse' + e.button, false);
 }
 
+/*
+ * TWO MOUSE SWITCHES DOWN AT ONCE. A mouse is one pointer, so the browser sends
+ * pointerdown for the FIRST button down and pointerup only when the LAST one comes up; a
+ * button that goes down or up in between arrives as a pointermove naming it. Listening
+ * for down and up alone, pressing Select a moment before Next was fully up lost the
+ * Select press AND Next's release, so Next looked held and the highlight ran away
+ * (reproduced December 24 2026 with a real mouse in Chrome, from Ken's iPad reports).
+ */
+const BUTTON_BIT = { 0: 1, 1: 4, 2: 2, 3: 8, 4: 16 };
+function overlappingButton(e) {
+    if (!on || synthetic || !mouseOn || capture || e.pointerType !== 'mouse' || e.button < 0) return;
+    const n = mouseSwitch(e.button);
+    if (!n) return;
+    if (e.buttons & BUTTON_BIT[e.button]) rawDown(n, mouseSrc(e.button));
+    else rawUp(n, mouseSrc(e.button));
+}
+// Every button is up, so any mouse switch still marked down has come up too.
+function releaseOtherButtons(button) {
+    for (const n of [1, 2, 3]) {
+        if (sw[n].down && sw[n].src.startsWith('mouse') && sw[n].src !== mouseSrc(button)) rawUp(n, sw[n].src);
+    }
+}
+
 let installed = false;
 function install() {
     if (installed) return;
@@ -1268,6 +1291,7 @@ function install() {
                     if (e.button === lastSetMouse) { lastSetMouse = -1; return; }
                     const n = mouseSwitch(e.button);
                     if (n) rawUp(n, mouseSrc(e.button));
+                    if (e.buttons === 0) releaseOtherButtons(e.button);
                 }
             });
         } else {
@@ -1286,6 +1310,7 @@ function install() {
     for (const t of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu']) {
         window.addEventListener(t, block, { capture: true, passive: false });
     }
+    window.addEventListener('pointermove', (e) => guarded('a mouse switch', () => overlappingButton(e)), { capture: true, passive: true });
     // Touch events are only ever stopped while the rule is on. A listener that might stop
     // them makes every touch wait for the app before the page can scroll, so they are
     // only listened to that way then.

@@ -308,6 +308,32 @@ try {
     await key('Space', { up: true });   // the late release does nothing
     await pace(200);
 
+    // ---- Two mouse switches overlapping, with real mouse buttons: Select goes down before
+    // Next is up. The browser sends no separate down or up for the second button.
+    await page.mouse.move(600, 400);
+    for (const lastUp of ['right', 'left']) {
+        await page.mouse.down({ button: 'left' }); await pace(120);
+        await page.mouse.down({ button: 'right' }); await pace(60);
+        await page.mouse.up({ button: lastUp === 'right' ? 'left' : 'right' }); await pace(60);
+        await page.mouse.up({ button: lastUp }); await pace(200);
+        h1 = await hl(); await pace(1000); h2 = await hl();
+        rep = await report();
+        check(same(h1, h2) && /Held down now: none/.test(rep) && !/, racing/.test(rep),
+            `overlapping presses leave nothing held (${lastUp} button last up)`);
+    }
+    await page.mouse.down({ button: 'left' }); await pace(1000);
+    const wasRacing = /, racing/.test(await report());
+    await page.mouse.down({ button: 'right' }); await pace(60);
+    await page.mouse.up({ button: 'right' }); await pace(100);
+    h1 = await hl(); await pace(1000); h2 = await hl();
+    check(wasRacing && same(h1, h2), 'Select pressed while Next is held stops the running highlight');
+    await page.mouse.up({ button: 'left' }); await pace(300);
+    check(/Held down now: none/.test(await report()), 'and nothing is left held afterward');
+    // The overlapping Select really chooses, and what it chose may have opened the composer.
+    await pace(1100);   // past the time a click could still belong to a mouse press
+    await page.evaluate(() => { if (!document.getElementById('composerOverlay').hidden) document.getElementById('cancelComposerBtn').click(); });
+    await pace(300);
+
     // ---- Releases that stop arriving (Ken's iPad 10, December 9 2026: "The highlight
     // started advancing rapidly and I couldn't stop it"). Every mouse switch press came with
     // a finger-type press and no release. The first press races; the next one stops it and
@@ -359,7 +385,7 @@ try {
     h1 = await hl(); await pace(1200); h2 = await hl();
     rep = await report();
     check(same(h1, h2) && !/, racing/.test(rep) && /mouse right {2}switch 2 {2}-> stopped the race/.test(rep)
-        && !/mouse right {2}switch 2 {2}-> (pressed|went into)/.test(rep),
+        && !/mouse right {2}switch 2 {2}-> (pressed|went into)/.test(rep.slice(rep.lastIndexOf('racing  mouse left'))),
         'Select stops a running highlight and chooses nothing');
     await ipadPress('pointerdown');             // Next again, that release never having come
     await pace(1200);
@@ -374,6 +400,7 @@ try {
     check(!same(atOne, await hl()) && !/, racing/.test(await report()), 'a release that arrives later does not bring racing back, and Next still moves');
     await ipadPress('pointerup');
     await pace(400);
+    await moveUntil((x) => /ep-row/.test(x.cls), 40);   // a row, so choosing it only goes in
     await rightClick();
     await pace(400);
     check(/mouse right {2}switch 2 {2}-> (pressed|went into|waiting)/.test(await report()),
