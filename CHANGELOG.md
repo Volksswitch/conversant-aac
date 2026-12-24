@@ -26,6 +26,9 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Fixed: "Give me a second" in Practice.** After you chose an option that asks for a moment, the other person stayed silent until you tapped Listen twice. Now they reply the way they do after any other answer.
+- **What the other person says after you ask for a moment now appears on its own line, below yours.** It used to be added to the end of their earlier line. The saved conversation is fixed too.
+
 ## Version 0.15.48
 
 - **Clearer wording when you delete Conversant from a device** (Settings, About). The button now says "Delete Conversant", because your data folder is kept unless you check the box. The message that follows lists what is still in that folder.

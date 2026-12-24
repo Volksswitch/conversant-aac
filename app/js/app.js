@@ -225,6 +225,11 @@ function abortPlaceholders() {
 // (still the live line). Reset per partner turn; commitExchange finalizes it.
 let pendingPartnerHistoryIdx = -1;
 let promotedPartnerPrefix = '';
+// What the other person had said when the user PROMISED an answer ("Give me a second").
+// Their question is still owed, so the turn stays open and its whole text is still what
+// the AI answers; but that much is already filed above the promise, so what they say
+// next is shown and saved as a new line below it (Ken, December 24 2026).
+let filedPartnerText = '';
 // Increments on every silence period / reset so that a slower, earlier
 // option-generation round-trip can't overwrite a newer one — latest wins.
 let generationToken = 0;
@@ -458,11 +463,45 @@ function heardPartnerText() {
     return (stt.getCurrentTranscript() || currentPartnerText || '').trim();
 }
 
+// The part of the open turn not yet filed above a promise; all of it when there was none.
+function newPartnerWords(text) {
+    return convLogic.wordsAfter(text, filedPartnerText);
+}
+
+// The conversation as the AI is sent it. With nothing new said since a promise, their
+// question itself is still what is being answered.
+function requestHistory(partnerText) {
+    return convLogic.historyForRequest(conversationHistory, newPartnerWords(partnerText) || partnerText,
+        pendingPartnerHistoryIdx, promotedPartnerPrefix);   // CR-127
+}
+
+// The user promised an answer. File what the other person had said when the promise was
+// chosen, then the promise, and leave their turn open so whatever they say next goes on
+// a new line below it.
+function fileTurnAtPromise(promise, heardAtTap) {
+    const before = newPartnerWords(heardAtTap);
+    if (pendingPartnerHistoryIdx >= 0 && conversationHistory[pendingPartnerHistoryIdx] && before) {
+        conversationHistory[pendingPartnerHistoryIdx].text = before;
+    }
+    logSpokenUserTurn(promise, before);
+    finalizePendingPartnerTurn(currentPartnerUncertain);
+    pendingPartnerHistoryIdx = -1;
+    promotedPartnerPrefix = '';
+    filedPartnerText = heardAtTap;
+    // Anything they said while the promise was being spoken already belongs below it.
+    const since = newPartnerWords(heardPartnerText());
+    if (since) {
+        ui.setLiveTranscript(since);
+        storage.logPartnerInterim({ rawTranscript: since, partner: partnerStamp() });
+    }
+}
+
 // Show the partner's in-progress text. Normally the bottom "live" line; but once
 // the turn has been promoted into the history (a user turn was logged mid-turn),
 // keep updating THAT entry in place so the partner turn stays correctly positioned
 // above the later user turn (no duplicate live line).
-function updatePartnerLive(text) {
+function updatePartnerLive(fullText) {
+    const text = newPartnerWords(fullText);
     if (pendingPartnerHistoryIdx >= 0 && conversationHistory[pendingPartnerHistoryIdx]) {
         conversationHistory[pendingPartnerHistoryIdx].text = text;
         ui.renderConversation(conversationHistory);
@@ -476,9 +515,8 @@ function updatePartnerLive(text) {
 // now renders AFTER it (mirroring the transcript). Idempotent per turn (guarded by
 // pendingPartnerHistoryIdx); commitExchange finalizes this entry. No-op when there's
 // no live partner text.
-function flushLivePartnerToHistory() {
+function flushLivePartnerToHistory(raw = newPartnerWords(heardPartnerText())) {
     if (pendingPartnerHistoryIdx >= 0) return; // already promoted this turn
-    const raw = heardPartnerText();
     if (!raw) return;
     conversationHistory.push({ role: 'partner', text: raw });
     pendingPartnerHistoryIdx = conversationHistory.length - 1;
@@ -512,9 +550,9 @@ function placePartnerTurn(raw) {
 // Finalize the storage-side pending partner turn as-is (raw = cleaned, no AI
 // round-trip), so a later interim can't re-open and append to it. Used by Pardon,
 // where the partner's re-speak must start a fresh turn.
-function finalizePendingPartnerTurn() {
+function finalizePendingPartnerTurn(uncertain = []) {
     const h = storage.detachPendingPartnerTurn();
-    if (h) storage.finalizePartnerTurn(h, { rawTranscript: h.rawTranscript, cleanedTranscript: h.rawTranscript, partner: partnerStamp() });
+    if (h) storage.finalizePartnerTurn(h, { rawTranscript: h.rawTranscript, cleanedTranscript: h.rawTranscript, partner: partnerStamp(), uncertain });
 }
 
 /* "Don't save" mid-conversation deletes the WHOLE conversation, not just what follows
@@ -2152,7 +2190,8 @@ async function handleSilencePeriod(text) {
     // Mirror the pane in the transcript: write the partner's raw line now (Ken).
     // Each pause overwrites it and clears the cleaned line; it's finalized (cleaned
     // filled) when the user responds. Fire-and-forget so it doesn't delay options.
-    if (text) storage.logPartnerInterim({ rawTranscript: text, partner: partnerStamp() });
+    const unfiled = newPartnerWords(text);
+    if (unfiled) storage.logPartnerInterim({ rawTranscript: unfiled, partner: partnerStamp() });
     engine.partnerSpeaking(text);
     // The pause schedules the next holding phrase itself (August 7 2026: never gated on
     // the AI). The first of a turn comes the initial delay after a pause; later pauses
@@ -3015,6 +3054,7 @@ function startFreshListening(opts = {}) {
     if (!opts.keepCards) { talkQuestion = ''; talkClarify = null; dropPausedAnswer(); }
     talkUnclear = [];
     pendingPartnerHistoryIdx = -1;   // fresh partner turn — not yet promoted to history
+    filedPartnerText = '';
     generationToken++;
     ui.setLiveTranscript('');
     ui.setTranscriptState('idle');
@@ -3351,8 +3391,7 @@ async function generateOptions(partnerText) {
 
     // Generate from prior committed turns plus what the partner has said so far in
     // this one. All of it is the recognizer's own wording; nothing rewrites it.
-    const history = convLogic.historyForRequest(conversationHistory, partnerText,
-        pendingPartnerHistoryIdx, promotedPartnerPrefix);
+    const history = requestHistory(partnerText);
 
     // Inject the current worldview profile so the assistant speaks AS the user.
     // Rebuilt each turn so questionnaire edits take effect immediately.
@@ -3725,10 +3764,16 @@ async function handleResponseSelected(response, index) {
     if (response.defers) {
         generationToken++;
         ui.setPaletteBusy(false);
+        const heardAtTap = heardPartnerText();
         ui.setStatus('Speaking...');
         if (!(await speakUserStatement(response.text))) return;
-        logSpokenUserTurn(response.text);   // append AFTER speaking (Ken)
+        fileTurnAtPromise(response.text, heardAtTap);   // append AFTER speaking (Ken)
         ui.showEngineState(engine.deferAnswer(response.text));
+        // A real person's "sure, take your time" is caught by the microphone, which is
+        // still on. In practice nobody speaks until cued, so Listen stayed lit with
+        // nothing coming and took two taps (Ken's iPad report, December 24 2026). Cue
+        // them as after any reply, or put Listen out so one tap does it.
+        if (practiceMode) { practiceResumeOrIdle(); return; }
         ui.setStatus('Say it in your own words when you are ready');
         return;
     }
@@ -3867,6 +3912,7 @@ function offerClosings() {
         metrics.turnBoundary();
         metrics.event(metrics.EV.LISTEN, { auto: true, status: 'start' });
         pendingPartnerHistoryIdx = -1;
+        filedPartnerText = '';
         stt.startListening({ delayMs: toneBeforeMic() });
     }
     const snap = engine.showClosings();
@@ -4030,7 +4076,9 @@ function spokenFormFor(displayText, spokenOverride) {
     return said && said !== displayText ? said : null;
 }
 
-async function commitExchange(raw, userText, index, opts = {}) {
+async function commitExchange(heard, userText, index, opts = {}) {
+    const raw = newPartnerWords(heard);   // not what a promise already filed
+    filedPartnerText = '';
     const chosenFrom = opts.chosenFrom || null;
     const { spokenText = null, decideMs = null } = opts;
     // The user has taken the floor, so the partner's turn — and any choices it put
@@ -4399,11 +4447,14 @@ async function advancePracticePartner() {
     // already spoken this turn and not yet answered is part of the history the partner
     // continues from, and the new line is added to it rather than replacing it.
     const prior = currentPartnerText;
+    // The part of it the conversation does not already hold (it holds what was filed
+    // above a promise, or moved up by a command such as "Repeat what I said").
+    const unfiled = pendingPartnerHistoryIdx >= 0 ? '' : newPartnerWords(prior);
     let line;
     const askedAt = Date.now();
     try {
         line = await llm.generatePartnerUtterance(practiceScenario,
-            prior ? [...conversationHistory, { role: 'partner', text: prior }] : conversationHistory);
+            unfiled ? [...conversationHistory, { role: 'partner', text: unfiled }] : conversationHistory);
     } catch (e) {
         storage.logError('practice-partner', e.message || String(e), { partner: partnerStamp() });
         ui.setStatus('Could not reach the AI. Check your API key and internet, then tap Start Listening.');
@@ -4436,9 +4487,11 @@ async function advancePracticePartner() {
         // It was SAID, so it goes in the record - it used to vanish - but no new cards
         // are asked for, because the user has already moved on (CR-026).
         if (practiceMode) {
-            currentPartnerText = prior ? `${prior} ${line}` : line;
+            // Added to what is still unanswered, read NOW: an answer given while this
+            // line was being spoken has already used up what came before it.
+            currentPartnerText = currentPartnerText ? `${currentPartnerText} ${line}` : line;
             updatePartnerLive(currentPartnerText);
-            storage.logPartnerInterim({ rawTranscript: currentPartnerText, partner: partnerStamp() });
+            storage.logPartnerInterim({ rawTranscript: newPartnerWords(currentPartnerText), partner: partnerStamp() });
         }
         endPracticeCue(token);
         return;
@@ -4638,7 +4691,8 @@ async function terminateConversation() {
     // choosing a reply, commit their words to THIS conversation instead of dropping
     // them (Ken, July 12 2026). Grab the situation stamp now too — it's captured
     // before clearInfluencers() (End's caller) can null the active Partner.
-    const pendingRaw = heardPartnerText();
+    const pendingRaw = newPartnerWords(heardPartnerText());   // not what a promise already filed
+    filedPartnerText = '';
     const pendingStamp = partnerStamp();
     // stopListening() deliberately keeps accumulatedText (it survives restarts across
     // silences), so discard the partner's captured speech explicitly now that we've
@@ -5113,16 +5167,15 @@ function applyControlPhrases() {
 // "Hold on" used to come through here and no longer does (Ken, August 27 2026): it
 // draws from the placeholder pool, and the app's own placeholders have never been
 // recorded.
-function logSpokenUserTurn(text) {
+function logSpokenUserTurn(text, partnerRaw = newPartnerWords(heardPartnerText())) {
     if (!text) return;
     // A live partner turn must sit BEFORE this user turn in both the pane and the
     // transcript (Ken — they mirror). Write the partner's heard text to the
     // transcript (a no-op/overwrite if a pause already wrote it — it does NOT
     // finalize the turn, which the partner still holds), and promote it into the
     // pane history, before appending this user turn.
-    const partnerRaw = heardPartnerText();
     if (partnerRaw) storage.logPartnerInterim({ rawTranscript: partnerRaw, partner: partnerStamp() });
-    flushLivePartnerToHistory();
+    flushLivePartnerToHistory(partnerRaw);
     conversationHistory.push({ role: 'user', text });
     ui.renderConversation(conversationHistory);
     // 'control' -- these are OUR phrases (Hold on / Ask them to repeat / the user's
@@ -5234,6 +5287,7 @@ async function handlePardon() {
     currentPartnerText = '';
     currentPartnerUncertain = [];
     pendingPartnerHistoryIdx = -1;
+    filedPartnerText = '';
     ui.setTranscriptState('idle');
     ui.setStatus(isListening ? 'Listening...' : 'Ready');
 }
@@ -5314,8 +5368,7 @@ async function handleRegenerate() {
     llm.setPlacesBlock(places.buildBlock(activePlace && activePlace.placeId));
     llm.setSituationBlock(buildSituationBlock());
     llm.setVoiceBlock(voiceBlockText());
-    const history = convLogic.historyForRequest(conversationHistory, currentPartnerText,
-        pendingPartnerHistoryIdx, promotedPartnerPrefix);   // CR-127
+    const history = requestHistory(currentPartnerText);
 
     try {
         // Carry this turn's steering through — otherwise "New N" silently discards
@@ -5472,8 +5525,7 @@ async function handleChoiceChip(chip, { avoid = [] } = {}) {
 
     ui.setStatus(`Building responses around "${pick}"...`);
     const history = currentPartnerText
-        ? convLogic.historyForRequest(conversationHistory, currentPartnerText,
-            pendingPartnerHistoryIdx, promotedPartnerPrefix)   // CR-127
+        ? requestHistory(currentPartnerText)
         : convLogic.historyToLastPartnerTurn(conversationHistory);
     if (!history.length) { ui.setPaletteBusy(false); return; }
     try {
@@ -5594,8 +5646,7 @@ async function handleReframe() {
         // guidance instead of discarding it (Ken). Still one-shot ACROSS turns —
         // it dies with the partner turn, and the box is cleared either way.
         activeSteer.steer = steer;
-        const history = convLogic.historyForRequest(conversationHistory, currentPartnerText,
-        pendingPartnerHistoryIdx, promotedPartnerPrefix);   // CR-127
+        const history = requestHistory(currentPartnerText);
         try {
             const result = await llm.generateResponses(history, engine.buildRequestContext(), { reason: 'reframe', steer, focusChoice: activeSteer.focusChoice || undefined, perCategory: storage.loadResponsesPerCategory() });
             if (token !== generationToken) return; // superseded
@@ -6773,8 +6824,7 @@ async function refreshForContextChange() {
     llm.setPlacesBlock(places.buildBlock(activePlace && activePlace.placeId));
     llm.setSituationBlock(buildSituationBlock());
     llm.setVoiceBlock(voiceBlockText());
-    const history = convLogic.historyForRequest(conversationHistory, currentPartnerText,
-        pendingPartnerHistoryIdx, promotedPartnerPrefix);   // CR-127
+    const history = requestHistory(currentPartnerText);
     try {
         const result = await llm.generateResponses(history, engine.buildRequestContext(), { reason: 'context change',
             perCategory: storage.loadResponsesPerCategory(),

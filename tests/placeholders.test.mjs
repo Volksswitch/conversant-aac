@@ -668,7 +668,7 @@ test('an interrupted practice partner turn is wound down and its line kept', () 
     const at = appSource.indexOf('async function advancePracticePartner(');
     const body = appSource.slice(at, at + appSource.slice(at).search(/\r?\n\}\r?\n/));
     assert.equal((body.match(/endPracticeCue\(token\)/g) || []).length, 3, 'error, superseded before speaking, superseded after');
-    assert.match(body, /storage\.logPartnerInterim\(\{ rawTranscript: currentPartnerText/);
+    assert.match(body, /storage\.logPartnerInterim\(\{ rawTranscript: newPartnerWords\(currentPartnerText\)/);
 });
 
 // CR-027 and CR-028. The tour waits for the user's own sentence to finish before the
@@ -1009,7 +1009,8 @@ test('CR-167-169: forms keep the latest name and an unfinished Other; a practice
     assert.match(wv, /name: name \|\| lastName,/);
     assert.match(wv, /const relArg = \(relSelect\.value === OTHER && !relationship\) \? undefined : relationship;/);
     const ap = appSource.slice(appSource.indexOf('async function advancePracticePartner'));
-    assert.match(ap.slice(0, 2500), /prior \? \[\.\.\.conversationHistory, \{ role: 'partner', text: prior \}\]/);
+    assert.match(ap.slice(0, 2500), /unfiled = pendingPartnerHistoryIdx >= 0 \? '' : newPartnerWords\(prior\)/);
+    assert.match(ap.slice(0, 2500), /unfiled \? \[\.\.\.conversationHistory, \{ role: 'partner', text: unfiled \}\]/);
 });
 
 test('CR-171/172/174: discard asks first, a failed review save is logged, changing an answer keeps it', () => {

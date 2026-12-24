@@ -265,3 +265,20 @@ export function justListeningWait({ now, shownAt, holdMs, busy }) {
     if (!shownAt) return 0;
     return Math.max(0, shownAt + holdMs - now);
 }
+
+/*
+ * What `text` adds to `filed`, the words of the same turn already on record. Compared
+ * word by word, ignoring capitals and punctuation, because a recognizer goes on revising
+ * its last few words: "sure ta" may come back as "Sure, take your time". Text that does
+ * not begin with the filed words at all is a different turn and is returned whole.
+ */
+export function wordsAfter(text, filed) {
+    const full = String(text || '').trim();
+    const have = String(filed || '').split(/\s+/).filter(Boolean);
+    if (!have.length || !full) return full;
+    const plain = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') || w;
+    const words = full.split(/\s+/);
+    let n = 0;
+    while (n < have.length && n < words.length && plain(words[n]) === plain(have[n])) n++;
+    return words.slice(n).join(' ');
+}

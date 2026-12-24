@@ -200,3 +200,12 @@ test('unreportedErrorGroups: a "?" time is treated as no time and never becomes 
     assert.deepEqual(r.groups.map(([id]) => id), ['2026-10-16T15-40-00']);
     assert.equal(r.newest, '2026-10-16T15:41:00.000Z');
 });
+
+// After "Give me a second", what the other person says next goes on its own line.
+test('wordsAfter returns only what was said since the promise', () => {
+    assert.equal(cl.wordsAfter('What would you like? Sure, take your time.', 'What would you like?'), 'Sure, take your time.');
+    assert.equal(cl.wordsAfter('What would you like?', 'What would you like?'), '', 'nothing new yet');
+    assert.equal(cl.wordsAfter('What would you like?', ''), 'What would you like?', 'no promise: all of it');
+    assert.equal(cl.wordsAfter('What would you like, sure, take your time', 'what would you like? Sure ta'), 'take your time', 'a revised tail');
+    assert.equal(cl.wordsAfter('Coming right up.', 'What would you like?'), 'Coming right up.', 'a different turn is whole');
+});
