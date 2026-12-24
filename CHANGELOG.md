@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.51
+
 ## Version 0.15.50
 
 ## Version 0.15.49
