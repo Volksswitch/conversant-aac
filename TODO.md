@@ -308,7 +308,7 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **6. No way was found to leave Conversant by switch (B6).** Apple documents a Home action in Switch Control's own menu, under Device. To try in the blue mode.
 - **7. In F7, "Use switches" could be reached only after selecting its section heading.** Conversant's scanning was off then, so this was Switch Control's grouping, not a Conversant region.
 - **8. The microphone question comes back (A3).** Already measured 2026-11-15: allow it in Safari's website settings before adding Conversant to the Home Screen. Ask Ken whether that was done on this iPad.
-- **9. D2's result says "Red".** Ask what was red, and whether the presses worked after the sleep.
+- **9. D2's result says "Red".** Conversant's highlight is a red-orange in the Default color scheme, so this most likely means Conversant still had the switches after a one-minute sleep. Ken to confirm.
 - **Why not now:** waiting for Ken's go-ahead on 1 and his check of the pointer setting for 2.
 
 ### Apple Switch Control on the iPad: working well with it
