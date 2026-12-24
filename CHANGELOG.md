@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+## Version 0.15.50
+
 ## Version 0.15.49
 
 - **Fixed: "Give me a second" in Practice.** After you chose an option that asks for a moment, the other person stayed silent until you tapped Listen twice. Now they reply the way they do after any other answer.
