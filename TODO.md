@@ -298,6 +298,19 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **What is wanted:** after the next release, the same setup on the iPad, with listening on. If it happens again the highlight should stop at the next press; send a problem report either way, since it will now say what the extra press was and whether the release arrives under another name.
 - **Why not now:** the cause needs a report from the device with the new records.
 
+### Switch interface test plan, Ken's results (2026-12-24, iPad, latest release)
+- **Priority: medium.** Results and five comments are in `Documents/Conversant AAC Switch Interface Test Plan.docx`. Parts A, B, E and F have no failures except B6 (not possible); D4 (a sleep of 15 minutes or more) is marked N/A, so it is not answered.
+- **1. The highlight still runs away, on several occasions, and Select does not stop it (comment on Part C).** Reproduced 2026-12-24 in the real app: when Next's release goes missing the highlight races, and a press of Select chooses while the race carries on (rawDown for switch 2 never calls stopRace). Also, one release that does arrive makes the app trust that switch again, so the next lost release starts another race. **Proposed:** any press of any switch stops a race and does nothing else; after a second lost release in a session, that switch never races again. The code can stop a runaway but not prevent the first one; why releases go missing on the iPad is still unknown. No problem report was sent.
+- **2. After about 7 seconds the iPad hides the pointer, and the next press only brings it back (B3; probably also C2 and the comment on A7).** Try first: iPad Settings > Accessibility > Pointer Control > Automatically Hide Pointer, off. If that cures it, it goes in the setup instructions. If not, have the board nudge the pointer just before a click. Worth watching whether it also ends the lost releases.
+- **3. "Focused Item After Tap" set to "Current Item" is the setting to recommend (F4, Ken's comment).** Three neighboring phrases: 5 presses (Next 2, Select 3) against 17 (Next 10, Select 7) on "First Item". Goes in the iPad User Manual; the press counts in the Switch Control Comparison draft for the SLPs need redoing.
+- **4. Switch Control went into Settings by itself after a moment (F6),** instead of going round the old screen first as in November. Not known whether iPadOS 27 or "Current Item" made the difference: repeat F6 on "First Item". It also bears on the open Apple case.
+- **5. When the options changed, Switch Control's highlight went to the transcript (F5),** a stop that does nothing.
+- **6. No way was found to leave Conversant by switch (B6).** Apple documents a Home action in Switch Control's own menu, under Device. To try in the blue mode.
+- **7. In F7, "Use switches" could be reached only after selecting its section heading.** Conversant's scanning was off then, so this was Switch Control's grouping, not a Conversant region.
+- **8. The microphone question comes back (A3).** Already measured 2026-11-15: allow it in Safari's website settings before adding Conversant to the Home Screen. Ask Ken whether that was done on this iPad.
+- **9. D2's result says "Red".** Ask what was red, and whether the presses worked after the sleep.
+- **Why not now:** waiting for Ken's go-ahead on 1 and his check of the pointer setting for 2.
+
 ### Apple Switch Control on the iPad: working well with it
 - **Priority: medium.**
 - **Raised 2026-11-18 (Ken, testing Switch Control with Conversant on the iPad).** Ken expects most switch users to run Conversant inside the switch system they use for every app (Switch Control on an iPad, Switch Access on Android and Chromebooks), so working well with it comes ahead of more work on Conversant's own scanning. Windows has nothing comparable built in, so Conversant's own scanning still matters there.
