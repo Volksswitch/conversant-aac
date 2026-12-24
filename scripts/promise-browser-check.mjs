@@ -51,7 +51,7 @@ function stubs() {
                 window.__asked.push(messages);
                 text = JSON.stringify({ partner_action: 'QUESTION', turn_status: 'COMPLETE', is_repair_initiator: false,
                     open_question: 'none', offered_options: [], offered_range: null, missing_facts: [], missing_other: [],
-                    heard_uncertain: [], responses: [opt('PREFERRED', 'An iced tea, please.'),
+                    heard_uncertain: messages.at(-1).match(/[a-z]*zz[a-z]*/g) || [], responses: [opt('PREFERRED', 'An iced tea, please.'),
                         opt('DISPREFERRED', 'Give me a second.', true), opt('INITIATIVE', 'What is good here?'), opt('REPAIR', 'Sorry?')] });
             }
             return new Response(JSON.stringify({ content: [{ type: 'text', text }],
@@ -209,6 +209,33 @@ try {
     await end();
     same(await saved(), [...live, 'them: What would you like to eat?', 'me: Give me a second.'],
         'the saved conversation matches, with nothing repeated when it ends on a promise');
+    }),
+    // Words the AI doubts ("zz" ones here) reach the saved turn however the turn ends,
+    // and the report counts them. They were lost from 0.8.3 to 0.15.48.
+    conversation('Doubted words', true, async ({ page, same, pick, listen, hear, end }) => {
+        await listen();
+        await hear('Do you want a fizzle?');
+        await pick('An iced tea');
+        await hear('Large or bizzle?');
+        await page.click('#pardonBtn');
+        await pace(1500);
+        await hear('Large or small?');
+        await page.evaluate(() => [...document.querySelectorAll('#expressPanel .ep-btn')].find((b) => b.textContent.trim() === 'Yes').click());
+        await pace(1500);
+        await hear('Any sizzle with that?');
+        await end();
+        const got = await page.evaluate(async () => {
+            const storage = await import('/js/storage.js');
+            const { summarize } = await import('/js/usage-summary.js');
+            const logs = await storage.listConversationLogs();
+            const turns = logs.flatMap((l) => l.data.exchanges).filter((e) => e.role === 'partner');
+            const h = summarize(logs).hearing;
+            return { turns: turns.map((e) => [e.rawTranscript, e.uncertain, e.uncertainChecked]), report: [h.turns, h.flagged, h.flaggedWords] };
+        });
+        same(got.turns, [['Do you want a fizzle?', ['fizzle'], true], ['Large or bizzle?', ['bizzle'], true],
+            ['Large or small?', [], true], ['Any sizzle with that?', ['sizzle'], true]],
+        'kept after a card, "ask them to repeat", an Express phrase and End conversation');
+        same(got.report, [4, 3, 3], 'and the report counts them');
     }),
     ]);
 } finally {

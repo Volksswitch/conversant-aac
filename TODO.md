@@ -99,14 +99,6 @@ the high and medium entries; update it whenever a priority changes or an entry c
   - Check that OpenAI, Google Cloud and ElevenLabs hearing are really used where hearing must be paid for
   - Sounds like me: what the October 6 2026 evaluation left to do
 
-### Reports always say the app doubted none of the other person's words
-
-- **Priority: Medium**
-- **Raised:** 2026-12-24 - found while fixing "Give me a second" in Practice.
-- **What is wrong:** the AI names the words it thinks were misheard, but every path that records a reply empties that list just before saving it (`currentPartnerUncertain` in app.js, cleared above each `commitExchange` call). So "How well it heard them" in reports reads 0% for these conversations whatever happened.
-- **What is wanted:** keep the list with the reply being recorded, and a test that a doubted word reaches the saved conversation. Find out which release started it, so older figures can be read correctly.
-- **Why not now:** separate from the fix it was found in. It affects only our figures, not what testers see.
-
 ### The Beta page promises testers credit on the About tab
 - **Priority: medium.** When the beta ends.
 - **Raised 2026-12-19, during "sync docs" for the web pages.** The Beta sign-up page lists, under "What testers get": "Recognized as a contributor on the About tab when it goes public." Nothing in the app, the Beta Test Plan or the beta record backs this: the About tab has no list of contributors, and there's no record of which testers want to be named.

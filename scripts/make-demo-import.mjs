@@ -518,7 +518,7 @@ function buildConversations(peopleByName, placesByName) {
                     // to rewrite what the recognizer heard was removed, and the field is
                     // kept because every reader of an older conversation expects it.
                     cleanedTranscript: raw,
-                    uncertain: opts.uncertain || [],
+                    uncertain: opts.uncertain || [], uncertainChecked: true,
                     partner: partnerStamp,
                     place: placeStamp,
                     stt: conv.practice ? null : 'browser',

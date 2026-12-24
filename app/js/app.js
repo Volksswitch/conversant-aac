@@ -176,8 +176,13 @@ let lastIngestedPartnerText = '';
  *
  * Overwritten rather than accumulated: each pause re-sends the FULLER utterance, so
  * the latest answer is about the whole turn and the earlier ones are about fragments
- * of it. Cleared wherever currentPartnerText is. */
-let currentPartnerUncertain = [];
+ * of it. null = the AI has not checked this turn, which is not the same as an empty
+ * list: it checked and doubted nothing.
+ *
+ * (!) TAKEN AND CLEARED BY commitExchange, NEVER BY ITS CALLERS. Every caller used to
+ * empty it beside currentPartnerText, before the commit read it, so from 0.8.3 to
+ * 0.15.48 no real conversation recorded a doubted word (found December 24 2026). */
+let currentPartnerUncertain = null;
 // The alternatives the partner has on the table right now ("mild","moderate",
 // "severe") — from the classification's offered_options. They fill the Express
 // Panel's reserved choice cells so the user can ask for the full four-response
@@ -484,7 +489,7 @@ function fileTurnAtPromise(promise, heardAtTap) {
         conversationHistory[pendingPartnerHistoryIdx].text = before;
     }
     logSpokenUserTurn(promise, before);
-    finalizePendingPartnerTurn(currentPartnerUncertain);
+    finalizePendingPartnerTurn();
     pendingPartnerHistoryIdx = -1;
     promotedPartnerPrefix = '';
     filedPartnerText = heardAtTap;
@@ -550,9 +555,11 @@ function placePartnerTurn(raw) {
 // Finalize the storage-side pending partner turn as-is (raw = cleaned, no AI
 // round-trip), so a later interim can't re-open and append to it. Used by Pardon,
 // where the partner's re-speak must start a fresh turn.
-function finalizePendingPartnerTurn(uncertain = []) {
+function finalizePendingPartnerTurn() {
+    const uncertain = currentPartnerUncertain;
+    currentPartnerUncertain = null;
     const h = storage.detachPendingPartnerTurn();
-    if (h) storage.finalizePartnerTurn(h, { rawTranscript: h.rawTranscript, cleanedTranscript: h.rawTranscript, partner: partnerStamp(), uncertain });
+    if (h) storage.finalizePartnerTurn(h, { rawTranscript: h.rawTranscript, cleanedTranscript: h.rawTranscript, partner: partnerStamp(), place: placeStamp(), uncertain });
 }
 
 /* "Don't save" mid-conversation deletes the WHOLE conversation, not just what follows
@@ -3042,7 +3049,7 @@ function startFreshListening(opts = {}) {
     noteConversationStarted();
     currentPartnerText = '';
     lastIngestedPartnerText = '';
-    currentPartnerUncertain = [];
+    currentPartnerUncertain = null;
     // Last turn's choices are gone, unless the user only asked about them and still owes
     // the answer (Ken, December 2 2026) - then the buttons stay while the partner explains.
     showOwedChoices();
@@ -3526,7 +3533,7 @@ async function generateOptions(partnerText) {
         // best understands it either way) and nothing is shown to the user yet. Its
         // job for now is to say how well the microphone is doing -- see the note in
         // usage-summary on what this measure can and cannot see.
-        currentPartnerUncertain = Array.isArray(result.heardUncertain) ? result.heardUncertain : [];
+        currentPartnerUncertain = Array.isArray(result.heardUncertain) ? result.heardUncertain : null;
 
         // Record facts the model lacked — drives the questionnaire's "suggested
         // next." Open gaps only; recordGaps drops answered/declined keys.
@@ -3643,7 +3650,6 @@ async function handleAnswerCard(response, index) {
     const raw = heardPartnerText();
     if (!practiceMode) { stt.stopListening(); stt.resetTranscript(); }
     currentPartnerText = '';
-    currentPartnerUncertain = [];
     engine.selectResponse(response);
     ui.showEngineState(engine.getSnapshot());
     answerPlay = { index, text: response.text, sentences: qs.splitSentences(response.text), next: 0,
@@ -3829,7 +3835,6 @@ async function handleResponseSelected(response, index) {
         stt.resetTranscript();
     }
     currentPartnerText = '';
-    currentPartnerUncertain = [];
 
     ui.setStatus('Speaking...');
     if (wasOpener) relockLayoutForConversation();
@@ -3902,7 +3907,7 @@ function offerClosings() {
     // rule already in force. (Ken, August 7 2026.)
     if (!practiceMode && manualListenArmed && autoResumeOn()) {
         currentPartnerText = '';
-        currentPartnerUncertain = [];
+        currentPartnerUncertain = null;
         generationToken++;
         ui.setLiveTranscript('');
         ui.setTranscriptState('idle');
@@ -4024,7 +4029,6 @@ async function handleRepairOfSelf(response, index = -1) {
     const raw = heardPartnerText();
     if (!practiceMode) stt.resetTranscript();
     currentPartnerText = '';
-    currentPartnerUncertain = [];
 
     // The card was taken: same bookkeeping as any other card, so the offer closes as
     // 'card' and the REPAIR choice reaches the category counts (CR-023).
@@ -4079,6 +4083,8 @@ function spokenFormFor(displayText, spokenOverride) {
 async function commitExchange(heard, userText, index, opts = {}) {
     const raw = newPartnerWords(heard);   // not what a promise already filed
     filedPartnerText = '';
+    const uncertain = currentPartnerUncertain;
+    currentPartnerUncertain = null;
     const chosenFrom = opts.chosenFrom || null;
     const { spokenText = null, decideMs = null } = opts;
     // The user has taken the floor, so the partner's turn — and any choices it put
@@ -4157,7 +4163,6 @@ async function commitExchange(heard, userText, index, opts = {}) {
         // position, without one it is appended and must land before the user's turn.
         const stamp = partnerStamp();
         const placeAt = placeStamp();
-        const uncertain = currentPartnerUncertain;
         const partnerHandle = storage.detachPendingPartnerTurn();
         (async () => {
             await storage.finalizePartnerTurn(partnerHandle, {
@@ -4694,6 +4699,8 @@ async function terminateConversation() {
     const pendingRaw = newPartnerWords(heardPartnerText());   // not what a promise already filed
     filedPartnerText = '';
     const pendingStamp = partnerStamp();
+    const pendingPlace = placeStamp();
+    const pendingUncertain = currentPartnerUncertain;
     // stopListening() deliberately keeps accumulatedText (it survives restarts across
     // silences), so discard the partner's captured speech explicitly now that we've
     // grabbed it — otherwise it would leak into the next conversation: heardPartnerText()
@@ -4702,7 +4709,7 @@ async function terminateConversation() {
     stt.resetTranscript();
     generationToken++;                 // invalidate any in-flight generation
     currentPartnerText = '';
-    currentPartnerUncertain = [];
+    currentPartnerUncertain = null;
     setOfferedChoices([]);
     setOfferedRange(null);
     clearTurnSteering();
@@ -4730,7 +4737,8 @@ async function terminateConversation() {
     const pendingHandle = storage.detachPendingPartnerTurn();
     const finalRaw = pendingRaw || (pendingHandle ? pendingHandle.rawTranscript : '');
     if (finalRaw) {
-        await storage.finalizePartnerTurn(pendingHandle, { rawTranscript: finalRaw, cleanedTranscript: finalRaw, partner: pendingStamp });
+        await storage.finalizePartnerTurn(pendingHandle, { rawTranscript: finalRaw, cleanedTranscript: finalRaw, partner: pendingStamp,
+            place: pendingPlace, uncertain: pendingUncertain });
     }
     // Let this conversation's last writes land before its log is dropped (CR-001).
     // Capped, so a write that never settles cannot leave End conversation hanging;
@@ -5285,7 +5293,7 @@ async function handlePardon() {
     finalizePendingPartnerTurn();
     stt.resetTranscript();
     currentPartnerText = '';
-    currentPartnerUncertain = [];
+    currentPartnerUncertain = null;
     pendingPartnerHistoryIdx = -1;
     filedPartnerText = '';
     ui.setTranscriptState('idle');
@@ -5844,7 +5852,6 @@ async function speakAsUserTurn(historyText, spokenText = historyText, source = '
     // old words onto whatever they said next (CR-003). Same as handleResponseSelected.
     if (!practiceMode) stt.resetTranscript();
     currentPartnerText = '';
-    currentPartnerUncertain = [];
 
     ui.setStatus('Speaking...');
     // At a talk the answers stay on screen until Listen is tapped (Ken, November 8 2026),
@@ -7876,7 +7883,6 @@ async function playAudioTurn(item, inherit = null) {
     // It played, so the user has taken the floor exactly as a spoken phrase does
     // (the bookkeeping for the tap was done before the sound started).
     currentPartnerText = '';
-    currentPartnerUncertain = [];
     clearPalette();
 
     const text = expressAudio.transcriptText(item);

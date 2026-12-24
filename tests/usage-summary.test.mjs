@@ -365,10 +365,10 @@ const heard = (iso, raw, extra = {}) => ({
 
 test('hearing: turns carrying a doubted word are counted, as turns and as words', () => {
     const s = summarize([conv('a', [
-        heard('2026-08-27T10:00:00Z', 'i can make it on saturday', { uncertain: ['can'] }),
-        heard('2026-08-27T10:01:00Z', 'that sounds good to me', { uncertain: [] }),
-        heard('2026-08-27T10:02:00Z', 'see you at four', { uncertain: [] }),
-        heard('2026-08-27T10:03:00Z', 'ill bring the tuesday papers', { uncertain: ['tuesday'] }),
+        heard('2026-08-27T10:00:00Z', 'i can make it on saturday', { uncertain: ['can'], uncertainChecked: true }),
+        heard('2026-08-27T10:01:00Z', 'that sounds good to me', { uncertain: [], uncertainChecked: true }),
+        heard('2026-08-27T10:02:00Z', 'see you at four', { uncertain: [], uncertainChecked: true }),
+        heard('2026-08-27T10:03:00Z', 'ill bring the tuesday papers', { uncertain: ['tuesday'], uncertainChecked: true }),
     ])]);
     assert.equal(s.hearing.turns, 4);
     assert.equal(s.hearing.flagged, 2);
@@ -382,7 +382,8 @@ test('hearing: a turn recorded before this existed is not counted as clean', () 
     // whole history of older conversations as perfectly heard.
     const s = summarize([conv('a', [
         heard('2026-08-27T10:00:00Z', 'no field here'),
-        heard('2026-08-27T10:01:00Z', 'this one has one', { uncertain: [] }),
+        heard('2026-08-27T10:00:30Z', 'saved empty whatever the AI said', { uncertain: [] }),
+        heard('2026-08-27T10:01:00Z', 'this one has one', { uncertain: [], uncertainChecked: true }),
     ])]);
     assert.equal(s.hearing.recorded, 1);
     assert.equal(s.hearing.turns, 1);
@@ -390,7 +391,7 @@ test('hearing: a turn recorded before this existed is not counted as clean', () 
 
 test('hearing: read per person and per place, worst first', () => {
     const withWho = (iso, raw, who, where, unc) =>
-        heard(iso, raw, { uncertain: unc, partner: { label: who }, place: { label: where } });
+        heard(iso, raw, { uncertain: unc, uncertainChecked: true, partner: { label: who }, place: { label: where } });
     const s = summarize([conv('a', [
         withWho('2026-08-27T10:00:00Z', 'one two three', 'Mom', 'The cafe', ['two']),
         withWho('2026-08-27T10:01:00Z', 'four five six', 'Mom', 'The cafe', ['five']),
@@ -411,7 +412,7 @@ test('hearing: read per person and per place, worst first', () => {
 
 test('hearing: a setting with too few turns is left out rather than shown at 100%', () => {
     const s = summarize([conv('a', [
-        heard('2026-08-27T10:00:00Z', 'one bad turn', { uncertain: ['bad'], partner: { label: 'Stranger' } }),
+        heard('2026-08-27T10:00:00Z', 'one bad turn', { uncertain: ['bad'], uncertainChecked: true, partner: { label: 'Stranger' } }),
     ])]);
     assert.equal(s.hearingByPartner.Stranger.turns, 1, 'still counted in the data');
     // Scoped to the hearing breakdown: the name legitimately appears elsewhere in the
@@ -421,7 +422,7 @@ test('hearing: a setting with too few turns is left out rather than shown at 100
 });
 
 test('hearing: the report says out loud that it is a floor', () => {
-    const s = summarize([conv('a', [heard('2026-08-27T10:00:00Z', 'hello there', { uncertain: [] })])]);
+    const s = summarize([conv('a', [heard('2026-08-27T10:00:00Z', 'hello there', { uncertain: [], uncertainChecked: true })])]);
     // ⚠ The measure is blind to any mishearing that leaves an ordinary sentence, which
     // is the class that matters most. Printed as an absolute it would be believed.
     assert.match(formatSummary(s), /Treat this as a floor/);
@@ -431,7 +432,7 @@ test('⚠ the summary carries COUNTS ONLY — no doubted word can ride the weekl
     // A doubted word IS a word the partner said, and summarize()'s whole return value
     // is sent verbatim in the weekly report.
     const s = summarize([conv('a', [
-        heard('2026-08-27T10:00:00Z', 'zarquon frobnitz reticulated', { uncertain: ['frobnitz'] }),
+        heard('2026-08-27T10:00:00Z', 'zarquon frobnitz reticulated', { uncertain: ['frobnitz'], uncertainChecked: true }),
         user('2026-08-27T10:00:05Z', { selectedText: 'plugh xyzzy' }),
     ])]);
     const dumped = JSON.stringify(s).toLowerCase();
@@ -463,7 +464,7 @@ test('a context entry alone does not count a partner or a conversation', () => {
 test('a partner named "__proto__" is counted as a name, not written onto every object', () => {
     const log = { started: '2026-10-01T12:00:00Z', exchanges: [
         { role: 'partner', timestamp: '2026-10-01T12:00:01Z', rawTranscript: 'hello there friend',
-          partner: { label: '__proto__' }, uncertain: [] },
+          partner: { label: '__proto__' }, uncertain: [], uncertainChecked: true },
     ] };
     const s = summarize([{ id: 'c1', data: log }]);
     assert.equal(({}).turns, undefined, 'Object.prototype untouched');

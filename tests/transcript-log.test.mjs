@@ -177,3 +177,13 @@ test('revisions: existing readers are unaffected', () => {
     assert.equal(ex[0].rawTranscript, 'a b');
     assert.equal(ex[0].cleanedTranscript, 'A b.');
 });
+
+test('a turn says whether the AI checked it for misheard words', () => {
+    const ex = [];
+    assert.equal(finalizePartner(ex, null, { rawTranscript: 'a', cleanedTranscript: 'a' }).uncertainChecked, undefined, 'never checked');
+    const clean = finalizePartner(ex, null, { rawTranscript: 'b', cleanedTranscript: 'b', uncertain: [] });
+    assert.deepEqual([clean.uncertain, clean.uncertainChecked], [[], true], 'checked, nothing doubted');
+    const pending = upsertPartnerInterim(ex, null, { rawTranscript: 'c d', timestamp: 't' });
+    finalizePartner(ex, pending, { rawTranscript: 'c d', cleanedTranscript: 'c d', uncertain: ['d'] });
+    assert.deepEqual([pending.uncertain, pending.uncertainChecked], [['d'], true]);
+});

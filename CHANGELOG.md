@@ -28,6 +28,7 @@ forgetting to tag one is only ever noise, never silence.
 
 - **Fixed: "Give me a second" in Practice.** After you chose an option that asks for a moment, the other person stayed silent until you tapped Listen twice. Now they reply the way they do after any other answer.
 - **What the other person says after you ask for a moment now appears on its own line, below yours.** It used to be added to the end of their earlier line. The saved conversation is fixed too.
+- **Fixed: "How well it heard them" in your usage summary** (Settings, Troubleshooting) always said no words were in doubt. It now starts fresh and counts only conversations from this version on, leaving out Practice.
 
 ## Version 0.15.48
 

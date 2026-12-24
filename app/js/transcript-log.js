@@ -105,12 +105,16 @@ export function upsertPartnerInterim(exchanges, pending, { rawTranscript, partne
  * `place` joins `partner` here: the situation was already stamped on the user's side
  * of an exchange, and the partner's side is the half that says how well they were
  * heard, so it is the half a per-room reading has to come from. */
-export function finalizePartner(exchanges, handle, { rawTranscript, cleanedTranscript, partner = null, place = null, stt = null, uncertain = [], timestamp }) {
+export function finalizePartner(exchanges, handle, { rawTranscript, cleanedTranscript, partner = null, place = null, stt = null, uncertain = null, timestamp }) {
+    // Set only when the AI really checked the turn. Turns saved before December 24 2026
+    // carry an empty `uncertain` whatever the AI said, so the list alone proves nothing.
+    const checked = Array.isArray(uncertain);
     const flagged = Array.isArray(uncertain) ? uncertain.filter((w) => typeof w === 'string' && w.trim()) : [];
     if (handle) {
         handle.rawTranscript = rawTranscript;
         handle.cleanedTranscript = cleanedTranscript;
         handle.uncertain = flagged;
+        if (checked) handle.uncertainChecked = true;
         pushRevision(handle, rawTranscript, timestamp);
         if (partner) handle.partner = partner;
         if (place) handle.place = place;
@@ -127,6 +131,7 @@ export function finalizePartner(exchanges, handle, { rawTranscript, cleanedTrans
         place,
         stt,
     };
+    if (checked) turn.uncertainChecked = true;
     exchanges.push(turn);
     return turn;
 }

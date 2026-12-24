@@ -274,12 +274,13 @@ export function summarize(logs) {
                 // August 2026, and the single biggest influence on how accurate that
                 // line is — so every other number can be read separately for the two
                 // instead of averaging two different products together.
-                // How well was this turn heard? Only turns that carry the field at
-                // all are counted: it has only been recorded since August 27 2026, and
-                // treating an older turn as "nothing doubted" would quietly report the
-                // whole history as clean.
+                // How well was this turn heard? Only turns the AI is known to have
+                // checked are counted. Until December 24 2026 every turn was saved as
+                // "nothing doubted" whatever the AI said, and counting those would
+                // report the whole history as clean. Practice is left out: the app
+                // wrote those lines itself, so nothing was heard.
                 const rec = e.stt || '(not recorded)';
-                if (Array.isArray(e.uncertain)) {
+                if (e.uncertainChecked === true && !practice) {
                     out.hearing.recorded++;
                     addHearing(out.hearing, e);
                     // The two breakdowns Ken asked for. A turn with no partner or no

@@ -1,7 +1,7 @@
 {
   "kind": "conversant-aac-backup",
   "packageVersion": 3,
-  "appVersion": "0.11.2",
+  "appVersion": "0.15.49",
   "exportedAt": "2026-09-12T14:00:00.000Z",
   "device": {
     "os": "demo",
@@ -1200,13 +1200,13 @@
           "I've got to run soon."
         ],
         "closings": [
-          "Bye!",
-          "Take care!",
-          "See you later!",
+          "Bye.",
+          "Take care.",
+          "See you later.",
           "Let's talk again soon.",
-          "Have a good day!",
-          "Talk soon!",
-          "Goodbye!",
+          "Have a good day.",
+          "Talk soon.",
+          "Goodbye.",
           "Catch you later."
         ],
         "pardon": [
@@ -1258,13 +1258,13 @@
       "closings": [
         "Later.",
         "See ya.",
-        "Bye!",
-        "Take care!",
-        "See you later!",
+        "Bye.",
+        "Take care.",
+        "See you later.",
         "Let's talk again soon.",
-        "Have a good day!",
-        "Talk soon!",
-        "Goodbye!",
+        "Have a good day.",
+        "Talk soon.",
+        "Goodbye.",
         "Catch you later."
       ],
       "pardon": [
@@ -1771,7 +1771,7 @@
         },
         "affect-coffee": {
           "verdict": "chose",
-          "choice": "Oh, lovely. Thanks.",
+          "choice": "Oh, great. Thanks.",
           "at": "2026-08-22T21:00:00.000Z"
         },
         "affect-finished": {
@@ -1786,7 +1786,7 @@
         },
         "floor-trip": {
           "verdict": "chose",
-          "choice": "Oh, whereabouts?",
+          "choice": "Oh, where to?",
           "at": "2026-08-30T18:00:00.000Z"
         },
         "floor-decision": {
@@ -1841,7 +1841,7 @@
         },
         "levity-late": {
           "verdict": "chose",
-          "choice": "It's fine. I was starting to plan my escape, mind you.",
+          "choice": "It's fine. I was starting to plan my escape, though.",
           "at": "2026-08-29T00:00:00.000Z"
         }
       },
@@ -1920,6 +1920,7 @@
             "rawTranscript": "Morning. Did you sleep any better last night?",
             "cleanedTranscript": "Morning. Did you sleep any better last night?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -2005,6 +2006,7 @@
             "rawTranscript": "Oh no. Do you want to skip swim today?",
             "cleanedTranscript": "Oh no. Do you want to skip swim today?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -2080,6 +2082,7 @@
             "rawTranscript": "Okay. Eat something before you go, please.",
             "cleanedTranscript": "Okay. Eat something before you go, please.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -2158,6 +2161,7 @@
             "rawTranscript": "You watching this? They are going for it on fourth down.",
             "cleanedTranscript": "You watching this? They are going for it on fourth down.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ray",
               "label": "Dad"
@@ -2233,6 +2237,7 @@
             "rawTranscript": "They made it!",
             "cleanedTranscript": "They made it!",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ray",
               "label": "Dad"
@@ -2311,6 +2316,7 @@
             "rawTranscript": "okay that last race was",
             "cleanedTranscript": "okay that last race was",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -2356,6 +2362,7 @@
             "rawTranscript": "okay that last race was completely rigged you know that right",
             "cleanedTranscript": "okay that last race was completely rigged you know that right",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -2473,6 +2480,7 @@
             "rawTranscript": "wow. okay. rematch then, but you are picking Rainbow Road",
             "cleanedTranscript": "wow. okay. rematch then, but you are picking Rainbow Road",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -2580,6 +2588,7 @@
             "rawTranscript": "told you. rigged",
             "cleanedTranscript": "told you. rigged",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -2658,6 +2667,7 @@
             "rawTranscript": "Chair is charged. Do you have everything?",
             "cleanedTranscript": "Chair is charged. Do you have everything?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -2733,6 +2743,7 @@
             "rawTranscript": "Sofia had it. It is in your bag.",
             "cleanedTranscript": "Sofia had it. It is in your bag.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -2885,6 +2896,7 @@
             "rawTranscript": "Three things came in for you. The new Spider-Man, the Ms. Marvel annual, and that Daredevil trade you asked about. Which do you want today?",
             "cleanedTranscript": "Three things came in for you. The new Spider-Man, the Ms. Marvel annual, and that Daredevil trade you asked about. Which do you want today?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ramon",
               "label": "Ramon"
@@ -3014,6 +3026,7 @@
             "rawTranscript": "Course you can. Your mom already told me to do that.",
             "cleanedTranscript": "Course you can. Your mom already told me to do that.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ramon",
               "label": "Ramon"
@@ -3101,6 +3114,7 @@
             "rawTranscript": "Same time next week?",
             "cleanedTranscript": "Same time next week?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ramon",
               "label": "Ramon"
@@ -3296,6 +3310,7 @@
             "rawTranscript": "Mijo! Ay, que bueno. Sientate, sientate. You are too thin.",
             "cleanedTranscript": "Mijo! Ay, que bueno. Sientate, sientate. You are too thin.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-rosa",
               "label": "Abuela"
@@ -3393,6 +3408,7 @@
             "rawTranscript": "Bueno. And school? How is school going for you this year?",
             "cleanedTranscript": "Bueno. And school? How is school going for you this year?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-rosa",
               "label": "Abuela"
@@ -3500,6 +3516,7 @@
             "rawTranscript": "English! Your mother told me. She said your teacher likes you.",
             "cleanedTranscript": "English! Your mother told me. She said your teacher likes you.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-rosa",
               "label": "Abuela"
@@ -3587,6 +3604,7 @@
             "rawTranscript": "An A! No, she did not tell me that. Marcos, that is wonderful.",
             "cleanedTranscript": "An A! No, she did not tell me that. Marcos, that is wonderful.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-rosa",
               "label": "Abuela"
@@ -3674,6 +3692,7 @@
             "rawTranscript": "Okay, mijo. Go, go. Your mother is waiting in the car.",
             "cleanedTranscript": "Okay, mijo. Go, go. Your mother is waiting in the car.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-rosa",
               "label": "Abuela"
@@ -3863,6 +3882,7 @@
             "rawTranscript": "There he is. Same as last week?",
             "cleanedTranscript": "There he is. Same as last week?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-coach-bea",
               "label": "Bea"
@@ -3913,6 +3933,7 @@
             "rawTranscript": "Eight lengths and then we talk about the relay. Ready?",
             "cleanedTranscript": "Eight lengths and then we talk about the relay. Ready?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-coach-bea",
               "label": "Bea"
@@ -3963,6 +3984,7 @@
             "rawTranscript": "That was nine, not eight. You showing off?",
             "cleanedTranscript": "That was nine, not eight. You showing off?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-coach-bea",
               "label": "Bea"
@@ -4044,6 +4066,7 @@
             "rawTranscript": "Good. I want you on the relay in October. Think about it.",
             "cleanedTranscript": "Good. I want you on the relay in October. Think about it.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-coach-bea",
               "label": "Bea"
@@ -4125,6 +4148,7 @@
             "rawTranscript": "You, Marissa, and two from the Tuesday group. Same time, extra half hour.",
             "cleanedTranscript": "You, Marissa, and two from the Tuesday group. Same time, extra half hour.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-coach-bea",
               "label": "Bea"
@@ -4249,6 +4273,7 @@
             "rawTranscript": "Marc, I wanted to talk to you about the essay. Do you have a minute before the bell?",
             "cleanedTranscript": "Marc, I wanted to talk to you about the essay. Do you have a minute before the bell?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ms-whitaker",
               "label": "Ms. Whitaker"
@@ -4346,6 +4371,7 @@
             "rawTranscript": "It was the strongest one in the class. I want to enter it in the district competition, if you are willing.",
             "cleanedTranscript": "It was the strongest one in the class. I want to enter it in the district competition, if you are willing.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ms-whitaker",
               "label": "Ms. Whitaker"
@@ -4443,6 +4469,7 @@
             "rawTranscript": "Nothing. I submit it, and we hear back in October.",
             "cleanedTranscript": "Nothing. I submit it, and we hear back in October.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-ms-whitaker",
               "label": "Ms. Whitaker"
@@ -4578,6 +4605,7 @@
             "rawTranscript": "Good afternoon. So how has the left side been since we changed the dose?",
             "cleanedTranscript": "Good afternoon. So how has the left side been since we changed the dose?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-dr-aldrich",
               "label": "Dr. Aldrich"
@@ -4680,6 +4708,7 @@
             "rawTranscript": "And the pain with it - would you say mild, moderate, or severe?",
             "cleanedTranscript": "And the pain with it - would you say mild, moderate, or severe?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-dr-aldrich",
               "label": "Dr. Aldrich"
@@ -4782,6 +4811,7 @@
             "rawTranscript": "That is useful, thank you. Can you show me how far you can turn it?",
             "cleanedTranscript": "That is useful, thank you. Can you show me how far you can turn it?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-dr-aldrich",
               "label": "Dr. Aldrich"
@@ -4803,7 +4833,7 @@
             "role": "error",
             "context": "generateResponses",
             "message": "API error 429: rate_limit_error",
-            "version": "0.11.2"
+            "version": "0.15.49"
           },
           {
             "timestamp": "2026-09-03T19:05:38.500Z",
@@ -4913,6 +4943,7 @@
             "rawTranscript": "Okay. Mom, has he been doing the stretches at home?",
             "cleanedTranscript": "Okay. Mom, has he been doing the stretches at home?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-dr-aldrich",
               "label": "Dr. Aldrich"
@@ -5015,6 +5046,7 @@
             "rawTranscript": "You are absolutely right, I apologize. Every day except Sunday, noted.",
             "cleanedTranscript": "You are absolutely right, I apologize. Every day except Sunday, noted.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-dr-aldrich",
               "label": "Dr. Aldrich"
@@ -5141,6 +5173,7 @@
             "rawTranscript": "you going to the thing saturday",
             "cleanedTranscript": "you going to the thing saturday",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -5216,6 +5249,7 @@
             "rawTranscript": "after that. aisha is having people over",
             "cleanedTranscript": "after that. aisha is having people over",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -5291,6 +5325,7 @@
             "rawTranscript": "yeah her basement door is flat. i checked",
             "cleanedTranscript": "yeah her basement door is flat. i checked",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-devon",
               "label": "Devon"
@@ -5395,6 +5430,7 @@
             "rawTranscript": "Hi there, what can I get started for you?",
             "cleanedTranscript": "Hi there, what can I get started for you?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": null,
               "label": "Practice: Ordering at a coffee shop"
@@ -5470,6 +5506,7 @@
             "rawTranscript": "Any size preference? We have small, medium, and large.",
             "cleanedTranscript": "Any size preference? We have small, medium, and large.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": null,
               "label": "Practice: Ordering at a coffee shop"
@@ -5545,6 +5582,7 @@
             "rawTranscript": "Large hot chocolate. Can I get a name for the cup?",
             "cleanedTranscript": "Large hot chocolate. Can I get a name for the cup?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": null,
               "label": "Practice: Ordering at a coffee shop"
@@ -5652,6 +5690,7 @@
             "rawTranscript": "Ha. Fair enough. That will be right out.",
             "cleanedTranscript": "Ha. Fair enough. That will be right out.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": null,
               "label": "Practice: Ordering at a coffee shop"
@@ -5756,6 +5795,7 @@
             "rawTranscript": "Devon said you were coming. I am really glad.",
             "cleanedTranscript": "Devon said you were coming. I am really glad.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-aisha",
               "label": "Aisha"
@@ -5831,6 +5871,7 @@
             "rawTranscript": "Of course. Is there anything else you need me to sort out?",
             "cleanedTranscript": "Of course. Is there anything else you need me to sort out?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-aisha",
               "label": "Aisha"
@@ -5906,6 +5947,7 @@
             "rawTranscript": "Easy. Done.",
             "cleanedTranscript": "Easy. Done.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-aisha",
               "label": "Aisha"
@@ -5967,6 +6009,7 @@
             "uncertain": [
               "uh"
             ],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-west-high-school",
@@ -6058,6 +6101,7 @@
             "rawTranscript": "oh sorry. uh chemistry. you?",
             "cleanedTranscript": "oh sorry. uh chemistry. you?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-west-high-school",
@@ -6139,6 +6183,7 @@
             "rawTranscript": "she is supposed to be good right",
             "cleanedTranscript": "she is supposed to be good right",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-west-high-school",
@@ -6184,6 +6229,7 @@
             "rawTranscript": "she is supposed to be good right my sister had her and said she was pretty strict though",
             "cleanedTranscript": "she is supposed to be good right my sister had her and said she was pretty strict though",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-west-high-school",
@@ -6265,6 +6311,7 @@
             "rawTranscript": "cool. i am Owen by the way",
             "cleanedTranscript": "cool. i am Owen by the way",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-west-high-school",
@@ -6386,6 +6433,7 @@
             "rawTranscript": "What can I get you?",
             "cleanedTranscript": "What can I get you?",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-gino-s-pizza",
@@ -6477,6 +6525,7 @@
             "rawTranscript": "Two slices for the price of one today if you want.",
             "cleanedTranscript": "Two slices for the price of one today if you want.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-gino-s-pizza",
@@ -6558,6 +6607,7 @@
             "rawTranscript": "Sure thing. Five eighty.",
             "cleanedTranscript": "Sure thing. Five eighty.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": null,
             "place": {
               "id": "pl-gino-s-pizza",
@@ -6642,6 +6692,7 @@
             "rawTranscript": "mom says you have to let me use the tv",
             "cleanedTranscript": "mom says you have to let me use the tv",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"
@@ -6717,6 +6768,7 @@
             "rawTranscript": "okay she did not but I asked first",
             "cleanedTranscript": "okay she did not but I asked first",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"
@@ -6792,6 +6844,7 @@
             "rawTranscript": "deal",
             "cleanedTranscript": "deal",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"
@@ -6870,6 +6923,7 @@
             "rawTranscript": "Ms. Whitaker emailed me about the competition. You did not tell me.",
             "cleanedTranscript": "Ms. Whitaker emailed me about the competition. You did not tell me.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -6955,6 +7009,7 @@
             "rawTranscript": "Marc. It was the best one in the class.",
             "cleanedTranscript": "Marc. It was the best one in the class.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -7030,6 +7085,7 @@
             "rawTranscript": "I would love to. Send it to me.",
             "cleanedTranscript": "I would love to. Send it to me.",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-elena",
               "label": "Mom"
@@ -7110,6 +7166,7 @@
             "uncertain": [
               "charger"
             ],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"
@@ -7180,6 +7237,7 @@
             "rawTranscript": "my charger. did you take it",
             "cleanedTranscript": "my charger. did you take it",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"
@@ -7255,6 +7313,7 @@
             "rawTranscript": "I knew it. You always do this",
             "cleanedTranscript": "I knew it. You always do this",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"
@@ -7330,6 +7389,7 @@
             "rawTranscript": "whatever. mom says come eat",
             "cleanedTranscript": "whatever. mom says come eat",
             "uncertain": [],
+            "uncertainChecked": true,
             "partner": {
               "id": "p-sofia",
               "label": "Sof"

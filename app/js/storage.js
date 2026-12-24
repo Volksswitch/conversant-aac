@@ -3541,7 +3541,7 @@ export function detachPendingPartnerTurn() {
 // (keeping its position, before the user's turn); if null, a fresh finalized
 // partner entry is appended (an interruption captured before any pause was
 // written). Creates the log lazily if needed.
-export async function finalizePartnerTurn(handle, { rawTranscript, cleanedTranscript, partner = null, place = null, uncertain = [] }) {
+export async function finalizePartnerTurn(handle, { rawTranscript, cleanedTranscript, partner = null, place = null, uncertain = null }) {
     if (!conversationSaving) return; // private conversation — nothing is written
     if (handle && taintedTurns.has(handle)) return;            // CR-214
     if (!handle && skipNullFinalize) { skipNullFinalize = false; return; }
