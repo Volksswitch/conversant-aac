@@ -559,11 +559,11 @@ the high and medium entries; update it whenever a priority changes or an entry c
 - **Priority: medium.**
 - **Raised 2026-12-24 (Ken: "I'd like to add iPhone to our list of supported devices").** The plan is `Documents/Conversant AAC iPhone Test Plan.docx`, with a Result column. The failures seen so far are in the next entry; Parts B and C retest them.
 - **What is wanted, in order:**
-  1. Ken runs the plan, ideally on two phones, and sends a problem report at each failure.
+  1. Ken runs the plan (one person, one phone) and sends a problem report at each failure. It asks what the other supported devices were asked (Ken, 2026-12-24): no Bluetooth, phone calls or overnight run.
   2. Ken decides whether an iPhone user is told to use the phone's own hearing or a paid service. On November 8 he chose paid; on November 26 the phone's own hearing worked well in one conversation.
   3. If it passes, the documents: the three User Manuals and the ATIA questions document say "iPhone: not supported", and iPhone users need instructions, in their own manual or shared with the iPad's. Check the website's device lists too.
   4. Wording in the app: the message for a device too old to save files says "this iPad" and "iPadOS" on an iPhone too (`saveCheckMessage` in app.js).
-- **Why not now:** needs Ken's phones, and one part runs overnight.
+- **Why not now:** needs Ken and an iPhone.
 
 ### iPhone: tapping a response says nothing and records nothing
 - **Priority: low.**
