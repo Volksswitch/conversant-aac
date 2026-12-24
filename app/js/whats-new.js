@@ -22,6 +22,11 @@ import * as platform from './platform.js';
 // (major.minor.patch). Versions with no user-visible change simply have no key.
 // @@RELEASE_NOTES_START@@
 const RELEASE_NOTES = {
+  "0.15.49": [
+    "Fixed: \"Give me a second\" in Practice. After you chose an option that asks for a moment, the other person stayed silent until you tapped Listen twice. Now they reply the way they do after any other answer.",
+    "What the other person says after you ask for a moment now appears on its own line, below yours. It used to be added to the end of their earlier line. The saved conversation is fixed too.",
+    "Fixed: \"How well it heard them\" in your usage summary (Settings, Troubleshooting) always said no words were in doubt. It now starts fresh and counts only conversations from this version on, leaving out Practice."
+  ],
   "0.15.48": [
     "Clearer wording when you delete Conversant from a device (Settings, About). The button now says \"Delete Conversant\", because your data folder is kept unless you check the box. The message that follows lists what is still in that folder."
   ],
