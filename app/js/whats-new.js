@@ -22,6 +22,17 @@ import * as platform from './platform.js';
 // (major.minor.patch). Versions with no user-visible change simply have no key.
 // @@RELEASE_NOTES_START@@
 const RELEASE_NOTES = {
+  "0.15.52": [
+    {
+      "for": "ipad",
+      "note": "Coming back to Conversant with a paid hearing service. If the sound didn't come back with it, Listen used to stay lit while nothing was heard. Now Listen turns off, so you can tap it and carry on."
+    },
+    {
+      "for": "ipad",
+      "note": "A reply tapped just as listening restarts is no longer lost. Conversant waits for the microphone to finish before it speaks."
+    },
+    "Holding phrases stop when you leave Conversant for another app or lock the screen. They start again after you come back."
+  ],
   "0.15.49": [
     "Fixed: \"Give me a second\" in Practice. After you chose an option that asks for a moment, the other person stayed silent until you tapped Listen twice. Now they reply the way they do after any other answer.",
     "What the other person says after you ask for a moment now appears on its own line, below yours. It used to be added to the end of their earlier line. The saved conversation is fixed too.",
