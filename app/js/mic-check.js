@@ -165,6 +165,9 @@ function armNoSoundTimer(details) {
     }, noSoundMs);
 }
 
+/** Pieces of sound this listening run has had; 0 before any, or with no run open. */
+export function framesThisRun() { return runFrames || 0; }
+
 function closeRun() {
     clearNoSoundTimer();
     if (runFrames === 0) stats.runsWithNoSound++;

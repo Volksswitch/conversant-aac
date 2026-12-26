@@ -782,7 +782,11 @@ function initApp() {
         let clocks = '';
         try { clocks = await audioClock.describe(); } catch { /* the message goes anyway */ }
         storage.logError('stt-no-sound', clocks ? `${message}; audio: ${clocks}` : message);
-        recoverStoppedAudio('no sound while listening');
+        // If the listening audio was replaced, the microphone is still attached to the old
+        // one and will never hear anything: turn Listen off so the button says so and the
+        // next tap starts on the new one (Ken's iPhone, December 26 2026).
+        const replaced = await recoverStoppedAudio('no sound while listening');
+        if (replaced.includes('listening') && isListening && !practiceMode) stt.stopListening();
     });
     // THE AUDIO MONITOR (Ken, November 25 2026; see audio-clock.js monitorOnce). Every
     // 30 seconds while the app is on screen, and 1.5 seconds after coming back to it
@@ -791,9 +795,12 @@ function initApp() {
     // the device had only paused is counted for the report and never logged as an
     // error. The listening audio counts as in use while Listen is on: closing it then
     // would cut off the microphone mid-conversation.
-    audioClock.setInUse('listening', () => isListening);
+    // And while the microphone is being opened, about a second on an iPhone, when Listen
+    // is not lit yet. Nothing is checked then: the device is changing its whole sound
+    // setup, so any clock can stand still for a moment.
+    audioClock.setInUse('listening', () => isListening || stt.isOpening());
     const runAudioMonitor = () => {
-        if (document.visibilityState !== 'visible') return;
+        if (document.visibilityState !== 'visible' || stt.isOpening()) return;
         monitorAudio().catch(() => { /* a check must never break anything */ });
     };
     setInterval(runAudioMonitor, 30000);
@@ -865,6 +872,8 @@ function initApp() {
         if (speaking) stt.noteSpokenStart(text);
         else stt.noteSpokenEnd();
     });
+    // On an iPhone or iPad, get the microphone out of the way before a sound starts.
+    tts.setBeforeSound(stt.beforeSound);
 
     // Surface what the app is saying on the user's behalf as text in Region A —
     // nothing the system speaks is invisible (UI-Design.docx §7). Reserved for
@@ -2878,6 +2887,7 @@ function wakeListeningAudio() {
 /* Wake every audio connection the app uses, from inside a tap. Cheap: each one is
  * skipped when it is already running. */
 function wakeAllAudio() {
+    try { audioClock.refreshLeftStopped(); } catch { /* never block a tap */ }
     try { tts.unlockAudio(); } catch { /* never block a tap */ }
     try { chime.unlock(); } catch { /* never block a tap */ }
     try { wakeListeningAudio(); } catch { /* never block a tap */ }
@@ -2905,20 +2915,23 @@ function noteAudioReplaced(why, { replaced, again }) {
     if (again) { audioNeedsReload = true; reloadForUpdateIfIdle(); }
 }
 async function recoverStoppedAudio(why) {
-    if (recoveringAudio) return;
+    if (recoveringAudio) return [];
     recoveringAudio = true;
     try {
-        noteAudioReplaced(why, await audioClock.replaceStopped());
-    } catch { /* a recovery attempt must never break anything */ } finally {
+        const result = await audioClock.replaceStopped();
+        noteAudioReplaced(why, result);
+        return result.replaced;
+    } catch { return []; /* a recovery attempt must never break anything */ } finally {
         recoveringAudio = false;
     }
 }
 // The monitor's pass: idle connections only, a paused one nudged rather than replaced.
+// On an iPhone it only notes a stopped one, for the next tap to replace (monitorOnce).
 async function monitorAudio() {
     if (recoveringAudio) return;
     recoveringAudio = true;
     try {
-        noteAudioReplaced('audio check', await audioClock.monitorOnce());
+        noteAudioReplaced('audio check', await audioClock.monitorOnce({ replace: !platform.isIPhone() }));
     } catch { /* a check must never break anything */ } finally {
         recoveringAudio = false;
     }
@@ -6049,6 +6062,7 @@ function conversationInProgress() {
     return reviewUI.isActive()
         || practiceMode
         || isListening
+        || stt.isOpening()
         // The user's statement is still being SPOKEN. Its turn reaches the history
         // only after the speech finishes, so an opening Express phrase left a window -
         // about as long as the utterance - where a conversation had visibly begun and

@@ -5,6 +5,7 @@ import * as sttRest from './stt-rest.js';
 import { STT_PROVIDERS } from './speech-catalog.js';
 import * as audioSession from './audio-session.js';
 import * as micCheck from './mic-check.js';
+import * as audioClock from './audio-clock.js';
 
 let recognition = null;
 // A non-browser capture backend (Deepgram or Azure), or null when using the built-in
@@ -277,6 +278,120 @@ function sourceBusy() {
     } catch { return false; }
 }
 
+/*
+ * NEVER RECORD AND PLAY AT THE SAME MOMENT ON AN iPHONE (Ken's iPhone test, December 26
+ * 2026). Three failures were one collision:
+ *   - Paid hearing: a reply tapped 0.3 s after a holding phrase ended, while the
+ *     microphone was still reopening. The app switched to playback with the microphone
+ *     request still out; the audio clock stopped, the paid voice failed, and the device
+ *     voice hung after it. Nothing was heard for 12 seconds.
+ *   - The iPhone's own hearing: a reply began while the phone was still leaving
+ *     recording, so it was quiet at first and full volume by the end.
+ *   - The iPhone's own hearing AND own voice: a holding phrase started while the phone
+ *     was recording hung every time (3 of 3).
+ *
+ * tts.js calls beforeSound() just before any sound starts. It returns null when there
+ * is nothing to wait for, which is every other device and nearly every sentence on an
+ * iPad, or a promise that settles when the microphone is out of the way. Always capped:
+ * a wait must never cost the user their words.
+ *
+ * Paid hearing is covered on an iPhone and an iPad, which share that code. The device's
+ * own hearing only on an iPhone: an iPad's was never reported to do either.
+ */
+let iphoneCheck = () => platform.isIPhone();
+export function _setIphoneCheckForTest(fn) { iphoneCheck = fn; }
+
+let recognizerRunning = false;   // the device's own recognizer, between start and end
+let deviceVoiceSounding = false; // the device's own voice is speaking, or about to
+const MIC_FREE_CAP_MS = 2500;
+const SETTLE_PAID_MS = 150;
+const SETTLE_OWN_MS = 300;
+const pauseFor = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function sourceStarting() {
+    try { return !!(externalSource && externalSource.isStarting && externalSource.isStarting()); } catch { return false; }
+}
+
+/** Is a paid service's microphone still being opened? The audio monitor must leave the
+ *  listening audio alone then: Listen is not lit yet, but it is in use (app.js). */
+export function isOpening() { return sourceStarting(); }
+
+async function waitUntil(done, capMs) {
+    const started = Date.now();
+    while (!done() && Date.now() - started < capMs) await pauseFor(25);
+}
+
+// Paid listening has stopped, so the audio goes to playback - but not while a microphone
+// request is still out: changing it under the request is what stopped the clock.
+function toPlayback() {
+    let ios = false;
+    try { ios = ipadCheck(); } catch { /* treat as not one */ }
+    if (!ios || !sourceStarting()) { audioSession.forSpeaking(); return; }
+    waitUntil(() => !sourceStarting(), 30000).then(() => {
+        if (!sourceBusy() && (!listeningIntent || pausedForSpeech || suspendedForHidden)) audioSession.forSpeaking();
+    });
+}
+
+function startRecognizer(rec = recognition) {
+    try { rec.start(); recognizerRunning = true; } catch { /* already started */ }
+}
+
+/** Called by tts.js before a sound. `device`: it will be the device's own voice. */
+export function beforeSound({ device = false } = {}) {
+    if (externalSource) {
+        try { if (!ipadCheck()) return null; } catch { return null; }
+        if (!sourceStarting()) return null;
+        return waitUntil(() => !sourceStarting(), MIC_FREE_CAP_MS).then(() => {
+            if (!sourceBusy()) audioSession.forSpeaking();
+            return pauseFor(SETTLE_PAID_MS);
+        });
+    }
+    try { if (!recognition || !iphoneCheck()) return null; } catch { return null; }
+    if (device) {
+        deviceVoiceSounding = true;
+        if (listeningIntent && !suspendedForHidden && !pausedForSpeech) {
+            // stop(), not abort(): the words in progress still come back as a result.
+            pausedForSpeech = true;
+            try { recognition.stop(); } catch { /* not running */ }
+            recordMicEvent('mic closed for speech');
+        }
+    }
+    // A paid voice over the phone's own hearing plays fine while it stays on.
+    if (!recognizerRunning || (listeningIntent && !pausedForSpeech)) return null;
+    return waitUntil(() => !recognizerRunning, MIC_FREE_CAP_MS).then(() => {
+        recognizerRunning = false;   // an iPhone does not always report the end
+        return pauseFor(SETTLE_OWN_MS);
+    });
+}
+
+/*
+ * BACK FROM THE HOME SCREEN OR A LOCKED SCREEN (same test). The microphone reopened by
+ * itself and Listen lit, but the listening audio's clock had stopped, so nothing was
+ * ever heard; and only a tap can start new audio. So if a paid microphone reopened on
+ * return brings no sound, listening is turned off and its audio thrown away: the button
+ * tells the truth, and the next Listen tap makes new audio and works. A device whose
+ * audio comes back is left alone, listening.
+ */
+const RETURN_SILENT_MS = 1500;
+async function checkReturn(token) {
+    const started = Date.now();
+    let openSince = 0;
+    while (Date.now() - started < 10000) {
+        await pauseFor(100);
+        if (token !== openToken || !listeningIntent || suspendedForHidden || !externalSource) return;
+        if (micCheck.framesThisRun() > 0) return;             // it can hear
+        let open = false;
+        try { open = externalSource.isRunning(); } catch { /* not open */ }
+        if (!open) { openSince = 0; continue; }
+        if (!openSince) openSince = Date.now();
+        if (Date.now() - openSince < RETURN_SILENT_MS) continue;
+        recordMicEvent('no sound after coming back');
+        stopListening();
+        audioSession.discardCapture();
+        return;
+    }
+}
+
 function canPauseForSpeech() {
     if (!externalSource || !listeningIntent || suspendedForHidden || pausedForSpeech) return false;
     try { if (!ipadCheck()) return false; } catch { return false; }
@@ -299,7 +414,7 @@ function pauseForSpeech() {
     // pause(), not stop(): the phrase-at-a-time services keep the sentence the partner
     // was saying and anything still on its way back (problem 3).
     try { (externalSource.pause || externalSource.stop).call(externalSource); } catch { /* not running */ }
-    audioSession.forSpeaking();      // full volume while the app talks
+    toPlayback();                    // full volume while the app talks
     if (wasRunning && appShowsListening) recordMicEvent('mic closed for speech');
 }
 
@@ -314,7 +429,17 @@ function reopenAfterSpeech() {
     // phrase began: stay closed, and its end reopens.
     if (!pausedForSpeech || appSpeaking) return;
     pausedForSpeech = false;
-    if (!externalSource || !listeningIntent || suspendedForHidden) return;
+    if (!listeningIntent || suspendedForHidden) return;
+    if (!externalSource) {
+        // The iPhone's own hearing, closed for its own voice (beforeSound). If its stop
+        // has not finished, onend restarts it as after any other end.
+        if (!recognition) return;
+        recordMicEvent('mic reopened after speech');
+        if (recognizerRunning) return;
+        noteListen('sessions');
+        startRecognizer();
+        return;
+    }
     resumingForSpeech = true;
     micCheck.noteReopenAfterSpeech();
     micCheck.noteAsked({ kind: 'after speech' });
@@ -344,6 +469,7 @@ export function noteSpokenStart(text) {
 
 export function noteSpokenEnd() {
     appSpeaking = false;
+    deviceVoiceSounding = false;
     resumeAfterSpeech();
     speechSettleUntil = Date.now() + ECHO_TAIL_MS;      // checkpoint gate — short
     const deadline = Date.now() + ECHO_MATCH_MS;        // matchable window — longer
@@ -614,7 +740,10 @@ function registerVisibilityGuard() {
                 }
             } else if (suspendedForHidden) {
                 suspendedForHidden = false;
-                if (listeningIntent) openSource(0, 'back');
+                if (listeningIntent) {
+                    openSource(0, 'back');
+                    if (externalSource && ipadCheck()) checkReturn(openToken);
+                }
             }
         });
     }
@@ -721,14 +850,19 @@ export function init({ onResult, onSilence, onStatus, onPartnerSpeech, source,
         if (!listeningIntent && !suspendedForHidden) return;
         let heardPartner = false;   // any non-echo content this event?
         let sawFinal = false;       // did the recognizer settle a segment? (the 0s trigger)
+        const before = normalizeForEcho(currentText());
         for (let i = event.resultIndex; i < event.results.length; i++) {
             if (ingest(event.results[i][0].transcript, event.results[i].isFinal)) heardPartner = true;
             if (event.results[i].isFinal) sawFinal = true;
         }
+        // Closed for the app's own voice: the stop settles words already on screen, and
+        // settling them is not the other person speaking again.
+        if (pausedForSpeech && normalizeForEcho(currentText()) === before) return;
         afterIngest(heardPartner, sawFinal);
     };
 
     recognition.onend = () => {
+        recognizerRunning = false;
         // A silence period no longer ends recording. While the user still
         // intends to listen, the browser may stop continuous recognition on
         // its own (e.g. after a pause) — restart it so the partner's floor
@@ -745,6 +879,7 @@ export function init({ onResult, onSilence, onStatus, onPartnerSpeech, source,
             commitSegment(currentInterim);
             currentInterim = '';
         }
+        if (listeningIntent && pausedForSpeech) return;   // reopened when the speech ends
         if (listeningIntent && !suspendedForHidden) {
             // currentInterim holds words the recognizer has NOT finalized yet.
             // Ending the session discards them and the restarted session does not
@@ -770,14 +905,14 @@ export function init({ onResult, onSilence, onStatus, onPartnerSpeech, source,
                 // restarts it on return (CR-297).
                 const rec = recognition;
                 setTimeout(() => {
-                    if (!listeningIntent || suspendedForHidden) return;   // stopped, or backgrounded, while we waited
+                    if (!listeningIntent || suspendedForHidden || pausedForSpeech) return;   // stopped, or backgrounded, while we waited
                     if (recognition !== rec) return;
                     noteListen('sessions');
-                    try { rec.start(); } catch { /* already starting */ }
+                    startRecognizer(rec);
                 }, speechCfg.restartDelayMs);
             } else {
                 noteListen('sessions');
-                try { recognition.start(); } catch { /* already starting */ }
+                startRecognizer();
             }
             return;
         }
@@ -900,6 +1035,7 @@ export function setSource(source) {
         try { if (typeof recognition.abort === 'function') recognition.abort(); } catch { /* not running */ }
     }
     recognition = null;
+    recognizerRunning = false;
     // The words heard by the previous service belong to the previous service, and a
     // half-captured turn spanning two of them is a record nobody can read.
     resetTranscript();
@@ -1052,7 +1188,7 @@ function suspendSource() {
     if (externalSource) {
         commitPendingInterim();
         try { externalSource.stop(); } catch { /* not running */ }
-        audioSession.forSpeaking();
+        toPlayback();
         return;
     }
     try { recognition.stop(); } catch { /* not running */ }
@@ -1106,6 +1242,14 @@ function reallyOpen(alreadyReported) {
     // the recognizer constantly, and timing from the latest reopen would measure the
     // gap since the last restart rather than how long the user waited.
     if (!openedAt) { openedAt = Date.now(); heardThisRun = false; }
+    // The app is still saying something (a second reply tapped before the first finished):
+    // the microphone opens when it ends, not over it.
+    if (appSpeaking && (externalSource ? ipadCheck() : deviceVoiceSounding && iphoneCheck())) {
+        pausedForSpeech = true;
+        resumingForSpeech = false;
+        if (!externalSource && !alreadyReported) report('listening');
+        return;
+    }
     if (externalSource) {
         // Async: the paid backend needs microphone permission and a socket. Its own
         // status callback reports 'listening' once it is actually up, so the button
@@ -1115,7 +1259,7 @@ function reallyOpen(alreadyReported) {
         externalSource.start();
         return;
     }
-    try { recognition.start(); } catch { /* already started */ }
+    startRecognizer();
     if (!alreadyReported) report('listening');
 }
 
@@ -1171,12 +1315,14 @@ export function stopListening() {
         if (appShowsListening) report('stopped');
         // An iPad left the voice very quiet once the microphone closed (Ken, November
         // 13 2026); say it is ordinary playback now. Nothing happens off an iPad.
-        audioSession.forSpeaking();
+        toPlayback();
         return r;
     }
     // Keep what was heard up to this moment: the late result the browser sends after a
     // stop is now ignored, so the in-progress words are kept here instead (CR-098).
     commitPendingInterim();
+    pausedForSpeech = false;
+    cancelReopen();
     recognition.stop();
     // ⚠ SAY "STOPPED" NOW, DON'T WAIT FOR THE BROWSER'S 'end' (Ken's iPad, October 1
     // 2026). Where sessions are short and restarted after a pause (iPadOS), a stop that

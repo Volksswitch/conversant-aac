@@ -335,6 +335,10 @@ export function whenDone(capMs = 4000) {
 
 async function speakNext() {
     if (!active) return;
+    // The app is out of sight (Home Screen, locked screen): it is not listening either,
+    // and on an iPhone the phrases went on being said (Ken, December 26 2026). The next
+    // pause after coming back starts them again.
+    if (typeof document !== 'undefined' && document.hidden) { stop(); return; }
     // Read the pools at the moment of speaking rather than caching them at arm().
     // They are user-editable now, so an edit made in Settings takes effect on the
     // very next phrase instead of at the next reload.

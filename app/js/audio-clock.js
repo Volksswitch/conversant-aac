@@ -35,6 +35,9 @@ let replacements = 0;
 let idlePauses = 0;              // idle clocks that were only paused (the monitor's nudge woke them)
 // When each context was first seen saying "running" with its clock still at 0 (see check).
 let firstSeenAtZero = new WeakMap();
+// Idle contexts the monitor found stopped and left alone (an iPhone; see monitorOnce),
+// with the clock time they were stuck at.
+let leftStopped = new WeakMap();
 let now = () => Date.now();
 
 /*
@@ -147,8 +150,16 @@ export async function nudge(ctx, ms = 400, wait = sleep) {
  * audio would cut off the microphone mid-conversation - and those have their own checks
  * (no sound while listening, a voice sentence that does not play).
  * Returns { replaced: [names], again } like replaceStopped.
+ *
+ * ⚠ `replace: false` ON AN iPHONE (Ken's test, December 26 2026). There a resting
+ * connection reads as stopped, silent nudge and all, with nothing wrong that the user
+ * could hear: the tone's failed this check four times in two minutes. Each replacement
+ * failed it again, which counted as "a new connection does not help", and the app
+ * reloaded itself three times, once a second after a Listen tap. So there the monitor
+ * only notes it; the next tap replaces it (refreshLeftStopped), inside the tap, which is
+ * the one moment new audio can start. A reload then needs a sound to have really failed.
  */
-export async function monitorOnce({ ms = 400, wait = sleep } = {}) {
+export async function monitorOnce({ ms = 400, wait = sleep, replace = true } = {}) {
     const replaced = [];
     let again = false;
     for (const [name, o] of owners) {
@@ -158,6 +169,7 @@ export async function monitorOnce({ ms = 400, wait = sleep } = {}) {
         if (busy(o) || currentOf(o.get) !== ctx) continue;   // started being used meanwhile
         if (await nudge(ctx, ms, wait)) { idlePauses++; continue; }
         if (busy(o) || currentOf(o.get) !== ctx) continue;
+        if (!replace) { leftStopped.set(ctx, ctx.currentTime); continue; }
         retire(ctx);
         if (replacedNames.has(name)) again = true;
         replacedNames.add(name);
@@ -189,6 +201,25 @@ export async function replaceStopped({ ms = 400, gap = 700, wait = sleep } = {})
         replaced.push(name);
     }
     return { replaced, again };
+}
+
+/*
+ * Inside a tap: close any idle connection the monitor left alone whose clock is still
+ * where it was, so its owner makes and starts a new one in this same tap. Never a
+ * connection in use. Returns how many.
+ */
+export function refreshLeftStopped() {
+    let n = 0;
+    for (const o of owners.values()) {
+        const ctx = currentOf(o.get);
+        if (!ctx || !leftStopped.has(ctx)) continue;
+        const at = leftStopped.get(ctx);
+        leftStopped.delete(ctx);
+        if (busy(o) || ctx.state !== 'running' || ctx.currentTime !== at) continue;
+        retire(ctx);
+        n++;
+    }
+    return n;
 }
 
 /** Close a context so its owner makes a new one. Counted for the report. */
@@ -241,6 +272,7 @@ export function _setNow(fn) { now = fn; }
 /** For tests only. */
 export function _reset() {
     firstSeenAtZero = new WeakMap();
+    leftStopped = new WeakMap();
     now = () => Date.now();
     owners.clear();
     replacedNames.clear();

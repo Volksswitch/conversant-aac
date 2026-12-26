@@ -575,8 +575,14 @@ the high and medium entries; update it whenever a priority changes or an entry c
   8. **Silent mode mutes everything (J).** With the Azure voice the phrase is not recorded either. Instructions must say to turn silent mode off.
   9. **Small:** each saved error is listed twice in a problem report, once with its time and once with "?".
 - **Not recorded:** Part F asked for a second round with the iPhone's own speech; the results mention only one. Sideways (H2) works, but the layout suits upright, so instructions should say to hold it upright or apply a layout.
-- **Next:** fix 1 to 6, release, then repeat Parts B to F.
-- **Why not now:** waiting for Ken's go-ahead on the fixes.
+- **FIXED December 26 2026 (Ken: "Fix all five"), not yet released or tried on a phone:** items 1 to 6. On an iPhone the monitor only notes a resting connection and the next tap replaces it, so it can no longer reload the app; opening the microphone counts as in use; speech waits for the microphone to finish closing or opening (`stt.beforeSound`, asked by tts.js before any sound); the phone's own hearing closes while its own voice speaks; coming back from the Home Screen with no sound turns Listen off so the next tap starts clean; holding phrases stop while the app is out of sight. Tests: `tests/iphone-sound.test.mjs`.
+- **Next:** release, then Ken repeats Parts B to F. Watch for:
+  - After the Home Screen or a locked screen, Listen goes off after about 2 seconds and needs a tap. That is intended.
+  - With the phone's own hearing and voice, what the other person says during a holding phrase is not heard, and there may be more click tones.
+  - If replies still start quietly (E2), the 0.3 second wait after the phone stops recording is too short (`SETTLE_OWN_MS` in stt.js).
+  - If Part B's silence returns (item 7), check the volume while Conversant is speaking, before closing the app.
+  - Do Part F twice, the second time with the iPhone's own speech.
+- **Why not now:** needs a release and the phone.
 
 ### iPhone: tapping a response says nothing and records nothing
 - **Priority: low.**

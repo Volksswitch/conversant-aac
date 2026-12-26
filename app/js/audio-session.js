@@ -139,6 +139,14 @@ export function captureContext() {
     return captureCtx;
 }
 
+/** Throw the listening context away because its sound has stopped; the next Listen tap
+ *  makes a new one, which only a tap can start. */
+export function discardCapture() {
+    const c = captureCtx;
+    captureCtx = null;
+    if (c && c.state !== 'closed') audioClock.retire(c);
+}
+
 /** Call from inside a real tap: makes the listening context and wakes it. */
 export function unlockCapture() {
     try {

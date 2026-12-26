@@ -26,6 +26,15 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+### On an iPad
+
+- **Coming back to Conversant with a paid hearing service.** If the iPad's sound didn't come back with it, Listen used to stay lit while nothing was heard. Now Listen turns off, so you can tap it and carry on.
+- **A reply tapped just as listening restarts is no longer lost.** Conversant waits for the microphone to finish before it speaks.
+
+### Everyone
+
+- **Holding phrases stop when you leave Conversant** for another app or lock the screen. They start again after you come back.
+
 ## Version 0.15.51
 
 ## Version 0.15.50

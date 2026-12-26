@@ -90,8 +90,10 @@ test('the shared listening code switches the audio type at every paid stop and s
     for (const name of closers) {
         const body = functionBody(src, name);
         assert.match(body, /externalSource\.(stop|pause)/, `${name} closes the source`);
-        assert.match(body, /audioSession\.forSpeaking\(\)/, `${name} says "playback"`);
+        assert.match(body, /audioSession\.forSpeaking\(\)|toPlayback\(\)/, `${name} says "playback"`);
     }
+    // toPlayback says it at once, or once a microphone request still out is settled.
+    assert.match(functionBody(src, 'toPlayback'), /audioSession\.forSpeaking\(\)/);
     // Nothing else closes one (setSource aside).
     const allCloses = src.match(/externalSource\.(stop|pause)\b/g).length;
     const setSourceCloses = functionBody(src, 'setSource').match(/externalSource\.(stop|pause)\b/g).length;

@@ -525,6 +525,27 @@ function speakBuiltin(text, opts, myToken) {
 let lastUsed = { provider: 'browser', voice: null };
 export function lastVoiceUsed() { return { ...lastUsed }; }
 
+/*
+ * Asked just before any sound starts: is there something to wait for? app.js sets it to
+ * stt.beforeSound, which on an iPhone or iPad gets the microphone out of the way first.
+ * Returns null for "nothing", so everywhere else speech starts exactly as it did.
+ */
+let beforeSound = null;
+export function setBeforeSound(fn) { beforeSound = typeof fn === 'function' ? fn : null; }
+function whenClear(device) {
+    try {
+        const p = beforeSound ? beforeSound({ device }) : null;
+        return p && typeof p.then === 'function' ? p.catch(() => {}) : null;
+    } catch { return null; }   // a check must never cost the user their voice
+}
+
+// The device's voice, once nothing is in its way. Says nothing if it was overtaken.
+function speakDevice(said, opts, myToken) {
+    const clear = whenClear(true);
+    if (!clear) return speakBuiltin(said, opts, myToken);
+    return clear.then(() => (myToken === speakToken ? speakBuiltin(said, opts, myToken) : undefined));
+}
+
 export function speak(text, opts = {}) {
     const myToken = ++speakToken;
     // Announce the phrase on every start (even back-to-back placeholders) so the
@@ -546,7 +567,7 @@ export function speak(text, opts = {}) {
     const paid = backendFor(provider);
     if (!paid) {
         lastUsed = { provider: 'browser', voice: opts.voiceURI || selectedVoiceURI || null };
-        return speakBuiltin(said, opts, myToken);
+        return speakDevice(said, opts, myToken);
     }
 
     /*
@@ -567,7 +588,11 @@ export function speak(text, opts = {}) {
      */
     const model = voiceOverrideFor(provider, opts) || models[provider];
     lastUsed = { provider, voice: model };
-    return paid.speak(said, { model })
+    const clear = whenClear(false);
+    const played = clear
+        ? clear.then(() => (myToken === speakToken ? paid.speak(said, { model }) : undefined))
+        : paid.speak(said, { model });
+    return played
         .then(() => {
             if (myToken === speakToken && speaking) {
                 speaking = false;
@@ -585,7 +610,7 @@ export function speak(text, opts = {}) {
             // The device voice is what the user actually hears for this utterance, so
             // that is what the turn must record — this is the case the field is for.
             lastUsed = { provider: 'browser', voice: opts.voiceURI || selectedVoiceURI || null, fellBack: true };
-            return speakBuiltin(said, opts, myToken);
+            return speakDevice(said, opts, myToken);
         });
 }
 

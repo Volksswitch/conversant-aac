@@ -222,3 +222,43 @@ test('setInUse before the owner registers is kept when it does', async () => {
     clock.register('listening', () => c);
     assert.deepEqual((await clock.monitorOnce({ wait: waitFor(c) })).replaced, []);
 });
+
+// ---- an iPhone's resting connections (Ken's test, December 26 2026) ----
+
+test('on an iPhone the monitor leaves a resting connection alone, however often it reads stopped', async () => {
+    const c = nudgeable({ dead: true });
+    clock.register('tone', () => c, { inUse: () => false });
+    for (let i = 0; i < 4; i++) {
+        const r = await clock.monitorOnce({ wait: waitFor(c), replace: false });
+        assert.deepEqual(r, { replaced: [], again: false }, 'nothing replaced, so no reload');
+    }
+    assert.equal(c.closed, false);
+});
+
+test('the next tap replaces it, unless it is in use or has moved since', async () => {
+    let busy = false;
+    const c = nudgeable({ dead: true });
+    clock.register('tone', () => c, { inUse: () => busy });
+    assert.equal(clock.refreshLeftStopped(), 0, 'nothing noted yet');
+    await clock.monitorOnce({ wait: waitFor(c), replace: false });
+    busy = true;
+    assert.equal(clock.refreshLeftStopped(), 0, 'in use');
+    busy = false;
+    await clock.monitorOnce({ wait: waitFor(c), replace: false });
+    c.currentTime += 1;
+    assert.equal(clock.refreshLeftStopped(), 0, 'it was only resting');
+    await clock.monitorOnce({ wait: waitFor(c), replace: false });
+    assert.equal(clock.refreshLeftStopped(), 1);
+    assert.equal(c.closed, true);
+});
+
+// app.js cannot be loaded by a test, so what it decides is checked in its source.
+test('app.js: an iPhone\'s idle check never reloads the app, and opening the microphone counts as in use', async () => {
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8');
+    assert.match(app, /monitorOnce\(\{ replace: !platform\.isIPhone\(\) \}\)/);
+    assert.match(app, /setInUse\('listening', \(\) => isListening \|\| stt\.isOpening\(\)\)/);
+    const busy = app.slice(app.indexOf('function conversationInProgress'), app.indexOf('function conversationInProgress') + 300);
+    assert.match(busy, /stt\.isOpening\(\)/, 'and no reload while it opens');
+    assert.match(app, /tts\.setBeforeSound\(stt\.beforeSound\)/);
+});

@@ -1409,3 +1409,24 @@ test('the start-up failure card can always be reported from, and is never cut of
     const block = css.slice(css.indexOf('#startBlock {'));
     assert.match(block.slice(0, 600), /justify-content: flex-start;/);
 });
+
+// Ken's iPhone, December 26 2026: holding phrases went on being said from the Home Screen.
+test('no holding phrase is said while the app is out of sight', async () => {
+    storage.savePlaceholderSettings(0.02, 0.02, 2);
+    placeholders.resetConversation();
+    resetSpoken();
+    try {
+        globalThis.document.hidden = true;
+        await new Promise((r) => setTimeout(r, 180));   // past any earlier cancel's gap
+        placeholders.arm();
+        await new Promise((r) => setTimeout(r, 120));
+        assert.equal(spokenTexts.length, 0);
+        globalThis.document.hidden = false;
+        placeholders.arm();                          // the next pause after coming back
+        await new Promise((r) => setTimeout(r, 120));
+        assert.ok(spokenTexts.length >= 1, 'they start again');
+    } finally {
+        globalThis.document.hidden = false;
+        placeholders.stop();
+    }
+});
