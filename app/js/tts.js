@@ -588,6 +588,11 @@ export function speak(text, opts = {}) {
      */
     const model = voiceOverrideFor(provider, opts) || models[provider];
     lastUsed = { provider, voice: model };
+    // ⚠ THE DEVICE'S VOICE MAY STILL BE TALKING (December 28 2026): it says a sentence the
+    // paid voice failed on, and the paid voice knows nothing about it, so the next reply
+    // used to play over the top in a second voice. The newer sentence takes over, exactly
+    // as it does when the device's voice is the one in use.
+    if (synth.speaking || synth.pending) cancelSynth();
     const clear = whenClear(false);
     const played = clear
         ? clear.then(() => (myToken === speakToken ? paid.speak(said, { model }) : undefined))

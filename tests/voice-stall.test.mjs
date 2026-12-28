@@ -15,13 +15,17 @@ const whole = () => ({ ok: true, status: 200, arrayBuffer: async () => new Array
     blob: async () => ({ arrayBuffer: async () => new ArrayBuffer(64) }) });
 const stalled = () => ({ ok: true, status: 200, arrayBuffer: never, blob: never });
 
-function fakeAudio(played) {
+// ⚠ ONE LIST FOR THE WHOLE FILE. Each voice keeps the audio it first made, so a list made
+// inside a test is not the one a later test's sounds reach.
+const played = [];
+let onSound = () => {};
+function fakeAudio() {
     return {
         state: 'running', currentTime: 0, sampleRate: 48000, resume: async () => {},
         decodeAudioData: async () => ({ duration: 1 }),
         createBufferSource: () => ({
             connect() {}, stop() {}, onended: null,
-            start() { played.push('sound'); queueMicrotask(() => this.onended && this.onended()); },
+            start() { played.push('sound'); onSound(); queueMicrotask(() => this.onended && this.onended()); },
         }),
         destination: {},
     };
@@ -32,8 +36,8 @@ const settle = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(
 for (const [service, voice] of [['azure', 'en-US-AvaMultilingualNeural'], ['elevenlabs', 'voice-a']]) {
     test(`${service}: a stopped sentence whose download stalled does not hold up the next one`, async () => {
         const realFetch = globalThis.fetch, realAudio = globalThis.window.AudioContext;
-        const played = [];
-        globalThis.window.AudioContext = function () { return fakeAudio(played); };
+        played.length = 0;
+        globalThis.window.AudioContext = function () { return fakeAudio(); };
         try {
             tts.setProvider(service, { getKey: () => 'k', getRegion: () => 'eastus' });
             tts.setPaidVoice(service, voice);
@@ -57,7 +61,7 @@ for (const [service, voice] of [['azure', 'en-US-AvaMultilingualNeural'], ['elev
 
     test(`${service}: a download that stalls is given up on, and the device voice says it`, async () => {
         const realFetch = globalThis.fetch, realAudio = globalThis.window.AudioContext;
-        globalThis.window.AudioContext = function () { return fakeAudio([]); };
+        globalThis.window.AudioContext = function () { return fakeAudio(); };
         globalThis.fetch = async () => stalled();
         let why = null;
         tts.onFallbackToBrowser((m) => { why = m; });
@@ -83,3 +87,35 @@ for (const [service, voice] of [['azure', 'en-US-AvaMultilingualNeural'], ['elev
         }
     });
 }
+
+// The device's voice says a sentence the paid voice failed on. If the service was back by
+// the user's next reply, that reply played on top of it, in a second voice.
+test('a reply in the paid voice stops a device-voice sentence still being said', async () => {
+    const realFetch = globalThis.fetch, realAudio = globalThis.window.AudioContext;
+    const synth = globalThis.window.speechSynthesis;
+    const realSpeak = synth.speak, realCancel = synth.cancel;
+    let talking = null, overlapped = false;
+    synth.speaking = false;
+    synth.speak = (u) => { talking = u; synth.speaking = true; if (u.onstart) u.onstart(); };   // a long sentence
+    synth.cancel = () => { const u = talking; talking = null; synth.speaking = false; if (u && u.onend) u.onend(); };
+    onSound = () => { if (talking) overlapped = true; };
+    globalThis.window.AudioContext = function () { return fakeAudio(); };
+    try {
+        tts.setProvider('azure', { getKey: () => 'k', getRegion: () => 'eastus' });
+        globalThis.fetch = async () => ({ ok: false, status: 500 });
+        const first = tts.speak('Said in the device voice');
+        for (let i = 0; i < 100 && !talking; i++) await new Promise((r) => setTimeout(r, 5));
+        assert.ok(talking, 'the device voice is saying the first reply');
+        globalThis.fetch = async () => whole();
+        played.length = 0; overlapped = false;
+        await tts.speak('Said in the paid voice');
+        assert.ok(played.length, 'the second reply was said');
+        assert.equal(overlapped, false, 'and never over the first');
+        await first;
+    } finally {
+        onSound = () => {};
+        synth.speak = realSpeak; synth.cancel = realCancel; synth.speaking = false;
+        globalThis.fetch = realFetch; globalThis.window.AudioContext = realAudio;
+        tts.setProvider('builtin');
+    }
+});
