@@ -14,6 +14,7 @@ import { goalItems } from './partner-profile.js';
 import * as places from './places.js';
 import * as topics from './topics.js';
 import * as sourceMaterial from './source-material.js';
+import { createTopicDocs } from './topic-docs.js';
 import * as qs from './question-session.js';
 import * as worldviewUI from './worldview-ui.js';
 import * as keyboard from './keyboard.js';
@@ -3130,23 +3131,12 @@ function activeBriefTopic() {
 // Give the AI a brief topic's documents as background facts, or none. Read again only
 // when the topic, its documents or a document's version changed, so most requests cost
 // one small read of the documents list. Called before every request for options.
-let topicDocsKey = '';
-async function syncTopicDocs() {
-    const t = activeBriefTopic();
-    if (!t || !t.sources.length) {
-        if (topicDocsKey) { llm.setTopicDocs([]); topicDocsKey = ''; }
-        return;
-    }
-    let index = [];
-    try { index = await sourceMaterial.listSources(); } catch { /* no folder: none */ }
-    const used = t.sources.map((id) => index.find((d) => d.id === id)).filter(Boolean);
-    const key = t.id + '|' + used.map((d) => `${d.id}@${d.updated || ''}`).join(',');
-    if (key === topicDocsKey) return;
-    let docs = [];
-    try { docs = await sourceMaterial.readSources(used.map((d) => d.id)); } catch { docs = []; }
-    llm.setTopicDocs(docs);
-    topicDocsKey = key;
-}
+const syncTopicDocs = createTopicDocs({
+    activeTopic: activeBriefTopic,
+    listSources: () => sourceMaterial.listSources(),
+    readSources: (ids) => sourceMaterial.readSources(ids),
+    setDocs: (docs) => llm.setTopicDocs(docs),
+});
 
 // The question to answer. After the user asked what a word meant, what the person says
 // next is the explanation, not a new question, so it is answered together with the

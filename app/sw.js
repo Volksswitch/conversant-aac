@@ -76,6 +76,7 @@ const SHELL = [
   './js/relationships.js',
   './js/places.js',
   './js/topics.js',
+  './js/topic-docs.js',
   './js/question-session.js',
   './js/source-material.js',
   './js/document-reader.js',

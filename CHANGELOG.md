@@ -32,6 +32,7 @@ forgetting to tag one is only ever noise, never silence.
 - **Fixed: two voices talking at once.** When the paid voice failed and this device's voice took over, your next reply could play on top of it. Now the new reply takes over.
 - **Response options no longer wait forever.** If the AI doesn't answer within 20 seconds, Conversant now says so and offers Try again. Before, a bad connection could leave you waiting with nothing on screen to say why.
 - **Fixed: Listen could stay on and hear nothing** if the microphone's sound stopped more than once while Conversant was open. It now recovers every time, not only the first.
+- **Fixed: a topic you had switched off could still shape the response options.** This happened when you switched it off, or changed to another topic, while its documents were still loading.
 
 ## Version 0.15.52
 
