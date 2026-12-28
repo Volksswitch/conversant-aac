@@ -3405,3 +3405,11 @@ hearing setting, to see which explanation it is.
 - **From:** the full test run after the clear-out. It failed once there and passed three times out of three on its own.
 - **What is wanted:** "two errors logged together both reach errors.log" (`tests/storage-transcript.test.mjs`) waits a fixed 80 ms for two writes. Have it wait until the second line arrives, up to a couple of seconds. The app is not at fault.
 - **Why not now:** it was outside the clear-out Ken asked for, and it does not affect anyone using the app.
+
+## A backup doesn't say when documents were left out (December 28 2026)
+
+Found while fixing the documents list. If the list of documents, a recording or a saved
+conversation can't be read while a backup is being made, the backup saves everything else
+and says nothing about what's missing. **Wanted:** name what was left out when the backup
+finishes, as a restore already does. **Not done now** because it is older than the fixes
+Ken asked for and needs a decision about what the message says.

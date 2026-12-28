@@ -548,7 +548,8 @@ async function onRestart() {
             confirmLabel: one ? 'Delete document' : 'Delete documents',
             cancelLabel: one ? 'Keep it' : 'Keep them',
         });
-        if (del) for (const d of docs) await sourceMaterial.removeSource(d.id);
+        // One that could not be removed stays in My Documents; the Restart itself is done.
+        try { if (del) for (const d of docs) await sourceMaterial.removeSource(d.id); } catch { /* it is still listed */ }
     }
     renderHome();
 }
@@ -1933,10 +1934,13 @@ async function offerToRemoveOrphanDocs(sourceIds, topicName) {
         cancelLabel: one ? 'Keep it' : 'Keep them',
     });
     if (!ok) return;
-    for (const d of orphans) {
-        await sourceMaterial.removeSource(d.id);
-        await topics.forgetSource(d.id);
-    }
+    // One that could not be removed simply stays in My Documents, where Remove says why.
+    try {
+        for (const d of orphans) {
+            await sourceMaterial.removeSource(d.id);
+            await topics.forgetSource(d.id);
+        }
+    } catch { /* it is still listed */ }
 }
 
 function renderDocuments({ back = null, backLabel = '‹ My Topics' } = {}) {
@@ -2006,9 +2010,11 @@ function renderDocuments({ back = null, backLabel = '‹ My Topics' } = {}) {
                         confirmLabel: 'Remove', cancelLabel: 'Cancel',
                     });
                     if (!ok) return;
-                    await sourceMaterial.removeSource(d.id);
-                    await topics.forgetSource(d.id);
-                    say(`Removed ${d.title}.`);
+                    try {
+                        await sourceMaterial.removeSource(d.id);
+                        await topics.forgetSource(d.id);
+                        say(`Removed ${d.title}.`);
+                    } catch (err) { say(err.message || String(err), true); }
                     renderList();
                 } });
             docList.append(el('div', { class: 'wv-talk-doc' }, [

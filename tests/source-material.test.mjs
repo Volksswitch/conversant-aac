@@ -268,3 +268,19 @@ test('a move that was interrupted is finished, and nothing is listed before it a
     assert.deepEqual((await src.listSources()).map((e) => e.id).sort(), ['a', 'b']);
     assert.ok(!root._dirs.has('sources'), 'the old folder goes once everything has arrived');
 });
+
+// Removing a document throws when the list cannot be read. A button that did not catch it
+// sent it to the start-up failure card. It is DOM code no test loads.
+test('every place that removes a document copes with a list that cannot be read', async () => {
+    const { readFileSync } = await import('node:fs');
+    const ui = readFileSync(new URL('../app/js/worldview-ui.js', import.meta.url), 'utf8');
+    const places = ui.split('sourceMaterial.removeSource(').slice(0, -1);
+    assert.equal(places.length, 3);
+    let before = '';
+    for (const part of places) {
+        before += part;
+        const at = before.lastIndexOf('try {');
+        assert.ok(at > 0 && !before.slice(at).includes('catch'), 'inside a try');
+        before += 'sourceMaterial.removeSource(';
+    }
+});
