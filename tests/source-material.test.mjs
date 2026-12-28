@@ -229,3 +229,42 @@ test('the topic form never drops a document because the list came back short', a
     const code = ui.replace(/^\s*\/\/.*$/gm, '');
     assert.ok(!/draft\.sources\s*=\s*draft\.sources\.filter\([^\n]*list/.test(code));
 });
+
+// December 28 2026. An app closed part-way through the move left an EMPTY file, which the
+// next connection took as arrived: the document was listed and read as blank for good.
+test('a move that was interrupted is finished, and nothing is listed before it arrives', async () => {
+    for (const e of await src.listSources()) await src.removeSource(e.id);
+    const docs = await root.getDirectoryHandle('documents');
+    docs._files.clear();
+    const old = await root.getDirectoryHandle('sources', { create: true });
+    const write = async (dir, name, text) => {
+        const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+        await w.write(text); await w.close();
+    };
+    await write(old, 'Paper A.txt', 'A, the real text');
+    await write(old, 'Paper B.txt', 'B, the real text');
+    await write(old, 'index.json', JSON.stringify({ version: 1, documents: [
+        { id: 'a', title: 'Paper A', base: 'Paper A' }, { id: 'b', title: 'Paper B', base: 'Paper B' }] }));
+    // What the interruption left: the names, with nothing in them.
+    await docs.getFileHandle('Paper A.txt', { create: true });
+    await docs.getFileHandle('index.json', { create: true });
+
+    // This time Paper B cannot be written.
+    const real = docs.getFileHandle;
+    docs.getFileHandle = async (n, o) => {
+        const h = await real(n, o);
+        return n === 'Paper B.txt' && o && o.create
+            ? { ...h, createWritable: async () => { throw new Error('disk full'); } } : h;
+    };
+    await storage.moveOldDocumentsFolder();
+    docs.getFileHandle = real;
+    assert.equal(await fileText('Paper A.txt'), 'A, the real text', 'the empty file was filled in');
+    assert.deepEqual((await src.listSources()).map((e) => e.id), ['a'], 'Paper B is not listed yet');
+    assert.ok(!docs._files.has('Paper B.txt'), 'and no empty Paper B is left behind');
+    assert.equal(old._files.get('Paper B.txt').data, 'B, the real text');
+
+    await storage.moveOldDocumentsFolder();
+    assert.equal(await fileText('Paper B.txt'), 'B, the real text');
+    assert.deepEqual((await src.listSources()).map((e) => e.id).sort(), ['a', 'b']);
+    assert.ok(!root._dirs.has('sources'), 'the old folder goes once everything has arrived');
+});

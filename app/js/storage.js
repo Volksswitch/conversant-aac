@@ -1309,6 +1309,13 @@ async function ensureDataSubfolders() {
  * is the exception, because both lists can hold real documents: the entries the new
  * list lacks are added to it. It is handled LAST, so a document is never listed before
  * its file has arrived. The old folder is removed once it is empty.
+ *
+ * ⚠ AN EMPTY FILE IN "documents" IS NOT ONE THAT ARRIVED (December 28 2026). Making a file
+ * creates it empty before anything is written, so an app closed at that moment left an
+ * empty one behind. The next connection saw the name, took it as done and moved the list
+ * across, and the app read that document as blank from then on while the real text sat in
+ * the old folder. So an empty file is copied again, a copy that fails is taken away, and a
+ * document whose file has not arrived is left off the new list and stays on the old one.
  */
 export async function moveOldDocumentsFolder() {
     if (!dirHandle) return { moved: 0, kept: 0 };
@@ -1318,44 +1325,50 @@ export async function moveOldDocumentsFolder() {
     let moved = 0, kept = 0;
     const names = [];
     for await (const [name, h] of oldDir.entries()) if (h.kind === 'file') names.push(name);
-    const exists = async (n) => { try { await newDir.getFileHandle(n); return true; } catch { return false; } };
+    const sizeOf = async (n) => { try { return (await (await newDir.getFileHandle(n)).getFile()).size; } catch { return -1; } };
+    const notArrived = new Set();   // still only in the old folder; tried again next time
 
     for (const name of names.filter((n) => n !== 'index.json')) {
-        if (await exists(name)) { kept++; continue; }
-        const file = await (await oldDir.getFileHandle(name)).getFile();
-        const fh = await newDir.getFileHandle(name, { create: true });
-        const w = await fh.createWritable();
-        await w.write(file);
-        await w.close();
-        const copy = await fh.getFile();
-        if (copy.size !== file.size) { kept++; continue; }
+        let made = false;
+        try {
+            const file = await (await oldDir.getFileHandle(name)).getFile();
+            const there = await sizeOf(name);
+            if (there > 0 || (there === 0 && !file.size)) { kept++; continue; }
+            made = true;
+            const fh = await newDir.getFileHandle(name, { create: true });
+            const w = await fh.createWritable();
+            await w.write(file);
+            await w.close();
+            if ((await fh.getFile()).size !== file.size) throw new Error('the copy is not the same size');
+        } catch (err) {
+            notArrived.add(name);
+            kept++;
+            if (made) { try { await newDir.removeEntry(name); } catch { /* an empty one is copied again next time */ } }
+            logError('storage', `moving the document file ${name}: ${(err && err.message) || err}`, null, { quiet: true });
+            continue;
+        }
         await oldDir.removeEntry(name);
         moved++;
     }
 
     if (names.includes('index.json')) {
         const oldText = await (await (await oldDir.getFileHandle('index.json')).getFile()).text();
+        const read = (t) => { try { const j = JSON.parse(t); return Array.isArray(j) ? j : (j && Array.isArray(j.documents) ? j.documents : []); } catch { return null; } };
+        const oldList = read(oldText);
+        // No list yet, or the empty one an interrupted move left: start from nothing.
+        // Otherwise both have a list, and the old one's documents the new lacks are added.
+        const newList = (await sizeOf('index.json')) > 0
+            ? read(await (await (await newDir.getFileHandle('index.json')).getFile()).text()) : [];
         let done = false;
-        if (!(await exists('index.json'))) {
+        if (newList && oldList) {
+            const ids = new Set(newList.map((d) => d && d.id));
+            const arrived = oldList.filter((d) => d && !ids.has(d.id) && !notArrived.has(`${d.base}.txt`));
+            const text = JSON.stringify({ version: 1, documents: newList.concat(arrived) }, null, 2);
             const fh = await newDir.getFileHandle('index.json', { create: true });
             const w = await fh.createWritable();
-            await w.write(oldText);
+            await w.write(text);
             await w.close();
-            done = (await (await fh.getFile()).text()) === oldText;
-        } else {
-            // Both have a list: add the old list's documents the new one lacks.
-            const read = (t) => { try { const j = JSON.parse(t); return Array.isArray(j) ? j : (j && Array.isArray(j.documents) ? j.documents : []); } catch { return null; } };
-            const fh = await newDir.getFileHandle('index.json');
-            const newList = read(await (await fh.getFile()).text());
-            const oldList = read(oldText);
-            if (newList && oldList) {
-                const ids = new Set(newList.map((d) => d && d.id));
-                const merged = newList.concat(oldList.filter((d) => d && !ids.has(d.id)));
-                const w = await fh.createWritable();
-                await w.write(JSON.stringify({ version: 1, documents: merged }, null, 2));
-                await w.close();
-                done = true;
-            }
+            done = !notArrived.size && (await (await fh.getFile()).text()) === text;
         }
         if (done) { await oldDir.removeEntry('index.json'); moved++; } else kept++;
     }
