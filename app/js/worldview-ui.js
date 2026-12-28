@@ -1964,10 +1964,11 @@ function renderDocuments({ back = null, backLabel = '‹ My Topics' } = {}) {
     const docList = el('div', { class: 'wv-talk-docs' });
     const renderList = async () => {
         let list = [];
-        try { list = await sourceMaterial.listSources(); } catch { /* no folder: empty */ }
+        let unread = '';
+        try { list = await sourceMaterial.listSources(); } catch (err) { unread = err.message || String(err); }
         docList.innerHTML = '';
         if (!list.length) {
-            docList.append(el('p', { class: 'wv-talk-empty', text: 'No documents yet.' }));
+            docList.append(el('p', { class: 'wv-talk-empty', text: unread || 'No documents yet.' }));
             return;
         }
         for (const d of list) {
@@ -2114,13 +2115,16 @@ function buildTopicDocsEditor(saved, opts = {}) {
     const docList = el('div', { class: 'wv-talk-docs' });
     const renderDocs = async () => {
         let list = [];
-        try { list = await sourceMaterial.listSources(); } catch { /* no folder: shown below */ }
-        // A document deleted elsewhere is no longer offered or sent.
-        draft.sources = draft.sources.filter((id) => list.some((d) => d.id === id));
+        let unread = '';
+        try { list = await sourceMaterial.listSources(); } catch (err) { unread = err.message || String(err); }
+        // ⚠ THE TOPIC'S OWN LIST IS NEVER TRIMMED TO WHAT IS SHOWN HERE. It used to be, and
+        // the form saves the topic, so opening it while the documents could not be read
+        // unlinked every one of them. Nothing needs the trim: removing a document clears it
+        // from every topic (topics.forgetSource), and one that is gone is skipped when read.
         docList.innerHTML = '';
         if (!list.length) {
-            docList.append(el('p', { class: 'wv-talk-empty',
-                text: 'No documents yet. Add them in My Documents, then check the ones this topic uses.' }));
+            docList.append(el('p', { class: 'wv-talk-empty', text: unread
+                || 'No documents yet. Add them in My Documents, then check the ones this topic uses.' }));
             return;
         }
         for (const d of list) {

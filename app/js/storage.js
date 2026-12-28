@@ -1570,6 +1570,26 @@ export async function readSourceFile(name) {
     }
 }
 
+/*
+ * The same read, saying WHY there is no text: 'ok', 'missing' (no folder, or no such file
+ * yet) or 'unreadable' (it is there and could not be read, or came back empty because a
+ * cloud folder is still downloading it). The documents list is read this way, because a
+ * list taken for missing gets written over - see readIndex in source-material.js. Empty
+ * counts as missing on the device's own storage only, as in readPortableFile.
+ */
+export async function readSourceFileState(name) {
+    if (!dirHandle || !name) return { state: 'missing', text: null };
+    try {
+        const dir = await dirHandle.getDirectoryHandle(SOURCES_DIR);
+        const text = await (await (await dir.getFileHandle(name)).getFile()).text();
+        if (text === '') return { state: backend === BACKEND.DEVICE ? 'missing' : 'unreadable', text: null };
+        return { state: 'ok', text };
+    } catch (err) {
+        const notFound = err && (err.name === 'NotFoundError' || /NotFound/.test(String(err.message || '')));
+        return { state: notFound ? 'missing' : 'unreadable', text: null };
+    }
+}
+
 export async function sourceFileExists(name) {
     const dir = await getSourcesDir(false);
     if (!dir || !name) return false;

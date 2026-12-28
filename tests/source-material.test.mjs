@@ -188,3 +188,44 @@ test('an older "sources" folder is moved into "documents", losing nothing', asyn
     await storage.moveOldDocumentsFolder();
     assert.ok(!root._dirs.has('sources'), 'an empty old folder is removed');
 });
+
+// December 28 2026. "No list yet" and "could not read the list" used to look the same, so
+// one failed read made the next add write a list holding only the new document.
+test('a list that cannot be read is never written over', async () => {
+    for (const e of await src.listSources()) await src.removeSource(e.id);
+    const a = await src.addSource({ title: 'Test results', text: 'one' });
+    const b = await src.addSource({ title: 'Med list', text: 'two' });
+    const docs = await root.getDirectoryHandle('documents');
+    const good = docs._files.get('index.json').data;
+    const real = docs.getFileHandle;
+    const failReads = () => { docs.getFileHandle = async (n, o) => {
+        if (n === 'index.json' && !(o && o.create)) throw new Error('NotReadableError');
+        return real(n, o);
+    }; };
+
+    failReads();
+    await assert.rejects(src.addSource({ title: 'New one', text: 'three' }), /could not be read/);
+    await assert.rejects(src.listSources(), /could not be read/);
+    await assert.rejects(src.removeSource(a.id), /could not be read/);
+    docs.getFileHandle = real;
+    assert.equal(docs._files.get('index.json').data, good, 'the list is exactly as it was');
+
+    // Cut short, as a half-downloaded file is.
+    docs._files.get('index.json').data = good.slice(0, 40);
+    await assert.rejects(src.addSource({ title: 'New one', text: 'three' }), /could not be read/);
+    docs._files.get('index.json').data = good;
+
+    await src.addSource({ title: 'New one', text: 'three' });
+    const ids = (await src.listSources()).map((e) => e.id);
+    assert.equal(ids.length, 3);
+    assert.ok(ids.includes(a.id) && ids.includes(b.id), 'the earlier documents are still listed');
+});
+
+// The topic form saves the topic, so trimming its documents to the ones it could list
+// unlinked them all whenever the list could not be read. It is DOM code no test loads.
+test('the topic form never drops a document because the list came back short', async () => {
+    const { readFileSync } = await import('node:fs');
+    const ui = readFileSync(new URL('../app/js/worldview-ui.js', import.meta.url), 'utf8');
+    const code = ui.replace(/^\s*\/\/.*$/gm, '');
+    assert.ok(!/draft\.sources\s*=\s*draft\.sources\.filter\([^\n]*list/.test(code));
+});

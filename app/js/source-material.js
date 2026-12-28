@@ -98,10 +98,32 @@ export function normalizeIndex(raw) {
     return out;
 }
 
+/*
+ * ⚠ "NO LIST YET" AND "COULD NOT READ THE LIST" ARE DIFFERENT ANSWERS (December 28 2026).
+ * Both used to come back as an empty list. Everything that changes the list reads it,
+ * changes it and writes it back, so one failed read (a OneDrive file still downloading,
+ * say) turned the next "Add a document" into a list holding only the new one, and every
+ * other document disappeared from the app. Now an unreadable list throws, so nothing is
+ * written over it. The callers that only want to USE the documents already catch and
+ * carry on without them.
+ */
+export const LIST_UNREADABLE = 'Your list of documents could not be read just now, so nothing was changed. '
+    + 'Your documents are still in the folder. Try again in a moment.';
+let unreadableLogged = false;
 async function readIndex() {
-    const text = await storage.readSourceFile(INDEX);
-    if (!text) return [];
-    try { return normalizeIndex(JSON.parse(text)); } catch { return []; }
+    const { state, text } = await storage.readSourceFileState(INDEX);
+    if (state === 'missing') return [];
+    if (state === 'ok') {
+        let raw;
+        try { raw = JSON.parse(text); } catch { /* cut short or damaged: unreadable, below */ }
+        if (raw !== undefined) { unreadableLogged = false; return normalizeIndex(raw); }
+    }
+    // Quietly, and once per spell of trouble: the list is read before every request.
+    if (!unreadableLogged) {
+        unreadableLogged = true;
+        storage.logError('documents', 'the list of documents could not be read, so it was left as it is', null, { quiet: true });
+    }
+    throw new Error(LIST_UNREADABLE);
 }
 
 async function writeIndex(list) {

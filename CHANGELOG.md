@@ -26,6 +26,8 @@ forgetting to tag one is only ever noise, never silence.
 
 ## Unreleased (next release)
 
+- **Fixed: your list of documents could be lost.** If Conversant couldn't read the list for a moment, for example while OneDrive was still downloading it, adding a document could make the others disappear from My Documents. Now the list is left alone and Conversant asks you to try again.
+
 ## Version 0.15.52
 
 ### On an iPad
