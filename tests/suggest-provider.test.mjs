@@ -9,7 +9,7 @@
  * transport and the boundary — the parts a provider owns.
  */
 import { mockFetch, restoreFetch, getFetchCalls } from './env.mjs';
-import { test, beforeEach, afterEach } from 'node:test';
+import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import * as llm from '../app/js/llm.js';
 import * as provider from '../app/js/suggest-provider.js';
@@ -264,3 +264,33 @@ test('the price list, the fallback price and the model agree', async () => {
     assert.ok(fb.slice(0, 1200).includes(`model: '${pricing.model}'`), 'the fallback names the same model');
     assert.ok(fb.slice(0, 1200).includes(`inputCostPerMillionTokens: ${pricing.inputCostPerMillionTokens}, outputCostPerMillionTokens: ${pricing.outputCostPerMillionTokens}`));
 });
+
+/*
+ * A connection that goes quiet without closing (December 28 2026). There was no limit, so
+ * the user waited with no options, no error and no Try again. Both halves are covered: no
+ * answer at all, and an answer that starts and never finishes.
+ */
+for (const [what, reply] of [
+    ['never answers', () => new Promise(() => {})],
+    ['starts to answer and stops', async () => ({ ok: true, status: 200, json: () => new Promise(() => {}) })],
+]) {
+    test(`a request to a service that ${what} ends in an error the user can act on`, async () => {
+        mock.timers.enable({ apis: ['setTimeout'] });
+        const settle = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(); };
+        try {
+            globalThis.fetch = reply;
+            let failed = null;
+            llm.generateResponses([{ role: 'partner', text: 'How are you?' }], {}, {})
+                .catch((err) => { failed = err.message; });
+            await settle();
+            mock.timers.tick(15000);
+            await settle();
+            assert.equal(failed, null, 'a slow answer is still waited for');
+            mock.timers.tick(6000);
+            await settle();
+            assert.match(String(failed), /took too long to answer/);
+        } finally {
+            mock.timers.reset();
+        }
+    });
+}

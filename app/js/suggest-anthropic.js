@@ -37,6 +37,7 @@
  * is output tokens jumping for the same prompt.
  */
 import { joinSystem } from './suggest-provider.js';
+import { timeLimited } from './time-limit.js';
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const MODEL = 'claude-sonnet-5-6';
@@ -221,7 +222,31 @@ function textFrom(data) {
     return block.text.trim();
 }
 
-async function complete({ system, messages, maxTokens, schema }) {
+/*
+ * ⚠ EVERY REQUEST HAS A TIME LIMIT (December 28 2026). There was none, so a connection that
+ * went quiet without closing left "Generating response options..." on screen with no error
+ * and no Try again until the browser itself gave up, which can take minutes. With "Just
+ * listening" on it was worse: no new set is asked for while one is on its way, so the
+ * options stopped altogether. A set normally takes under four seconds, so twenty is a
+ * request that has failed, not a slow one. It ends in the ordinary error, which offers
+ * Try again.
+ */
+export const REQUEST_LIMIT_MS = 20000;
+export const TOO_SLOW = 'The AI took too long to answer, or the connection dropped.';
+
+async function complete(request) {
+    const t = timeLimited(REQUEST_LIMIT_MS);
+    try {
+        return await send(t, request);
+    } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error(TOO_SLOW);
+        throw err;
+    } finally {
+        t.done();
+    }
+}
+
+async function send(t, { system, messages, maxTokens, schema }) {
     if (!apiKey) throw new Error('API key not set');
 
     const settings = MODELS[MODEL] || {};
@@ -249,18 +274,19 @@ async function complete({ system, messages, maxTokens, schema }) {
         };
     }
 
-    const response = await fetch(API_URL, {
+    const response = await t.within(fetch(API_URL, {
         method: 'POST',
         headers: HEADERS(apiKey),
         body: JSON.stringify(body),
-    });
+        signal: t.signal,
+    }));
 
     if (!response.ok) {
-        const err = await response.text();
+        const err = await t.within(response.text());
         throw new Error(`API error ${response.status}: ${err}`);
     }
 
-    const data = await response.json();
+    const data = await t.within(response.json());
     // stopReason travels back so a reply that cannot be read can say why the model
     // stopped: cut off at the length limit, declined, or finished normally.
     // Usage and the stop reason are read FIRST, and a reply with no text comes back as

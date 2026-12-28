@@ -30,6 +30,7 @@ forgetting to tag one is only ever noise, never silence.
 - **Fixed: a document could turn up blank.** If Conversant was closed while it was moving your documents to their new folder, one of them could be listed with nothing in it. The next time you start Conversant, it finishes the move and brings the text back.
 - **Fixed: the paid voice could go silent and stay silent.** If the connection stalled while a reply was downloading, that reply and everything after it went unspoken. Now Conversant gives up on it, says the reply in this device's own voice, and carries on.
 - **Fixed: two voices talking at once.** When the paid voice failed and this device's voice took over, your next reply could play on top of it. Now the new reply takes over.
+- **Response options no longer wait forever.** If the AI doesn't answer within 20 seconds, Conversant now says so and offers Try again. Before, a bad connection could leave you waiting with nothing on screen to say why.
 
 ## Version 0.15.52
 
