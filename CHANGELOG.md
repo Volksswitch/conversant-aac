@@ -31,6 +31,7 @@ forgetting to tag one is only ever noise, never silence.
 - **Fixed: the paid voice could go silent and stay silent.** If the connection stalled while a reply was downloading, that reply and everything after it went unspoken. Now Conversant gives up on it, says the reply in this device's own voice, and carries on.
 - **Fixed: two voices talking at once.** When the paid voice failed and this device's voice took over, your next reply could play on top of it. Now the new reply takes over.
 - **Response options no longer wait forever.** If the AI doesn't answer within 20 seconds, Conversant now says so and offers Try again. Before, a bad connection could leave you waiting with nothing on screen to say why.
+- **Fixed: Listen could stay on and hear nothing** if the microphone's sound stopped more than once while Conversant was open. It now recovers every time, not only the first.
 
 ## Version 0.15.52
 

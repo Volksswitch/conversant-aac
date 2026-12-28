@@ -778,10 +778,13 @@ function initApp() {
     // Settings can switch to a paid service later without a reload.
     // The message also says whether each audio connection's clock is moving
     // (audio-clock.js), and a stopped one is replaced so the next tap gets a fresh one.
-    micCheck.setNoSoundReporter(async (message) => {
-        let clocks = '';
-        try { clocks = await audioClock.describe(); } catch { /* the message goes anyway */ }
-        storage.logError('stt-no-sound', clocks ? `${message}; audio: ${clocks}` : message);
+    // Logged the first time only; put right every time (see mic-check.js).
+    micCheck.setNoSoundReporter(async (message, { first }) => {
+        if (first) {
+            let clocks = '';
+            try { clocks = await audioClock.describe(); } catch { /* the message goes anyway */ }
+            storage.logError('stt-no-sound', clocks ? `${message}; audio: ${clocks}` : message);
+        }
         // If the listening audio was replaced, the microphone is still attached to the old
         // one and will never hear anything: turn Listen off so the button says so and the
         // next tap starts on the new one (Ken's iPhone, December 26 2026).

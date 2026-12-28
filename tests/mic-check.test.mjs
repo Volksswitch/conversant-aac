@@ -155,17 +155,31 @@ test('a run stopped before the wait does not report', async () => {
     assert.equal(got.length, 0);
 });
 
-test('only the first silent run of a session reports', async () => {
+test('every silent run is reported, and only the first is marked to be logged', async () => {
     const got = [];
-    mic.setNoSoundReporter((m) => got.push(m));
+    mic._reset();
+    mic.setNoSoundReporter((m, { first }) => got.push(first));
     mic._setNoSoundMs(20);
     for (let i = 0; i < 3; i++) {
         mic.noteStart({ stream: stream('x'), audioCtx: ctx('running') });
-        await wait(40);
+        await wait(50);
         mic.noteStop();
     }
-    assert.equal(got.length, 1);
-    assert.match(mic.summary(), /startsWithNoSound=3/);   // still counted
+    assert.deepEqual(got, [true, false, false]);
+});
+
+// app.js cannot be loaded by a test. The recovery was inside the part that ran once, so a
+// second failure in the same session left Listen lit and hearing nothing.
+test('app.js tries to put the sound right on every silent run, not only the logged one', async () => {
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8').replaceAll('\r', '');
+    const from = app.indexOf('micCheck.setNoSoundReporter(');
+    const body = app.slice(from, app.indexOf('\n    });', from));
+    const logged = body.indexOf('if (first) {');
+    const closes = body.indexOf('\n        }', logged);
+    assert.ok(logged > 0 && closes > logged, 'only the log entry depends on being the first');
+    assert.ok(body.indexOf("logError('stt-no-sound'") < closes);
+    assert.ok(body.indexOf('recoverStoppedAudio(') > closes, 'the recovery is outside it');
 });
 
 test('a reporter that throws cannot break listening', async () => {

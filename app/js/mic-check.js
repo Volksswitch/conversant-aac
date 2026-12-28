@@ -130,13 +130,17 @@ export function inputKind(label) {
  * button, and received not one sample of sound in 22 seconds. It was only COUNTED here,
  * so nothing logged it, nothing turned the transcript red, and it was found by reading
  * the counts. A run that has had no sound NO_SOUND_MS after the microphone was handed
- * over now calls the reporter once (app.js logs it). Any real microphone in any room
+ * over now calls the reporter (app.js logs it and tries to put it right). Any real microphone in any room
  * delivers sound within a fraction of a second, even silence, so this cannot fire on a
  * quiet room - only on sound that never arrives.
  *
- * Once per page load: a phone in this state fails every run, and an iPad reopens the
- * microphone after every holding phrase, so one error per run would bury the error log.
- * Later silent runs are still counted in startsWithNoSound.
+ * ⚠ LOGGED ONCE, BUT REPORTED EVERY TIME (December 28 2026). A phone in this state fails
+ * every run, and an iPad reopens the microphone after every holding phrase, so one error
+ * per run would bury the error log. But the reporter also REPLACES sound that has stopped,
+ * and stopping after the first report meant a second failure in the same session left
+ * Listen lit and deaf until the app was closed. So it is called for every silent run, and
+ * `first` says whether this is the one to log. Every silent run is counted in
+ * startsWithNoSound.
  */
 export const NO_SOUND_MS = 5000;
 let noSoundReporter = null;
@@ -144,7 +148,8 @@ let noSoundTimer = null;
 let noSoundReported = false;
 let noSoundMs = NO_SOUND_MS;
 
-/** app.js: what to do when a run gets no sound. Receives a short description. */
+/** app.js: what to do when a run gets no sound. Receives a short description, and
+ *  { first }: true only for the first silent run since the app opened. */
 export function setNoSoundReporter(fn) { noSoundReporter = typeof fn === 'function' ? fn : null; }
 
 function clearNoSoundTimer() {
@@ -153,14 +158,15 @@ function clearNoSoundTimer() {
 
 function armNoSoundTimer(details) {
     clearNoSoundTimer();
-    if (noSoundReported || !noSoundReporter) return;
+    if (!noSoundReporter) return;
     noSoundTimer = setTimeout(() => {
         noSoundTimer = null;
-        if (runFrames !== 0 || noSoundReported) return;
+        if (runFrames !== 0) return;
+        const first = !noSoundReported;
         noSoundReported = true;
         try {
             noSoundReporter(`no sound arrived from the microphone in ${Math.round(noSoundMs / 1000)} s ` +
-                `of paid listening (${details()})`);
+                `of paid listening (${details()})`, { first });
         } catch { /* a diagnostic must never break capture */ }
     }, noSoundMs);
 }
