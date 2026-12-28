@@ -22,6 +22,15 @@ import * as platform from './platform.js';
 // (major.minor.patch). Versions with no user-visible change simply have no key.
 // @@RELEASE_NOTES_START@@
 const RELEASE_NOTES = {
+  "0.15.53": [
+    "Fixed: your list of documents could be lost. If Conversant couldn't read the list for a moment, for example while OneDrive was still downloading it, adding a document could make the others disappear from My Documents. Now the list is left alone and Conversant asks you to try again.",
+    "Fixed: a document could turn up blank. If Conversant was closed while it was moving your documents to their new folder, one of them could be listed with nothing in it. The next time you start Conversant, it finishes the move and brings the text back.",
+    "Fixed: the paid voice could go silent and stay silent. If the connection stalled while a reply was downloading, that reply and everything after it went unspoken. Now Conversant gives up on it, says the reply in this device's own voice, and carries on.",
+    "Fixed: two voices talking at once. When the paid voice failed and this device's voice took over, your next reply could play on top of it. Now the new reply takes over.",
+    "Response options no longer wait forever. If the AI doesn't answer within 20 seconds, Conversant now says so and offers Try again. Before, a bad connection could leave you waiting with nothing on screen to say why.",
+    "Fixed: Listen could stay on and hear nothing if the microphone's sound stopped more than once while Conversant was open. It now recovers every time, not only the first.",
+    "Fixed: a topic you had switched off could still shape the response options. This happened when you switched it off, or changed to another topic, while its documents were still loading."
+  ],
   "0.15.52": [
     {
       "for": "ipad",
