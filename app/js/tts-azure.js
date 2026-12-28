@@ -391,7 +391,9 @@ export function createVoice({ getKey, getRegion, onBilled, onAudio } = {}) {
         try {
             const c = audioContext();
             // "interrupted" (iOS, after a call or Siri) needs a tap to resume too.
-            if (c.state !== 'running') c.resume();
+            // A refusal arrives LATER, so the catch below never sees it: uncaught, it was
+            // reported as Conversant failing to start (December 28 2026).
+            if (c.state !== 'running') Promise.resolve(c.resume()).catch(() => { /* speak() will report it */ });
         } catch { /* no audio at all — speak() will report it */ }
     }
 
