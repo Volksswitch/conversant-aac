@@ -46,6 +46,7 @@ const SHELL = [
   './js/stt.js',
   './js/audio-session.js',
   './js/audio-clock.js',
+  './js/time-limit.js',
   './js/stt-deepgram.js',
   './js/stt-azure.js',
   './js/vad.js',

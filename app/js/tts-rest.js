@@ -36,6 +36,7 @@
  */
 import * as speakerWake from './speaker-wake.js';
 import * as audioClock from './audio-clock.js';
+import { timeLimited } from './time-limit.js';
 import { describeFailure } from './speech-catalog.js';
 
 // Wake the audio before anything plays, but never wait for ever (CR-280). On an iPad a
@@ -71,6 +72,9 @@ async function bodyText(res) {
 // Generous enough for a cold connection on tablet wifi, short enough that a dead network
 // does not leave the user in silence with a partner waiting. Same value as Azure's.
 const SYNTH_TIMEOUT_MS = 6000;
+// Once the service has started to answer, how long the audio itself may take to arrive.
+// Longer than the wait for an answer because a slow connection really does deliver it.
+const DOWNLOAD_TIMEOUT_MS = 10000;
 
 // Capped by count rather than bytes for the same reason as the other backends: entries
 // are short phrases, and a count is something a reader can reason about.
@@ -213,27 +217,37 @@ export function createVoice({ provider, getKey, getModel, onBilled, onAudio } = 
         if (!key) throw new Error(`No ${provider.label} key is set.`);
         const model = currentModel();
 
-        const controller = new AbortController();
-        if (track) inFlight = controller;
-        const timer = setTimeout(() => controller.abort(), SYNTH_TIMEOUT_MS);
+        // ⚠ THE LIMIT, AND inFlight, STAY UNTIL THE AUDIO HAS ARRIVED, not until the
+        // service starts to answer (see time-limit.js): a download that stalled was
+        // beyond both, and silenced every sentence after it.
+        const t = timeLimited(SYNTH_TIMEOUT_MS);
+        if (track) inFlight = t.controller;
+        try {
+            return await request(t, key, voice, text, model);
+        } catch (err) {
+            // Either our own limit or a cancel(); the browser cannot say which.
+            if (err && err.name === 'AbortError') throw new Error('The voice service took too long, or the connection dropped.');
+            throw err;
+        } finally {
+            t.done();
+            if (inFlight === t.controller) inFlight = null;
+        }
+    }
+
+    async function request(t, key, voice, text, model) {
         let res;
         try {
-            res = await fetch(provider.url({ key, voice }), {
+            res = await t.within(fetch(provider.url({ key, voice }), {
                 method: 'POST',
                 headers: provider.headers({ key }),
                 body: provider.body({ voice, text, model }),
-                signal: controller.signal,
-            });
+                signal: t.signal,
+            }));
         } catch (err) {
-            // An abort is either our timeout or a cancel(); a genuine network failure
-            // looks identical to fetch. Name both rather than claiming to know which.
-            throw new Error(err && err.name === 'AbortError'
-                ? 'The voice service took too long, or the connection dropped.'
-                : 'Could not reach the voice service — check your internet connection.');
-        } finally {
-            clearTimeout(timer);
-            if (inFlight === controller) inFlight = null;
+            if (err && err.name === 'AbortError') throw err;
+            throw new Error('Could not reach the voice service — check your internet connection.');
         }
+        t.limit(DOWNLOAD_TIMEOUT_MS);
         /*
          * ⚠ THE VOICE AND MODEL ARE NAMED, and that is not decoration.
          *
@@ -244,7 +258,7 @@ export function createVoice({ provider, getKey, getModel, onBilled, onAudio } = 
          * and the message said nothing that could tell the two apart.
          */
         if (!res.ok) {
-            throw new Error(`${describeFailure(res.status, provider.label, await bodyText(res))}`
+            throw new Error(`${describeFailure(res.status, provider.label, await t.within(bodyText(res)))}`
                 + ` (voice ${voice || 'not set'}, model ${model || 'not set'})`);
         }
 
@@ -255,10 +269,10 @@ export function createVoice({ provider, getKey, getModel, onBilled, onAudio } = 
 
         // Most services hand back raw audio; Google wraps base64 in JSON, and says so by
         // supplying its own reader.
-        const blob = provider.audioFrom
-            ? await provider.audioFrom(res, provider.mimeType)
-            : await res.blob();
-        const bytes = await blob.arrayBuffer();
+        const blob = await t.within(provider.audioFrom
+            ? provider.audioFrom(res, provider.mimeType)
+            : res.blob());
+        const bytes = await t.within(blob.arrayBuffer());
         if (!bytes || !bytes.byteLength) throw new Error('The voice service returned no audio.');
         return bytes;
     }

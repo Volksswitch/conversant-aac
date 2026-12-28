@@ -43,6 +43,7 @@
 // tts.js says the sentence in the device's own voice instead.
 import * as speakerWake from './speaker-wake.js';
 import * as audioClock from './audio-clock.js';
+import { timeLimited } from './time-limit.js';
 
 const WAKE_LIMIT_MS = 1500;
 async function wake(c) {
@@ -70,6 +71,9 @@ const OUTPUT_FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
 // Generous enough for a cold connection on tablet wifi, short enough that a dead
 // network does not leave the user standing in silence with a partner waiting.
 const SYNTH_TIMEOUT_MS = 6000;
+// Once the service has started to answer, how long the audio itself may take to arrive.
+// Longer than the wait for an answer because a slow connection really does deliver it.
+const DOWNLOAD_TIMEOUT_MS = 10000;
 
 // Cached utterances, newest last. Capped by count rather than bytes for the same
 // reason as the Deepgram cache: entries are short phrases, and a count is something
@@ -396,12 +400,27 @@ export function createVoice({ getKey, getRegion, onBilled, onAudio } = {}) {
         if (!key) throw new Error('No Azure Speech key is set.');
         const region = currentRegion();
 
-        const controller = new AbortController();
-        if (track) inFlight = controller;
-        const timer = setTimeout(() => controller.abort(), SYNTH_TIMEOUT_MS);
+        // ⚠ THE LIMIT, AND inFlight, STAY UNTIL THE AUDIO HAS ARRIVED, not until the
+        // service starts to answer (see time-limit.js): a download that stalled was
+        // beyond both, and silenced every sentence after it.
+        const t = timeLimited(SYNTH_TIMEOUT_MS);
+        if (track) inFlight = t.controller;
+        try {
+            return await request(t, key, region, voice, text);
+        } catch (err) {
+            // Either our own limit or a cancel(); the browser cannot say which.
+            if (err && err.name === 'AbortError') throw new Error('The voice service took too long, or the connection dropped.');
+            throw err;
+        } finally {
+            t.done();
+            if (inFlight === t.controller) inFlight = null;
+        }
+    }
+
+    async function request(t, key, region, voice, text) {
         let res;
         try {
-            res = await fetch(synthesisUrl(region), {
+            res = await t.within(fetch(synthesisUrl(region), {
                 method: 'POST',
                 headers: {
                     'Ocp-Apim-Subscription-Key': key,
@@ -409,19 +428,13 @@ export function createVoice({ getKey, getRegion, onBilled, onAudio } = {}) {
                     'X-Microsoft-OutputFormat': OUTPUT_FORMAT,
                 },
                 body: ssmlFor(voice, text),
-                signal: controller.signal,
-            });
+                signal: t.signal,
+            }));
         } catch (err) {
-            // An abort here is either our own timeout or a cancel(); a genuine
-            // network failure looks the same to fetch. Name both plausibly rather
-            // than claiming to know which.
-            throw new Error(err && err.name === 'AbortError'
-                ? 'The voice service took too long, or the connection dropped.'
-                : 'Could not reach the voice service — check your internet connection.');
-        } finally {
-            clearTimeout(timer);
-            if (inFlight === controller) inFlight = null;
+            if (err && err.name === 'AbortError') throw err;
+            throw new Error('Could not reach the voice service — check your internet connection.');
         }
+        t.limit(DOWNLOAD_TIMEOUT_MS);
         if (!res.ok) throw new Error(describeFailure(res.status, region));
 
         // Count what was actually submitted, and only once the request was accepted:
@@ -429,7 +442,7 @@ export function createVoice({ getKey, getRegion, onBilled, onAudio } = {}) {
         // direction that matters, by overstating what the user owes.
         if (onBilled) onBilled(billableCharacters(text));
 
-        const bytes = await res.arrayBuffer();
+        const bytes = await t.within(res.arrayBuffer());
         if (!bytes || !bytes.byteLength) throw new Error('The voice service returned no audio.');
         return bytes;
     }
